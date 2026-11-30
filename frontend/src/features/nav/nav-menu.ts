@@ -13,6 +13,16 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Contact', href: '/contact/' }
 ];
 
+export const NAV_ANIM = {
+  circleDuration: 1.1,
+  circleEase: "power3.inOut",
+  linkDuration: 0.9,
+  linkEase: "power3.out",
+  linkStagger: 0.15,
+  linkOffsetY: 30,
+  closeTimeScale: 1.2
+};
+
 export interface NavMenuOptions {
   onOpen?: () => void;
   onClose?: () => void;
@@ -74,11 +84,21 @@ export function initNavMenu(
       const a = document.createElement('a');
       a.className = 'nav-menu-link';
       a.href = link.href;
-      a.textContent = link.label;
       if (isCurrent) {
         a.setAttribute('aria-current', 'page');
       }
 
+      // Overflow-hidden mask container
+      const mask = document.createElement('span');
+      mask.className = 'nav-link-mask';
+
+      // Inner animated text
+      const text = document.createElement('span');
+      text.className = 'nav-link-text';
+      text.textContent = link.label;
+
+      mask.appendChild(text);
+      a.appendChild(mask);
       li.appendChild(a);
       ul.appendChild(li);
     });
@@ -88,6 +108,7 @@ export function initNavMenu(
     headerContainer.appendChild(panel);
   }
 
+  const siteLogo = headerContainer.querySelector<HTMLElement>('.site-logo');
   const toggleBtn = headerContainer.querySelector<HTMLButtonElement>('.nav-toggle');
   if (!toggleBtn) {
     throw new Error('Nav toggle button (.nav-toggle) not found in header container');
@@ -98,10 +119,16 @@ export function initNavMenu(
   const lineTop = btn.querySelector<HTMLElement>('.line-top');
   const lineBottom = btn.querySelector<HTMLElement>('.line-bottom');
   const linkElements = Array.from(p.querySelectorAll<HTMLAnchorElement>('.nav-menu-link'));
+  const linkTexts = Array.from(p.querySelectorAll<HTMLElement>('.nav-link-text'));
 
-  // Ensure initial static properties before timeline construction
-  gsap.set(p, { xPercent: 100, visibility: 'hidden' });
-  gsap.set(linkElements, { y: 40, opacity: 0 });
+  // Initial panel state: fully positioned at inset: 0, clipped to 0px at top-right corner
+  p.style.clipPath = 'circle(0px at 100% 0%)';
+  (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = 'circle(0px at 100% 0%)';
+  gsap.set(p, { visibility: 'hidden' });
+
+  // Initial link state: starting at y = +30px, autoAlpha = 0
+  gsap.set(linkTexts, { y: NAV_ANIM.linkOffsetY, autoAlpha: 0, force3D: true });
+
   if (lineTop && lineBottom) {
     gsap.set(lineTop, { y: -4, rotate: 0 });
     gsap.set(lineBottom, { y: 4, rotate: 0 });
@@ -109,80 +136,172 @@ export function initNavMenu(
 
   let isOpen = false;
   let pendingNavigation: string | null = null;
+  let tl: gsap.core.Timeline | null = null;
 
-  // Build ONE paused gsap.timeline() once at init
-  const tl = gsap.timeline({
-    paused: true,
-    onStart: () => {
-      p.style.willChange = 'transform';
-      p.style.visibility = 'visible';
-      p.style.pointerEvents = 'auto';
-      p.setAttribute('aria-hidden', 'false');
-      btn.setAttribute('aria-expanded', 'true');
-      btn.setAttribute('aria-label', 'Close navigation menu');
-      document.body.style.overflow = 'hidden';
-      onOpenHook?.();
-    },
-    onComplete: () => {
-      p.style.willChange = 'auto';
-      // Set initial focus to first link for accessibility if keyboard focused
-      const firstLink = linkElements[0];
-      if (firstLink && document.activeElement === btn) {
-        firstLink.focus();
-      }
-    },
-    onReverseComplete: () => {
-      p.style.willChange = 'auto';
-      p.style.visibility = 'hidden';
-      p.style.pointerEvents = 'none';
-      p.setAttribute('aria-hidden', 'true');
-      btn.setAttribute('aria-expanded', 'false');
-      btn.setAttribute('aria-label', 'Open navigation menu');
-      document.body.style.overflow = '';
-      onCloseHook?.();
-
-      if (pendingNavigation) {
-        const dest = pendingNavigation;
-        pendingNavigation = null;
-        window.location.href = dest;
-      }
-    }
-  });
-
-  // 1. Hamburger icon transforms to close "X"
-  if (lineTop && lineBottom) {
-    tl.to(lineTop, { y: 0, rotate: 45, duration: 0.45, ease: 'power3.inOut' }, 0);
-    tl.to(lineBottom, { y: 0, rotate: -45, duration: 0.45, ease: 'power3.inOut' }, 0);
+  function computeRadius(): number {
+    if (typeof window === 'undefined') return 2000;
+    return Math.hypot(window.innerWidth, window.innerHeight) + 2;
   }
 
-  // 2. Full-screen panel slides in from the right: xPercent 100 -> 0, duration 0.9s, ease "power4.inOut"
-  tl.to(
-    p,
-    {
-      xPercent: 0,
-      duration: 0.9,
-      ease: 'power4.inOut'
-    },
-    0
-  );
+  function getElementDistance(el: HTMLElement): number {
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = window.innerWidth - cx;
+    const dy = cy;
+    return Math.hypot(dx, dy);
+  }
 
-  // 3. Links stagger in: y 40 -> 0, opacity 0 -> 1, stagger 0.08, ease "power3.out", starting about 0.35s in
-  tl.to(
-    linkElements,
-    {
-      y: 0,
-      opacity: 1,
-      duration: 0.55,
-      stagger: 0.08,
-      ease: 'power3.out'
-    },
-    0.35
-  );
+  let logoDist = 0;
+  let btnDist = 0;
+
+  function updateDistances(): void {
+    if (siteLogo) logoDist = getElementDistance(siteLogo);
+    if (btn) btnDist = getElementDistance(btn);
+  }
+
+  function updateHeaderColors(currentRadius: number): void {
+    if (siteLogo) {
+      const isCovered = currentRadius >= logoDist;
+      siteLogo.classList.toggle('is-inverted', isCovered);
+      siteLogo.setAttribute('data-nav-covered', isCovered ? 'true' : 'false');
+    }
+    if (btn) {
+      const isCovered = currentRadius >= btnDist;
+      btn.classList.toggle('is-inverted', isCovered);
+      btn.setAttribute('data-nav-covered', isCovered ? 'true' : 'false');
+    }
+  }
+
+  function buildTimeline(): gsap.core.Timeline {
+    updateDistances();
+    const maxR = computeRadius();
+    const circleState = { radius: 0 };
+
+    const timeline = gsap.timeline({
+      paused: true,
+      onStart: () => {
+        p.style.willChange = 'clip-path';
+        p.style.visibility = 'visible';
+        p.style.pointerEvents = 'auto';
+        p.setAttribute('aria-hidden', 'false');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.setAttribute('aria-label', 'Close navigation menu');
+        document.body.style.overflow = 'hidden';
+        onOpenHook?.();
+      },
+      onComplete: () => {
+        p.style.willChange = 'auto';
+        // Set initial focus to first link for accessibility if keyboard focused
+        const firstLink = linkElements[0];
+        if (firstLink && document.activeElement === btn) {
+          firstLink.focus();
+        }
+      },
+      onReverseComplete: () => {
+        p.style.willChange = 'auto';
+        p.style.visibility = 'hidden';
+        p.style.pointerEvents = 'none';
+        p.setAttribute('aria-hidden', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'Open navigation menu');
+        document.body.style.overflow = '';
+        p.style.clipPath = 'circle(0px at 100% 0%)';
+        (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = 'circle(0px at 100% 0%)';
+        updateHeaderColors(0);
+        timeline.timeScale(1);
+        onCloseHook?.();
+
+        if (pendingNavigation) {
+          const dest = pendingNavigation;
+          pendingNavigation = null;
+          window.location.href = dest;
+        }
+      }
+    });
+
+    // Hamburger icon transforms to close "X"
+    if (lineTop && lineBottom) {
+      timeline.to(lineTop, { y: 0, rotate: 45, duration: 0.45, ease: 'power3.inOut' }, 0);
+      timeline.to(lineBottom, { y: 0, rotate: -45, duration: 0.45, ease: 'power3.inOut' }, 0);
+    }
+
+    // Stage 1: Circular clip-path reveal from top-right corner (0 to R px)
+    timeline.to(
+      circleState,
+      {
+        radius: maxR,
+        duration: NAV_ANIM.circleDuration,
+        ease: NAV_ANIM.circleEase,
+        onUpdate: () => {
+          const path = `circle(${circleState.radius}px at 100% 0%)`;
+          p.style.clipPath = path;
+          (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = path;
+          updateHeaderColors(circleState.radius);
+        }
+      },
+      0
+    );
+
+    // Stage 2: Links stagger in top to bottom from y = +30px to y = 0
+    // Starts ONLY after Stage 1 has completely finished (zero overlap)
+    timeline.to(
+      linkTexts,
+      {
+        y: 0,
+        autoAlpha: 1,
+        duration: NAV_ANIM.linkDuration,
+        stagger: NAV_ANIM.linkStagger,
+        ease: NAV_ANIM.linkEase,
+        force3D: true
+      },
+      ">"
+    );
+
+    return timeline;
+  }
+
+  function getTimeline(): gsap.core.Timeline {
+    if (!tl) {
+      tl = buildTimeline();
+    }
+    return tl;
+  }
+
+  // Smoothness requirement: wait for document.fonts.ready so font metrics are stable before building
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    document.fonts.ready.then(() => {
+      if (!tl) {
+        tl = buildTimeline();
+      }
+    });
+  } else {
+    tl = buildTimeline();
+  }
+
+  // Handle window resize: recompute radius R and header element distances
+  const handleResize = () => {
+    updateDistances();
+    if (!isOpen) {
+      if (tl) {
+        tl.kill();
+        tl = buildTimeline();
+      }
+    } else {
+      const currentR = computeRadius();
+      const path = `circle(${currentR}px at 100% 0%)`;
+      p.style.clipPath = path;
+      (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = path;
+      updateHeaderColors(currentR);
+    }
+  };
+  window.addEventListener('resize', handleResize);
 
   function open() {
+    const timeline = getTimeline();
     isOpen = true;
     pendingNavigation = null;
-    p.style.willChange = 'transform';
+    p.style.willChange = 'clip-path';
     p.style.visibility = 'visible';
     p.style.pointerEvents = 'auto';
     p.setAttribute('aria-hidden', 'false');
@@ -190,21 +309,27 @@ export function initNavMenu(
     btn.setAttribute('aria-label', 'Close navigation menu');
     document.body.style.overflow = 'hidden';
     onOpenHook?.();
-    tl.play();
+
+    timeline.timeScale(1);
+    timeline.play();
   }
 
   function close() {
+    const timeline = getTimeline();
     isOpen = false;
-    p.style.willChange = 'transform';
+    p.style.willChange = 'clip-path';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'Open navigation menu');
-    tl.reverse();
+
+    timeline.timeScale(NAV_ANIM.closeTimeScale);
+    timeline.reverse();
   }
 
   function toggle() {
+    const timeline = getTimeline();
     // Prevent double-click glitches: let reverse/play interrupt cleanly
-    if (tl.isActive()) {
-      if (tl.reversed()) {
+    if (timeline.isActive()) {
+      if (timeline.reversed()) {
         open();
       } else {
         close();
@@ -303,8 +428,12 @@ export function initNavMenu(
     destroy: () => {
       btn.removeEventListener('click', handleToggleClick);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
       linkCleanupList.forEach((fn) => fn());
-      tl.kill();
+      if (tl) {
+        tl.kill();
+        tl = null;
+      }
       if (p && p.parentElement) {
         p.parentElement.removeChild(p);
       }
