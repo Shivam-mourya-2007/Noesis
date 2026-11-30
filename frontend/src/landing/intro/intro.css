@@ -1,0 +1,89 @@
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+html.js[data-state]:not([data-state="PORTFOLIO"]),
+html.js[data-state]:not([data-state="PORTFOLIO"]) * {
+  cursor: none;
+}
+
+.intro {
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wordmark {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  overflow: visible;
+}
+
+#stage {
+  width: min(90vw, 1100px);
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.brush {
+  fill: none;
+  stroke: #ffffff;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 5;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  will-change: stroke-dashoffset;
+}
+
+.debug-centerline {
+  fill: none;
+  stroke: #ff3333;
+  stroke-width: 4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.debug-dot {
+  fill: #ff3333;
+  stroke: #ffffff;
+  stroke-width: 2px;
+  pointer-events: none;
+}
+
+#whiteout {
+  position: fixed;
+  inset: 0;
+  background-color: var(--color-surface-light);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+html:not(.js) .intro,
+html:not(.js) #whiteout {
+  display: none;
+}
+
+html[data-state="PORTFOLIO"],
+html[data-state="PORTFOLIO"] body {
+  overflow: auto;
+  background-color: var(--color-surface-light);
+}
+
+html[data-state="PORTFOLIO"] .intro,
+html[data-state="PORTFOLIO"] #whiteout {
+  display: none;
+}

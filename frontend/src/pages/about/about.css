@@ -1,0 +1,28 @@
+body {
+  background-color: var(--color-surface-light);
+  color: var(--color-ink);
+  min-height: 100dvh;
+}
+
+main {
+  padding: clamp(24px, 4vw, 64px) clamp(16px, 2.5vw, 32px);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 64px);
+  letter-spacing: 0.02em;
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.page-subtitle {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  color: var(--color-ink);
+  opacity: 0.75;
+  margin: 0;
+  max-width: 600px;
+  line-height: 1.5;
+}
