@@ -24,12 +24,16 @@ import { initSolarField } from '../../three/solar-field';
 const wordmarkData = wordmarkDataRaw as WordmarkData;
 
 function initIntro(): void {
-  renderHeader('site-header', '/');
-
   const solarContainer = document.getElementById('solarField');
+  let solar: ReturnType<typeof initSolarField> | null = null;
   if (solarContainer) {
-    initSolarField(solarContainer);
+    solar = initSolarField(solarContainer);
   }
+
+  renderHeader('site-header', '/', {
+    onOpen: () => solar?.pause(),
+    onClose: () => solar?.resume()
+  });
 
   const container = document.getElementById('wordmark');
   if (!container) return;

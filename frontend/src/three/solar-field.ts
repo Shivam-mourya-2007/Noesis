@@ -7,7 +7,16 @@ export interface SolarFieldOptions {
   autoRotateSpeed?: number;
 }
 
-export function initSolarField(container: HTMLElement, options: SolarFieldOptions = {}): { destroy: () => void } {
+export interface SolarFieldInstance {
+  pause: () => void;
+  resume: () => void;
+  destroy: () => void;
+}
+
+export function initSolarField(
+  container: HTMLElement,
+  options: SolarFieldOptions = {}
+): SolarFieldInstance {
   const COUNT = options.count ?? 20000;
   const SPEED_MULT = 1;
   const AUTO_SPIN = true;
@@ -87,9 +96,25 @@ export function initSolarField(container: HTMLElement, options: SolarFieldOption
   const clock = new THREE.Clock();
   let animationFrameId: number | null = null;
   let isDestroyed = false;
+  let isPaused = false;
+
+  function pause() {
+    if (isPaused || isDestroyed) return;
+    isPaused = true;
+    if (animationFrameId !== null) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+  }
+
+  function resume() {
+    if (!isPaused || isDestroyed) return;
+    isPaused = false;
+    animate();
+  }
 
   function animate() {
-    if (isDestroyed) return;
+    if (isDestroyed || isPaused) return;
     animationFrameId = requestAnimationFrame(animate);
 
     const time = clock.getElapsedTime() * SPEED_MULT;
@@ -219,6 +244,8 @@ export function initSolarField(container: HTMLElement, options: SolarFieldOption
   window.addEventListener('resize', handleResize);
 
   return {
+    pause,
+    resume,
     destroy: () => {
       isDestroyed = true;
       if (animationFrameId !== null) {

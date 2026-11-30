@@ -1,37 +1,49 @@
-export interface NavLink {
-  label: string;
-  href: string;
+import './header.css';
+import {
+  initNavMenu,
+  NAV_LINKS,
+  type NavLink,
+  type NavMenuOptions,
+  type NavMenuController
+} from '../../features/nav/nav-menu';
+
+export { NAV_LINKS, type NavLink, type NavMenuOptions, type NavMenuController };
+
+let activeNavMenu: NavMenuController | null = null;
+
+export function getNavMenu(): NavMenuController | null {
+  return activeNavMenu;
 }
 
-export const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Work', href: '/work/' },
-  { label: 'About', href: '/about/' },
-  { label: 'Contact', href: '/contact/' }
-];
-
-export function renderHeader(containerId = 'site-header', activePath?: string): void {
+export function renderHeader(
+  containerId = 'site-header',
+  activePath?: string,
+  options?: NavMenuOptions
+): NavMenuController | null {
   const container = document.getElementById(containerId);
-  if (!container) return;
+  if (!container) return null;
 
-  const current = activePath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
-
-  const navHtml = NAV_LINKS.map((link) => {
-    const isCurrent =
-      link.href === '/'
-        ? current === '/' || (current.endsWith('/index.html') && !current.includes('/work/') && !current.includes('/about/') && !current.includes('/contact/'))
-        : current === link.href || current.startsWith(link.href);
-    const ariaAttr = isCurrent ? ' aria-current="page"' : '';
-    return `<a class="nav-link" href="${link.href}"${ariaAttr}>${link.label}</a>`;
-  }).join('\n        ');
+  if (activeNavMenu) {
+    activeNavMenu.destroy();
+    activeNavMenu = null;
+  }
 
   container.innerHTML = `
     <header class="site-header">
       <a class="site-logo" href="/">NOESIS</a>
-      <nav class="site-nav" aria-label="Main navigation">
-        ${navHtml}
-      </nav>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-menu-panel">
+        <span class="nav-toggle-icon" aria-hidden="true">
+          <span class="nav-toggle-line line-top"></span>
+          <span class="nav-toggle-line line-bottom"></span>
+        </span>
+      </button>
     </header>
   `.trim();
-}
 
+  activeNavMenu = initNavMenu(container, {
+    activePath,
+    ...options
+  });
+
+  return activeNavMenu;
+}
