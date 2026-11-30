@@ -1,10 +1,12 @@
 # Dependencies
 node_modules/
 */node_modules/
+**/node_modules/
 
 # Production / Build output
 dist/
 */dist/
+**/dist/
 dist-ssr/
 *.local
 
@@ -23,9 +25,9 @@ lerna-debug.log*
 *.env
 
 # Editor & IDE directories
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
+.vscode/
+*/.vscode/
+**/.vscode/
 .idea/
 *.suo
 *.ntvs*
