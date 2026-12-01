@@ -1,5 +1,5 @@
 .site-header {
-  padding: clamp(16px, 2.5vw, 32px);
+  padding: clamp(16px, 2.5vw, 32px) var(--header-pad-x);
   display: flex;
   align-items: center;
   justify-content: space-between;
