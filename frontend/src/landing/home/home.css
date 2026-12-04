@@ -6,12 +6,71 @@
 }
 
 .home-hero {
-  min-height: 100dvh;
+  min-height: calc(100dvh - 88px);
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px) var(--header-pad-x);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.5vw, 28px);
+  color: var(--color-ink);
+}
+
+.hero-block {
+  max-width: 100%;
+}
+
+.hero-block--top {
+  align-self: flex-start;
+  text-align: left;
+}
+
+.hero-block--bottom {
+  align-self: flex-end;
+  text-align: left;
+}
+
+.hero-lead {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 5.5vw, 4.75rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.hero-accent {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.05rem, 2.25vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  margin: 0.15em 0 0 0;
+}
+
+.hero-star {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-star svg {
+  width: clamp(44px, 6.5vw, 88px);
+  height: clamp(44px, 6.5vw, 88px);
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(33, 33, 33, 0.15));
 }
 
 .solar-field-container {

@@ -20,7 +20,7 @@ export const NAV_ANIM = {
   linkEase: "power3.out",
   linkStagger: 0.15,
   linkOffsetY: 30,
-  closeTimeScale: 1.2
+  closeTimeScale: 2
 };
 
 export interface NavMenuOptions {
