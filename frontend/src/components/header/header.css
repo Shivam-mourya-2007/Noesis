@@ -3,8 +3,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: relative;
-  z-index: 10;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
 }
 
 .site-logo {
@@ -14,27 +18,80 @@
   color: var(--color-ink);
   text-decoration: none;
   display: inline-block;
+  position: relative;
+  z-index: 101;
+  transition: color 0.25s ease, opacity 0.2s ease;
 }
 
-.site-nav {
+.site-logo:hover,
+.site-logo:focus-visible {
+  opacity: 0.8;
+}
+
+.site-logo:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.site-logo.is-inverted,
+.site-logo[data-nav-covered="true"] {
+  color: var(--nav-text);
+}
+
+.nav-toggle {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  margin: -8px;
   display: flex;
   align-items: center;
-  gap: clamp(12px, 2vw, 24px);
-}
-
-.nav-link {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  justify-content: center;
   color: var(--color-ink);
-  text-decoration: none;
-  text-transform: uppercase;
-  opacity: 0.75;
-  transition: opacity 0.2s ease;
+  position: relative;
+  z-index: 101;
+  border-radius: 4px;
+  outline: none;
+  touch-action: manipulation;
+  transition: color 0.25s ease, opacity 0.2s ease;
 }
 
-.nav-link:hover,
-.nav-link[aria-current="page"] {
-  opacity: 1;
+.nav-toggle:hover {
+  opacity: 0.8;
+}
+
+.nav-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.nav-toggle.is-inverted,
+.nav-toggle[data-nav-covered="true"] {
+  color: var(--nav-text);
+}
+
+.nav-toggle-icon {
+  width: 26px;
+  height: 20px;
+  position: relative;
+  display: block;
+}
+
+.nav-toggle-line {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 2px;
+  background-color: currentColor;
+  transform-origin: center;
+  border-radius: 1px;
+}
+
+.line-top {
+  transform: translateY(-4px);
+}
+
+.line-bottom {
+  transform: translateY(4px);
 }
