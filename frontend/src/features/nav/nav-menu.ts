@@ -66,7 +66,7 @@ export function initNavMenu(
     nav.setAttribute('aria-label', 'Site links');
 
     const ul = document.createElement('ul');
-    ul.className = 'nav-menu-list';
+    ul.className = 'nav-list';
 
     links.forEach((link) => {
       const isCurrent =
@@ -82,23 +82,30 @@ export function initNavMenu(
       li.className = 'nav-menu-item';
 
       const a = document.createElement('a');
-      a.className = 'nav-menu-link';
+      a.className = 'nav-link';
       a.href = link.href;
       if (isCurrent) {
         a.setAttribute('aria-current', 'page');
       }
 
-      // Overflow-hidden mask container
-      const mask = document.createElement('span');
-      mask.className = 'nav-link-mask';
+      const label = document.createElement('span');
+      label.className = 'nav-label';
+      label.textContent = link.label;
+      a.appendChild(label);
 
-      // Inner animated text
-      const text = document.createElement('span');
-      text.className = 'nav-link-text';
-      text.textContent = link.label;
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const arrow = document.createElementNS(svgNS, 'svg');
+      arrow.setAttribute('class', 'nav-arrow');
+      arrow.setAttribute('viewBox', '0 0 24 24');
+      arrow.setAttribute('fill', 'none');
+      arrow.setAttribute('stroke', 'currentColor');
+      arrow.setAttribute('stroke-width', '2');
+      arrow.setAttribute('stroke-linecap', 'round');
+      arrow.setAttribute('stroke-linejoin', 'round');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.innerHTML = '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>';
+      a.appendChild(arrow);
 
-      mask.appendChild(text);
-      a.appendChild(mask);
       li.appendChild(a);
       ul.appendChild(li);
     });
@@ -118,8 +125,9 @@ export function initNavMenu(
 
   const lineTop = btn.querySelector<HTMLElement>('.line-top');
   const lineBottom = btn.querySelector<HTMLElement>('.line-bottom');
-  const linkElements = Array.from(p.querySelectorAll<HTMLAnchorElement>('.nav-menu-link'));
-  const linkTexts = Array.from(p.querySelectorAll<HTMLElement>('.nav-link-text'));
+  const navList = p.querySelector<HTMLElement>('.nav-list');
+  const linkItems = Array.from(p.querySelectorAll<HTMLElement>('.nav-menu-item'));
+  const linkElements = Array.from(p.querySelectorAll<HTMLAnchorElement>('.nav-link'));
 
   // Initial panel state: fully positioned at inset: 0, clipped to 0px at top-right corner
   p.style.clipPath = 'circle(0px at 100% 0%)';
@@ -127,7 +135,7 @@ export function initNavMenu(
   gsap.set(p, { visibility: 'hidden' });
 
   // Initial link state: starting at y = +30px, autoAlpha = 0
-  gsap.set(linkTexts, { y: NAV_ANIM.linkOffsetY, autoAlpha: 0, force3D: true });
+  gsap.set(linkItems, { y: NAV_ANIM.linkOffsetY, autoAlpha: 0, force3D: true });
 
   if (lineTop && lineBottom) {
     gsap.set(lineTop, { y: -4, rotate: 0 });
@@ -181,6 +189,7 @@ export function initNavMenu(
     const timeline = gsap.timeline({
       paused: true,
       onStart: () => {
+        navList?.classList.remove('is-ready');
         p.style.willChange = 'clip-path';
         p.style.visibility = 'visible';
         p.style.pointerEvents = 'auto';
@@ -192,6 +201,7 @@ export function initNavMenu(
       },
       onComplete: () => {
         p.style.willChange = 'auto';
+        navList?.classList.add('is-ready');
         // Set initial focus to first link for accessibility if keyboard focused
         const firstLink = linkElements[0];
         if (firstLink && document.activeElement === btn) {
@@ -199,6 +209,7 @@ export function initNavMenu(
         }
       },
       onReverseComplete: () => {
+        navList?.classList.remove('is-ready');
         p.style.willChange = 'auto';
         p.style.visibility = 'hidden';
         p.style.pointerEvents = 'none';
@@ -246,7 +257,7 @@ export function initNavMenu(
     // Stage 2: Links stagger in top to bottom from y = +30px to y = 0
     // Starts ONLY after Stage 1 has completely finished (zero overlap)
     timeline.to(
-      linkTexts,
+      linkItems,
       {
         y: 0,
         autoAlpha: 1,
@@ -301,6 +312,7 @@ export function initNavMenu(
     const timeline = getTimeline();
     isOpen = true;
     pendingNavigation = null;
+    navList?.classList.remove('is-ready');
     p.style.willChange = 'clip-path';
     p.style.visibility = 'visible';
     p.style.pointerEvents = 'auto';
@@ -317,6 +329,7 @@ export function initNavMenu(
   function close() {
     const timeline = getTimeline();
     isOpen = false;
+    navList?.classList.remove('is-ready');
     p.style.willChange = 'clip-path';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'Open navigation menu');

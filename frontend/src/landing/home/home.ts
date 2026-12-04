@@ -5,6 +5,7 @@ import '../../components/header/header.css';
 import '../intro/intro.css';
 import './home.css';
 
+import gsap from 'gsap';
 import wordmarkDataRaw from '../intro/data/noesis.wordmark.json';
 import type { WordmarkData } from '../intro/types';
 import { INTRO_CONFIG } from '../intro/config/intro.config';
@@ -23,7 +24,55 @@ import { initSolarField } from '../../three/solar-field';
 
 const wordmarkData = wordmarkDataRaw as WordmarkData;
 
+const HERO_ROTATOR_WORDS = [
+  'long-form',
+  'shorts',
+  'business',
+  'launch films',
+  'reels'
+];
+
+function initHeroRotator(): void {
+  const el = document.getElementById('heroRotatorWord');
+  if (!el) return;
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index = 0;
+
+  if (prefersReducedMotion) {
+    el.textContent = HERO_ROTATOR_WORDS[0];
+    return;
+  }
+
+  const tl = gsap.timeline({ repeat: -1 });
+  HERO_ROTATOR_WORDS.forEach((_, i) => {
+    const nextIndex = (i + 1) % HERO_ROTATOR_WORDS.length;
+    tl.to({}, { duration: 1.5 })
+      .to(el, {
+        y: -18,
+        opacity: 0,
+        duration: 0.35,
+        ease: 'power2.in'
+      })
+      .call(() => {
+        index = nextIndex;
+        el.textContent = HERO_ROTATOR_WORDS[index];
+      })
+      .fromTo(
+        el,
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power3.out'
+        }
+      );
+  });
+}
+
 function initIntro(): void {
+  initHeroRotator();
   const solarContainer = document.getElementById('solarField');
   let solar: ReturnType<typeof initSolarField> | null = null;
   if (solarContainer) {
