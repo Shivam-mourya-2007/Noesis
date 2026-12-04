@@ -8,7 +8,7 @@
 .nav-panel {
   position: fixed;
   inset: 0;
-  width: 100vw;
+  width: 100%;
   height: 100dvh;
   z-index: 90;
   background: var(--nav-bg);
@@ -17,45 +17,57 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   box-sizing: border-box;
-  padding: clamp(24px, 5vw, 64px);
+  padding: clamp(24px, 5vw, 64px) var(--header-pad-x);
   pointer-events: none;
   visibility: hidden;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .nav-menu {
   width: 100%;
-  max-width: 1200px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  margin: auto;
+  margin: auto 0;
 }
 
-.nav-menu-list {
+.nav-list {
+  width: 100%;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: clamp(14px, 3.5vh, 40px);
+  pointer-events: none;
 }
 
+.nav-list.is-ready {
+  pointer-events: auto;
+}
+
+/* GSAP entrance target - initial hidden state in CSS (y = +30px) to prevent flash */
 .nav-menu-item {
+  width: 100%;
   margin: 0;
   padding: 0;
-  text-align: center;
-  overflow: hidden;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(30px);
 }
 
-.nav-menu-link {
-  display: inline-block;
+.nav-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
   font-family: var(--font-display);
   font-size: clamp(34px, 7.5vw, 78px);
   font-weight: 400;
@@ -67,55 +79,100 @@
   position: relative;
   outline: none;
   cursor: pointer;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Overflow-hidden container wrapping each link's text */
-.nav-link-mask {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding: 0.1em 0.15em;
-  margin: -0.1em -0.15em;
-}
-
-/* Animated inner text element - initial hidden state in CSS (y = +30px) to prevent flash */
-.nav-link-text {
+.nav-label {
   display: inline-block;
   position: relative;
+  transform-origin: left bottom;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-arrow {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: clamp(28px, 4.5vw, 56px);
+  height: clamp(28px, 4.5vw, 56px);
   opacity: 0;
-  visibility: hidden;
-  transform: translateY(30px);
+  transform: translateY(-50%) rotate(0deg);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-.nav-menu-link:hover,
-.nav-menu-link:focus-visible {
+@media (hover: hover) {
+  .nav-list:has(.nav-link:is(:hover, :focus-visible)) .nav-link:not(:is(:hover, :focus-visible)) {
+    opacity: 0.4;
+  }
+
+  .nav-link:hover {
+    opacity: 1;
+  }
+
+  .nav-link:hover .nav-label {
+    transform: translateX(16px) skewX(-12deg);
+  }
+
+  .nav-link:hover .nav-arrow {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-45deg);
+  }
+
+  .nav-label::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 3px;
+    background-color: var(--nav-text);
+    border-radius: 2px;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-list.is-ready .nav-link:hover .nav-label::after,
+  .nav-list.is-ready .nav-link:focus-visible .nav-label::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.nav-link:focus-visible {
   opacity: 1;
-}
-
-.nav-menu-link:focus-visible {
   outline: 2px solid var(--nav-text);
   outline-offset: 6px;
   border-radius: 2px;
 }
 
-.nav-menu-link[aria-current="page"] {
+.nav-link:focus-visible .nav-label {
+  transform: translateX(16px) skewX(-12deg);
+}
+
+.nav-link:focus-visible .nav-arrow {
+  opacity: 1;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+@media (hover: none) {
+  .nav-arrow {
+    display: none;
+  }
+}
+
+.nav-link[aria-current="page"] {
   opacity: 1;
 }
 
-.nav-menu-link[aria-current="page"] .nav-link-text::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 100%;
-  height: 3px;
-  background-color: var(--nav-text);
-  border-radius: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .nav-menu-link {
+  .nav-link,
+  .nav-label,
+  .nav-label::after,
+  .nav-arrow {
     transition: none;
   }
 }
