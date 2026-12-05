@@ -76,7 +76,7 @@ export function createCrowdCanvas(
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   const getTargetCount = (): number =>
-    options.count ?? (window.innerWidth >= 768 ? 36 : 16);
+    options.count ?? (window.innerWidth >= 768 ? 44 : 18);
 
   const stage: Stage = { width: 0, height: 0 };
   const allPeeps: Peep[] = [];
@@ -118,6 +118,7 @@ export function createCrowdCanvas(
       },
       render: (context, parallaxOffsetPx) => {
         context.save();
+        context.globalAlpha = 0.45 + peep.depthFactor * 0.55;
         context.translate(peep.x + parallaxOffsetPx, peep.y);
         context.scale(peep.scaleX, 1);
         context.drawImage(
@@ -144,8 +145,8 @@ export function createCrowdCanvas(
     const depthFactor = power2In(Math.random());
     peep.depthFactor = depthFactor;
 
-    // Drawn height: 55% to 85% of canvas height depending on depth
-    const heightRatio = 0.55 + depthFactor * 0.30;
+    // Drawn height: 56% to 90% of canvas height depending on depth
+    const heightRatio = 0.56 + depthFactor * 0.34;
     const drawHeight = Math.max(1, stage.height * heightRatio);
     const aspect = peep.srcHeight > 0 ? peep.srcWidth / peep.srcHeight : 240 / 324;
     const drawWidth = drawHeight * aspect;
@@ -154,7 +155,7 @@ export function createCrowdCanvas(
     peep.drawWidth = drawWidth;
 
     // Higher on screen when far, overlapping bottom edge when near
-    const startY = stage.height - drawHeight * (0.68 + depthFactor * 0.38);
+    const startY = stage.height - drawHeight * (0.58 + depthFactor * 0.42);
 
     let startX: number;
     let endX: number;
