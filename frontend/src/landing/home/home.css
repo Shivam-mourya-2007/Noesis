@@ -134,7 +134,6 @@
   font-size: inherit;
   line-height: 1.2;
   color: var(--color-home-rotator);
-  text-shadow: 0 0 24px rgba(255, 255, 255, 0.22);
   white-space: nowrap;
   will-change: transform, opacity;
 }

@@ -15,37 +15,40 @@ html.has-custom-cursor textarea {
   z-index: 9999;
 }
 
-.custom-cursor-dot,
-.custom-cursor-ring {
+.custom-cursor-arrow {
   position: fixed;
   top: 0;
   left: 0;
-  border-radius: 50%;
+  width: 28px;
+  height: 30px;
   pointer-events: none;
-  mix-blend-mode: difference;
   opacity: 0;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.55));
+  transition: filter 0.2s ease;
   will-change: transform, opacity;
 }
 
-.custom-cursor-dot {
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  margin-top: -3px;
-  background-color: #ffffff;
+.custom-cursor-arrow.is-hovered {
+  filter: drop-shadow(0 0 6px rgba(184, 188, 196, 0.45))
+    drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.55));
 }
 
-.custom-cursor-ring {
-  width: 36px;
-  height: 36px;
-  margin-left: -18px;
-  margin-top: -18px;
-  border: 1px solid #ffffff;
-  background: transparent;
+.custom-cursor-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 @media (hover: none), (pointer: coarse) {
   .custom-cursor-layer {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-cursor-arrow {
+    transition: none;
   }
 }
