@@ -7,104 +7,218 @@ export interface VortexController {
   destroy: () => void;
 }
 
-const LINE_VERTEX_SHADER = `
+const DEG_TO_RAD = Math.PI / 180;
+
+const SHARED_LEGIBILITY_GLSL = `
+  float computeLegibilityDim(vec2 ndc, float headerNdcY, float headlineDim, float headerDim) {
+    // Dim behind centered headline area
+    vec2 hDelta = vec2((ndc.x) / 0.58, (ndc.y - 0.04) / 0.28);
+    float hDist = dot(hDelta, hDelta);
+    float hMask = 1.0 - smoothstep(0.15, 1.15, hDist);
+    float dHeadline = mix(1.0, headlineDim, hMask);
+
+    // Dim top ~90px header zone
+    float topMask = smoothstep(headerNdcY - 0.08, headerNdcY + 0.04, ndc.y);
+    float dHeader = mix(1.0, headerDim, topMask);
+
+    return dHeadline * dHeader;
+  }
+`;
+
+const STRAND_VERTEX_SHADER = `
   attribute vec4 aParam;
-  uniform float uSwirlPhase;
+  uniform float uElapsed;
+  uniform float uAxisTiltZ;
+  uniform float uAxisTiltX;
   uniform float uTiltX;
   uniform float uTiltY;
   uniform vec2 uPointerNDC;
   uniform float uPointerActive;
+  uniform float uBackDepthDim;
+  uniform float uHeadlineDim;
+  uniform float uHeaderDim;
+  uniform float uHeaderNdcY;
+  uniform float uPointerBrightenMax;
+  uniform float uRimSpeed;
+  uniform float uNeckSpeed;
   varying float vAlpha;
 
+  ${SHARED_LEGIBILITY_GLSL}
+
+  mat2 rot2(float a) {
+    float c = cos(a);
+    float s = sin(a);
+    return mat2(c, -s, s, c);
+  }
+
   void main() {
+    // position: (radius, y, baseAngle), aParam: (t, speedMul, baseOpacity, flareFactor)
     float radius = position.x;
     float y = position.y;
     float baseAngle = position.z;
 
     float t = aParam.x;
     float speedMul = aParam.y;
-    float baseBright = aParam.z;
+    float baseOpacity = aParam.z;
+    float flareFactor = aParam.w;
 
-    // Faster rotation near the tight neck, slower toward outer edges
-    float radialSpeed = 1.15 / (0.35 + radius * 0.48);
-    float angle = baseAngle + uSwirlPhase * speedMul * radialSpeed;
+    // Smooth angular speed interpolation between rim (slow) and neck (faster)
+    float neckProximity = exp(-pow((t - 0.78) * 3.4, 2.0));
+    float angSpeed = mix(uRimSpeed, uNeckSpeed, neckProximity) * speedMul;
+    float angle = baseAngle + uElapsed * angSpeed;
 
-    vec3 p = vec3(
-      cos(angle) * radius,
-      y,
-      sin(angle) * radius
-    );
+    vec3 p = vec3(cos(angle) * radius, y, sin(angle) * radius);
 
-    // Subtle pointer tilt around X and Z/Y axes
-    float cx = cos(uTiltX);
-    float sx = sin(uTiltX);
-    p.yz = mat2(cx, -sx, sx, cx) * p.yz;
+    // Asymmetric upper-right swoop flare toward top rim
+    p.x += flareFactor * ${VORTEX_CONFIG.RIM_FLARE_X.toFixed(3)};
+    p.y += flareFactor * ${VORTEX_CONFIG.RIM_FLARE_Y.toFixed(3)};
 
-    float cy = cos(uTiltY);
-    float sy = sin(uTiltY);
-    p.xz = mat2(cy, -sy, sy, cy) * p.xz;
+    // Permanent tornado axis tilt + damped pointer tilt
+    p.xy = rot2(uAxisTiltZ) * p.xy;
+    p.yz = rot2(uAxisTiltX + uTiltX) * p.yz;
+    p.xz = rot2(uTiltY) * p.xz;
 
-    vec4 clipPos = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-    gl_Position = clipPos;
+    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mvPos;
 
-    vec2 ndc = clipPos.xy / max(0.0001, clipPos.w);
+    // Depth fade: back of funnel (~40% brightness of front) + distance attenuation
+    float depthFactor = smoothstep(-2.4, 2.0, p.z);
+    float backDim = mix(uBackDepthDim, 1.0, depthFactor);
+
+    // Rim & base fade
+    float endFade = smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.86, 1.0, t));
+
+    vec2 ndc = gl_Position.xy / max(0.0001, gl_Position.w);
     float ptrDist = distance(ndc, uPointerNDC);
-    float ptrGlow = uPointerActive * smoothstep(0.65, 0.0, ptrDist) * 0.55;
+    float ptrBoost = 1.0 + uPointerActive * uPointerBrightenMax * smoothstep(0.55, 0.0, ptrDist);
 
-    // Brightest around the neck, fading toward top/outer disc edges
-    float edgeFade = smoothstep(0.0, 0.14, t) * (1.0 - smoothstep(0.76, 1.0, t));
-    float neckFocus = 0.45 + 0.55 * exp(-pow((t - 0.44) * 3.2, 2.0));
-    vAlpha = clamp((baseBright * neckFocus * edgeFade) + ptrGlow * edgeFade, 0.0, 1.0);
+    float legibility = computeLegibilityDim(ndc, uHeaderNdcY, uHeadlineDim, uHeaderDim);
+    vAlpha = clamp(baseOpacity * backDim * endFade * ptrBoost * legibility, 0.0, 0.42);
   }
 `;
 
-const LINE_FRAGMENT_SHADER = `
+const STRAND_FRAGMENT_SHADER = `
   uniform float uOpacity;
   varying float vAlpha;
 
   void main() {
     float a = vAlpha * uOpacity;
-    if (a < 0.004) discard;
-    vec3 col = mix(vec3(0.72, 0.74, 0.77), vec3(1.0), clamp(vAlpha * 1.15, 0.0, 1.0));
+    if (a < 0.003) discard;
+    vec3 col = mix(vec3(0.72, 0.74, 0.77), vec3(0.95, 0.96, 0.98), clamp(vAlpha * 2.2, 0.0, 1.0));
     gl_FragColor = vec4(col, a);
+  }
+`;
+
+const RING_VERTEX_SHADER = `
+  attribute vec4 aParam;
+  uniform float uElapsed;
+  uniform float uAxisTiltZ;
+  uniform float uAxisTiltX;
+  uniform float uTiltX;
+  uniform float uTiltY;
+  uniform vec2 uPointerNDC;
+  uniform float uPointerActive;
+  uniform float uBackDepthDim;
+  uniform float uPointerBrightenMax;
+  varying float vAlpha;
+
+  mat2 rot2(float a) {
+    float c = cos(a);
+    float s = sin(a);
+    return mat2(c, -s, s, c);
+  }
+
+  void main() {
+    // position: (radius, floorY, baseAngle), aParam: (ringNorm, speedMul, baseOpacity, 0)
+    float radius = position.x;
+    float y = position.y;
+    float angle = position.z + uElapsed * aParam.y;
+    float ringNorm = aParam.x;
+    float baseOpacity = aParam.z;
+
+    vec3 p = vec3(cos(angle) * radius, y, sin(angle) * radius);
+
+    p.xy = rot2(uAxisTiltZ * 0.45) * p.xy;
+    p.yz = rot2(uAxisTiltX + uTiltX * 0.65) * p.yz;
+    p.xz = rot2(uTiltY * 0.65) * p.xz;
+
+    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mvPos;
+
+    // Brightness curve: dim near neck, brightest mid-way out, fading to 0 at edges/bottom
+    float midCurve = smoothstep(0.0, 0.28, ringNorm) * (1.0 - smoothstep(0.58, 1.0, ringNorm));
+    float depthFactor = smoothstep(-4.2, 3.2, p.z);
+    float backDim = mix(uBackDepthDim, 1.0, depthFactor);
+
+    vec2 ndc = gl_Position.xy / max(0.0001, gl_Position.w);
+    float ptrDist = distance(ndc, uPointerNDC);
+    float ptrBoost = 1.0 + uPointerActive * uPointerBrightenMax * smoothstep(0.55, 0.0, ptrDist);
+
+    // Fade at bottom edge of screen
+    float bottomFade = smoothstep(-0.98, -0.78, ndc.y);
+
+    vAlpha = clamp(baseOpacity * midCurve * backDim * ptrBoost * bottomFade, 0.0, 0.36);
   }
 `;
 
 const DUST_VERTEX_SHADER = `
   attribute vec4 aParam;
-  uniform float uSwirlPhase;
+  uniform float uElapsed;
+  uniform float uAxisTiltZ;
+  uniform float uAxisTiltX;
   uniform float uTiltX;
   uniform float uTiltY;
   uniform float uPixelRatio;
+  uniform float uBackDepthDim;
+  uniform float uHeadlineDim;
+  uniform float uHeaderDim;
+  uniform float uHeaderNdcY;
+  uniform float uRimSpeed;
+  uniform float uNeckSpeed;
   varying float vAlpha;
+
+  ${SHARED_LEGIBILITY_GLSL}
+
+  mat2 rot2(float a) {
+    float c = cos(a);
+    float s = sin(a);
+    return mat2(c, -s, s, c);
+  }
 
   void main() {
     float radius = position.x;
     float y = position.y;
-    float baseAngle = position.z;
     float t = aParam.x;
     float speedMul = aParam.y;
-    float size = aParam.z;
+    float sizePx = aParam.z;
+    float baseOpacity = aParam.w;
 
-    float radialSpeed = 1.15 / (0.35 + radius * 0.48);
-    float angle = baseAngle + uSwirlPhase * speedMul * radialSpeed;
+    float neckProximity = exp(-pow((t - 0.78) * 3.4, 2.0));
+    float angSpeed = mix(uRimSpeed, uNeckSpeed, neckProximity) * speedMul;
+    float angle = position.z + uElapsed * angSpeed;
+    float flareFactor = pow(max(0.0, 1.0 - t), 2.0);
 
     vec3 p = vec3(cos(angle) * radius, y, sin(angle) * radius);
+    p.x += flareFactor * ${VORTEX_CONFIG.RIM_FLARE_X.toFixed(3)};
+    p.y += flareFactor * ${VORTEX_CONFIG.RIM_FLARE_Y.toFixed(3)};
 
-    float cx = cos(uTiltX);
-    float sx = sin(uTiltX);
-    p.yz = mat2(cx, -sx, sx, cx) * p.yz;
-
-    float cy = cos(uTiltY);
-    float sy = sin(uTiltY);
-    p.xz = mat2(cy, -sy, sy, cy) * p.xz;
+    p.xy = rot2(uAxisTiltZ) * p.xy;
+    p.yz = rot2(uAxisTiltX + uTiltX) * p.yz;
+    p.xz = rot2(uTiltY) * p.xz;
 
     vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mvPos;
-    gl_PointSize = clamp(size * uPixelRatio * (4.2 / max(1.0, -mvPos.z)), 1.0, 4.5);
+    gl_PointSize = clamp(sizePx * uPixelRatio, 1.0, 2.4);
 
-    float edgeFade = smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.8, 1.0, t));
-    vAlpha = aParam.w * edgeFade;
+    float depthFactor = smoothstep(-2.4, 2.0, p.z);
+    float backDim = mix(uBackDepthDim, 1.0, depthFactor);
+    float endFade = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.84, 1.0, t));
+    float neckBoost = 0.7 + 0.45 * neckProximity;
+
+    vec2 ndc = gl_Position.xy / max(0.0001, gl_Position.w);
+    float legibility = computeLegibilityDim(ndc, uHeaderNdcY, uHeadlineDim, uHeaderDim);
+
+    vAlpha = clamp(baseOpacity * backDim * endFade * neckBoost * legibility, 0.0, 0.35);
   }
 `;
 
@@ -116,34 +230,37 @@ const DUST_FRAGMENT_SHADER = `
     vec2 d = gl_PointCoord - vec2(0.5);
     float dist = length(d);
     if (dist > 0.5) discard;
-    float soft = smoothstep(0.5, 0.05, dist);
+    float soft = smoothstep(0.5, 0.1, dist);
     gl_FragColor = vec4(0.92, 0.94, 0.97, soft * vAlpha * uOpacity);
   }
 `;
 
-function sampleFunnelPoint(t: number, strandBias: number): { r: number; y: number } {
-  // t in [0, 1]: 0 = wide top, ~0.44 = tight bright neck behind headline, 1 = wide flat floor disc
-  const neckT = 0.44;
-  if (t < neckT) {
-    const u = t / neckT;
-    const ease = 1.0 - Math.pow(u, 0.72);
-    const r = VORTEX_CONFIG.NECK_RADIUS + (VORTEX_CONFIG.TOP_RADIUS - VORTEX_CONFIG.NECK_RADIUS) * ease * strandBias;
-    const y = VORTEX_CONFIG.NECK_Y + (1.0 - u) * (VORTEX_CONFIG.FUNNEL_HEIGHT * 0.58);
-    return { r, y };
+function sampleTrumpetPoint(t: number, radiusScale: number): { r: number; y: number; flare: number } {
+  // Concave trumpet profile: t=0 wide top rim, t=0.78 tight neck behind headline, t=1.0 gently flares toward floor
+  const neckT = 0.78;
+  if (t <= neckT) {
+    const u = t / neckT; // 0 at top rim, 1 at neck
+    const trumpet = Math.pow(1.0 - u, VORTEX_CONFIG.FUNNEL_STEEPNESS);
+    const r =
+      VORTEX_CONFIG.NECK_RADIUS +
+      (VORTEX_CONFIG.TOP_RIM_RADIUS - VORTEX_CONFIG.NECK_RADIUS) * trumpet * radiusScale;
+    const y =
+      VORTEX_CONFIG.NECK_Y +
+      (VORTEX_CONFIG.FUNNEL_TOP_Y - VORTEX_CONFIG.NECK_Y) * Math.pow(1.0 - u, 1.15);
+    return { r, y, flare: Math.pow(1.0 - u, 2.0) };
   }
-  const u = (t - neckT) / (1.0 - neckT);
-  // Flares outward into concentric floor disc
-  const flare = Math.pow(u, 1.35);
-  const r = VORTEX_CONFIG.NECK_RADIUS + (VORTEX_CONFIG.DISC_RADIUS - VORTEX_CONFIG.NECK_RADIUS) * flare * strandBias;
-  const y = VORTEX_CONFIG.NECK_Y - Math.pow(u, 0.52) * (VORTEX_CONFIG.FUNNEL_HEIGHT * 0.46);
-  return { r, y };
+
+  const u = (t - neckT) / (1.0 - neckT); // 0 at neck, 1 at floor base
+  const r = VORTEX_CONFIG.NECK_RADIUS + (VORTEX_CONFIG.FLOOR_INNER_RADIUS - VORTEX_CONFIG.NECK_RADIUS) * Math.pow(u, 1.5);
+  const y = VORTEX_CONFIG.NECK_Y + (VORTEX_CONFIG.FLOOR_Y - VORTEX_CONFIG.NECK_Y) * Math.pow(u, 0.85);
+  return { r, y, flare: 0.0 };
 }
 
 export function initVortex(container: HTMLElement): VortexController {
   const noop: VortexController = {
-    reveal: () => {},
-    setMenuOpen: () => {},
-    destroy: () => {}
+    reveal: () => { },
+    setMenuOpen: () => { },
+    destroy: () => { }
   };
 
   if (typeof window === 'undefined') return noop;
@@ -174,114 +291,191 @@ export function initVortex(container: HTMLElement): VortexController {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(
-    46,
+    44,
     Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
     0.1,
     40
   );
-  camera.position.set(0, 0.65, 6.4);
-  camera.lookAt(0, -0.05, 0);
+  camera.position.set(0, 0.85, 6.8);
+  camera.lookAt(0, -0.1, 0);
 
+  // 1. Build smooth trumpet spiral strands (>= 220 points per strand, zero per-point noise)
   const strandCount = isMobile ? VORTEX_CONFIG.STRANDS_MOBILE : VORTEX_CONFIG.STRANDS_DESKTOP;
   const ptsPerStrand = VORTEX_CONFIG.POINTS_PER_STRAND;
   const segsPerStrand = ptsPerStrand - 1;
-  const totalVertices = strandCount * segsPerStrand * 2;
+  const totalStrandVerts = strandCount * segsPerStrand * 2;
 
-  const linePositions = new Float32Array(totalVertices * 3);
-  const lineParams = new Float32Array(totalVertices * 4);
+  const strandPos = new Float32Array(totalStrandVerts * 3);
+  const strandParam = new Float32Array(totalStrandVerts * 4);
 
-  let vOffset = 0;
+  let sOff = 0;
   for (let s = 0; s < strandCount; s++) {
-    const baseAngle = (s / strandCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
-    const strandBias = 0.82 + Math.random() * 0.36;
-    const twistRate = 2.6 + Math.random() * 1.8;
-    const speedMul = 0.75 + Math.random() * 0.55;
-    const baseBright = 0.22 + Math.random() * 0.42;
+    const baseAngle = (s / strandCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+    const radiusScale = 0.86 + Math.random() * 0.28;
+    const turns =
+      VORTEX_CONFIG.TURNS_MIN +
+      Math.random() * (VORTEX_CONFIG.TURNS_MAX - VORTEX_CONFIG.TURNS_MIN);
+    const speedMul = 0.78 + Math.random() * 0.44;
+    const baseOpacity =
+      VORTEX_CONFIG.STRAND_OPACITY_MIN +
+      Math.random() * (VORTEX_CONFIG.STRAND_OPACITY_MAX - VORTEX_CONFIG.STRAND_OPACITY_MIN);
 
     for (let p = 0; p < segsPerStrand; p++) {
       const t0 = p / (ptsPerStrand - 1);
       const t1 = (p + 1) / (ptsPerStrand - 1);
+      const pt0 = sampleTrumpetPoint(t0, radiusScale);
+      const pt1 = sampleTrumpetPoint(t1, radiusScale);
 
-      const pt0 = sampleFunnelPoint(t0, strandBias);
-      const pt1 = sampleFunnelPoint(t1, strandBias);
+      const a0 = baseAngle + t0 * Math.PI * 2 * turns;
+      const a1 = baseAngle + t1 * Math.PI * 2 * turns;
 
-      const a0 = baseAngle + t0 * Math.PI * twistRate;
-      const a1 = baseAngle + t1 * Math.PI * twistRate;
+      const i0 = sOff * 3;
+      strandPos[i0] = pt0.r;
+      strandPos[i0 + 1] = pt0.y;
+      strandPos[i0 + 2] = a0;
 
-      const idx0 = vOffset * 3;
-      linePositions[idx0] = pt0.r;
-      linePositions[idx0 + 1] = pt0.y;
-      linePositions[idx0 + 2] = a0;
+      const p0 = sOff * 4;
+      strandParam[p0] = t0;
+      strandParam[p0 + 1] = speedMul;
+      strandParam[p0 + 2] = baseOpacity;
+      strandParam[p0 + 3] = pt0.flare;
+      sOff++;
 
-      const pIdx0 = vOffset * 4;
-      lineParams[pIdx0] = t0;
-      lineParams[pIdx0 + 1] = speedMul;
-      lineParams[pIdx0 + 2] = baseBright;
-      lineParams[pIdx0 + 3] = s;
-      vOffset++;
+      const i1 = sOff * 3;
+      strandPos[i1] = pt1.r;
+      strandPos[i1 + 1] = pt1.y;
+      strandPos[i1 + 2] = a1;
 
-      const idx1 = vOffset * 3;
-      linePositions[idx1] = pt1.r;
-      linePositions[idx1 + 1] = pt1.y;
-      linePositions[idx1 + 2] = a1;
-
-      const pIdx1 = vOffset * 4;
-      lineParams[pIdx1] = t1;
-      lineParams[pIdx1 + 1] = speedMul;
-      lineParams[pIdx1 + 2] = baseBright;
-      lineParams[pIdx1 + 3] = s;
-      vOffset++;
+      const p1 = sOff * 4;
+      strandParam[p1] = t1;
+      strandParam[p1 + 1] = speedMul;
+      strandParam[p1 + 2] = baseOpacity;
+      strandParam[p1 + 3] = pt1.flare;
+      sOff++;
     }
   }
 
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
-  lineGeo.setAttribute('aParam', new THREE.BufferAttribute(lineParams, 4));
+  const strandGeo = new THREE.BufferGeometry();
+  strandGeo.setAttribute('position', new THREE.BufferAttribute(strandPos, 3));
+  strandGeo.setAttribute('aParam', new THREE.BufferAttribute(strandParam, 4));
+
+  // 2. Build clean concentric elliptical floor rings
+  const ringCount = isMobile
+    ? VORTEX_CONFIG.FLOOR_RINGS_MOBILE
+    : VORTEX_CONFIG.FLOOR_RINGS_DESKTOP;
+  const ringPts = VORTEX_CONFIG.FLOOR_RING_POINTS;
+  const totalRingVerts = ringCount * ringPts * 2;
+
+  const ringPos = new Float32Array(totalRingVerts * 3);
+  const ringParam = new Float32Array(totalRingVerts * 4);
+
+  let rOff = 0;
+  for (let rIdx = 0; rIdx < ringCount; rIdx++) {
+    const ringNorm = rIdx / Math.max(1, ringCount - 1);
+    // Spacing grows outward smoothly, leaving dark empty center around neck base
+    const radius =
+      VORTEX_CONFIG.FLOOR_INNER_RADIUS +
+      (VORTEX_CONFIG.FLOOR_OUTER_RADIUS - VORTEX_CONFIG.FLOOR_INNER_RADIUS) *
+      Math.pow(ringNorm, 1.38);
+    const speedMul = (0.04 + 0.06 * (1.0 - ringNorm)) * (rIdx % 2 === 0 ? 1.0 : 0.82);
+    const ringOpacity = VORTEX_CONFIG.FLOOR_RING_OPACITY * (0.75 + 0.35 * Math.sin(rIdx * 1.7));
+
+    for (let p = 0; p < ringPts; p++) {
+      const a0 = (p / ringPts) * Math.PI * 2;
+      const a1 = ((p + 1) / ringPts) * Math.PI * 2;
+
+      const i0 = rOff * 3;
+      ringPos[i0] = radius;
+      ringPos[i0 + 1] = VORTEX_CONFIG.FLOOR_Y;
+      ringPos[i0 + 2] = a0;
+
+      const p0 = rOff * 4;
+      ringParam[p0] = ringNorm;
+      ringParam[p0 + 1] = speedMul;
+      ringParam[p0 + 2] = ringOpacity;
+      ringParam[p0 + 3] = 0;
+      rOff++;
+
+      const i1 = rOff * 3;
+      ringPos[i1] = radius;
+      ringPos[i1 + 1] = VORTEX_CONFIG.FLOOR_Y;
+      ringPos[i1 + 2] = a1;
+
+      const p1 = rOff * 4;
+      ringParam[p1] = ringNorm;
+      ringParam[p1 + 1] = speedMul;
+      ringParam[p1 + 2] = ringOpacity;
+      ringParam[p1 + 3] = 0;
+      rOff++;
+    }
+  }
+
+  const ringGeo = new THREE.BufferGeometry();
+  ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPos, 3));
+  ringGeo.setAttribute('aParam', new THREE.BufferAttribute(ringParam, 4));
+
+  // 3. Build dust particles along strand paths
+  const dustCount = isMobile ? VORTEX_CONFIG.DUST_COUNT_MOBILE : VORTEX_CONFIG.DUST_COUNT_DESKTOP;
+  const dustPos = new Float32Array(dustCount * 3);
+  const dustParam = new Float32Array(dustCount * 4);
+  for (let i = 0; i < dustCount; i++) {
+    const t = Math.random();
+    const radiusScale = 0.84 + Math.random() * 0.32;
+    const pt = sampleTrumpetPoint(t, radiusScale);
+    const angle = Math.random() * Math.PI * 2;
+
+    dustPos[i * 3] = pt.r;
+    dustPos[i * 3 + 1] = pt.y + (Math.random() - 0.5) * 0.08;
+    dustPos[i * 3 + 2] = angle;
+
+    dustParam[i * 4] = t;
+    dustParam[i * 4 + 1] = 0.72 + Math.random() * 0.56;
+    dustParam[i * 4 + 2] =
+      VORTEX_CONFIG.DUST_SIZE_MIN +
+      Math.random() * (VORTEX_CONFIG.DUST_SIZE_MAX - VORTEX_CONFIG.DUST_SIZE_MIN);
+    dustParam[i * 4 + 3] = 0.12 + Math.random() * (VORTEX_CONFIG.DUST_OPACITY_MAX - 0.12);
+  }
+
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  dustGeo.setAttribute('aParam', new THREE.BufferAttribute(dustParam, 4));
 
   const uniforms = {
-    uSwirlPhase: { value: 0 },
+    uElapsed: { value: 0 },
+    uAxisTiltZ: { value: VORTEX_CONFIG.AXIS_TILT_Z_DEG * DEG_TO_RAD },
+    uAxisTiltX: { value: VORTEX_CONFIG.AXIS_TILT_X_DEG * DEG_TO_RAD },
     uTiltX: { value: 0 },
     uTiltY: { value: 0 },
     uPointerNDC: { value: new THREE.Vector2(0, 0) },
     uPointerActive: { value: 0 },
     uOpacity: { value: reducedMotion ? 1 : 0 },
-    uPixelRatio: { value: currentDpr }
+    uPixelRatio: { value: currentDpr },
+    uBackDepthDim: { value: VORTEX_CONFIG.BACK_DEPTH_DIM },
+    uHeadlineDim: { value: VORTEX_CONFIG.HEADLINE_DIM },
+    uHeaderDim: { value: VORTEX_CONFIG.HEADER_DIM },
+    uHeaderNdcY: { value: 1.0 - (180 / Math.max(400, window.innerHeight)) },
+    uPointerBrightenMax: { value: VORTEX_CONFIG.POINTER_BRIGHTEN_MAX },
+    uRimSpeed: { value: (Math.PI * 2) / VORTEX_CONFIG.ROTATION_PERIOD_RIM_S },
+    uNeckSpeed: { value: (Math.PI * 2) / VORTEX_CONFIG.ROTATION_PERIOD_NECK_S }
   };
 
-  const lineMat = new THREE.ShaderMaterial({
+  const strandMat = new THREE.ShaderMaterial({
     uniforms,
-    vertexShader: LINE_VERTEX_SHADER,
-    fragmentShader: LINE_FRAGMENT_SHADER,
+    vertexShader: STRAND_VERTEX_SHADER,
+    fragmentShader: STRAND_FRAGMENT_SHADER,
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending
   });
 
-  const lines = new THREE.LineSegments(lineGeo, lineMat);
-  scene.add(lines);
-
-  // Dust particles drifting along the funnel
-  const dustCount = isMobile ? VORTEX_CONFIG.DUST_COUNT_MOBILE : VORTEX_CONFIG.DUST_COUNT_DESKTOP;
-  const dustPositions = new Float32Array(dustCount * 3);
-  const dustParams = new Float32Array(dustCount * 4);
-  for (let i = 0; i < dustCount; i++) {
-    const t = Math.random();
-    const bias = 0.78 + Math.random() * 0.44;
-    const pt = sampleFunnelPoint(t, bias);
-    const angle = Math.random() * Math.PI * 2;
-    dustPositions[i * 3] = pt.r;
-    dustPositions[i * 3 + 1] = pt.y + (Math.random() - 0.5) * 0.14;
-    dustPositions[i * 3 + 2] = angle;
-
-    dustParams[i * 4] = t;
-    dustParams[i * 4 + 1] = 0.7 + Math.random() * 0.7;
-    dustParams[i * 4 + 2] = 1.4 + Math.random() * 2.2;
-    dustParams[i * 4 + 3] = 0.35 + Math.random() * 0.55;
-  }
-
-  const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-  dustGeo.setAttribute('aParam', new THREE.BufferAttribute(dustParams, 4));
+  const ringMat = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: RING_VERTEX_SHADER,
+    fragmentShader: STRAND_FRAGMENT_SHADER,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
 
   const dustMat = new THREE.ShaderMaterial({
     uniforms,
@@ -292,33 +486,39 @@ export function initVortex(container: HTMLElement): VortexController {
     blending: THREE.AdditiveBlending
   });
 
-  const dustPoints = new THREE.Points(dustGeo, dustMat);
-  scene.add(dustPoints);
+  scene.add(new THREE.LineSegments(strandGeo, strandMat));
+  scene.add(new THREE.LineSegments(ringGeo, ringMat));
+  scene.add(new THREE.Points(dustGeo, dustMat));
 
   function resize(): void {
     const w = Math.max(1, container.clientWidth);
     const h = Math.max(1, container.clientHeight);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    uniforms.uHeaderNdcY.value = 1.0 - (180 / Math.max(400, h));
     renderer.setSize(w, h, false);
   }
   resize();
 
   if (reducedMotion) {
     renderer.render(scene, camera);
-    window.addEventListener('resize', () => {
+    const onResizeReduced = () => {
       resize();
       renderer.render(scene, camera);
-    });
+    };
+    window.addEventListener('resize', onResizeReduced, { passive: true });
     return {
       reveal: () => {
         uniforms.uOpacity.value = 1;
         renderer.render(scene, camera);
       },
-      setMenuOpen: () => {},
+      setMenuOpen: () => { },
       destroy: () => {
-        lineGeo.dispose();
-        lineMat.dispose();
+        window.removeEventListener('resize', onResizeReduced);
+        strandGeo.dispose();
+        strandMat.dispose();
+        ringGeo.dispose();
+        ringMat.dispose();
         dustGeo.dispose();
         dustMat.dispose();
         renderer.dispose();
@@ -335,18 +535,16 @@ export function initVortex(container: HTMLElement): VortexController {
   let rafId: number | null = null;
   let lastTime = 0;
 
-  // Adaptive quality tracking during first 2s
   let adaptiveDone = false;
   let adaptiveElapsedMs = 0;
   let adaptiveFrames = 0;
 
-  // Pointer interaction state
   let targetTiltX = 0;
   let targetTiltY = 0;
   let targetPtrX = 0;
   let targetPtrY = 0;
-  let pointerBoost = 0;
   let pointerSeen = false;
+  const maxTiltRad = VORTEX_CONFIG.POINTER_TILT_MAX_DEG * DEG_TO_RAD;
 
   function onPointerMove(e: PointerEvent): void {
     if (!finePointer) return;
@@ -354,9 +552,8 @@ export function initVortex(container: HTMLElement): VortexController {
     const ny = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
     targetPtrX = nx;
     targetPtrY = ny;
-    targetTiltY = nx * VORTEX_CONFIG.POINTER_TILT_RAD;
-    targetTiltX = -ny * VORTEX_CONFIG.POINTER_TILT_RAD * 0.7;
-    pointerBoost = Math.min(1, pointerBoost + 0.35);
+    targetTiltY = nx * maxTiltRad;
+    targetTiltX = -ny * maxTiltRad * 0.7;
     pointerSeen = true;
   }
 
@@ -372,7 +569,6 @@ export function initVortex(container: HTMLElement): VortexController {
     const dt = Math.min(0.05, Math.max(0.001, rawDtMs / 1000));
     lastTime = now;
 
-    // Adaptive quality check during first 2 seconds
     if (!adaptiveDone) {
       adaptiveElapsedMs += rawDtMs;
       adaptiveFrames++;
@@ -380,8 +576,10 @@ export function initVortex(container: HTMLElement): VortexController {
         adaptiveDone = true;
         const avgMs = adaptiveElapsedMs / Math.max(1, adaptiveFrames);
         if (avgMs > VORTEX_CONFIG.ADAPTIVE_FRAME_THRESHOLD_MS) {
-          const reducedVerts = Math.floor(totalVertices * VORTEX_CONFIG.ADAPTIVE_STRAND_KEEP_RATIO);
-          lineGeo.setDrawRange(0, reducedVerts - (reducedVerts % 2));
+          const reducedVerts = Math.floor(
+            totalStrandVerts * VORTEX_CONFIG.ADAPTIVE_STRAND_KEEP_RATIO
+          );
+          strandGeo.setDrawRange(0, reducedVerts - (reducedVerts % 2));
           currentDpr = 1;
           renderer.setPixelRatio(1);
           uniforms.uPixelRatio.value = 1;
@@ -389,17 +587,11 @@ export function initVortex(container: HTMLElement): VortexController {
       }
     }
 
-    // Fade in & ease swirl speed up from standstill over 1.5s
     revealElapsed = Math.min(VORTEX_CONFIG.FADE_IN_DURATION, revealElapsed + dt);
     const revealEase = 1 - Math.pow(1 - revealElapsed / VORTEX_CONFIG.FADE_IN_DURATION, 2);
     uniforms.uOpacity.value = revealEase;
+    uniforms.uElapsed.value += dt * revealEase;
 
-    pointerBoost *= Math.pow(0.92, dt * 60);
-    const speed =
-      (VORTEX_CONFIG.SWIRL_BASE_SPEED + pointerBoost * VORTEX_CONFIG.SWIRL_BOOST_MAX) * revealEase;
-    uniforms.uSwirlPhase.value += speed * dt;
-
-    // Smooth laggy pointer tilt and glow position
     const lag = 1 - Math.pow(1 - VORTEX_CONFIG.POINTER_LAG, dt * 60);
     uniforms.uTiltX.value += (targetTiltX - uniforms.uTiltX.value) * lag;
     uniforms.uTiltY.value += (targetTiltY - uniforms.uTiltY.value) * lag;
@@ -470,8 +662,10 @@ export function initVortex(container: HTMLElement): VortexController {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      lineGeo.dispose();
-      lineMat.dispose();
+      strandGeo.dispose();
+      strandMat.dispose();
+      ringGeo.dispose();
+      ringMat.dispose();
       dustGeo.dispose();
       dustMat.dispose();
       renderer.dispose();

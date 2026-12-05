@@ -76,6 +76,8 @@ noesis/
 ## Content & Editable Data
 
 - `content/site.json`: Global site configuration (e.g. `{ "name": "NOESIS" }`).
+- `content/home.json`: Home hero copy, rotating word list, and primary/secondary/header CTA labels and links.
+- `content/clients.json`: Client logo strip list (`name`, `logo`, optional `href`). **Important:** The 8 placeholder wordmark SVGs (`client-01.svg`–`client-08.svg` in `public/media/clients/`) must be replaced with real client logos (white or monochrome SVG or PNG), and you must have each client's permission before displaying their logo. To add or replace a logo, place the file in `public/media/clients/` and update its `logo` path (e.g. `/media/clients/your-logo.svg`) in `content/clients.json`.
 - `content/work/`: Project data JSON files for reels, podcasts, education, and short video cuts.
 - `public/`: Unbundled static assets served directly at root path (`/favicon.svg`, `/media/`, `/models/`).
 
