@@ -24,6 +24,7 @@ import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { renderHeader, setActiveNavSection } from '../../components/header/header';
 import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
+import { initContactCta } from '../../features/contact-cta/contact-cta';
 import homeContent from '../../../content/home.json';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -209,41 +210,9 @@ function populateContent(): void {
       )
       .join('');
   }
-
-  // Contact & Footer
-  const contactEyebrow = document.getElementById('contactEyebrow');
-  const contactHeading = document.getElementById('contactHeading');
-  const contactCtaBtn = document.getElementById('contactCtaBtn') as HTMLAnchorElement | null;
-  const contactCtaLabel = document.getElementById('contactCtaLabel');
-  const footerLogo = document.getElementById('footerLogo');
-  const footerNavList = document.getElementById('footerNavList');
-  const footerCopyright = document.getElementById('footerCopyright');
-  const footerGiantWordmark = document.getElementById('footerGiantWordmark');
-
-  if (contactEyebrow) contactEyebrow.textContent = homeContent.contact.eyebrow;
-  if (contactHeading) {
-    contactHeading.innerHTML = homeContent.contact.statementLines
-      .map(
-        (line) =>
-          `<span class="contact-line-mask"><span class="contact-line-inner">${line}</span></span>`
-      )
-      .join('');
-  }
-  if (contactCtaBtn) contactCtaBtn.href = `mailto:${homeContent.contact.email}`;
-  if (contactCtaLabel) contactCtaLabel.textContent = homeContent.contact.ctaLabel;
-  if (footerLogo) footerLogo.textContent = homeContent.footer.wordmark;
-  if (footerNavList) {
-    footerNavList.innerHTML = homeContent.navLinks
-      .map((l) => `<li><a class="footer-nav-link" href="${l.href}">${l.label}</a></li>`)
-      .join('');
-  }
-  if (footerCopyright) {
-    footerCopyright.textContent = `© ${year} ${homeContent.footer.copyrightHolder}`;
-  }
-  if (footerGiantWordmark) footerGiantWordmark.textContent = homeContent.footer.wordmark;
 }
 
-function initFaqAccordion(): void {
+function initFaqAccordion(onToggle?: () => void): void {
   const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('.faq-trigger'));
   triggers.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -258,6 +227,19 @@ function initFaqAccordion(): void {
         btn.setAttribute('aria-expanded', 'true');
         const panelId = btn.getAttribute('aria-controls');
         if (panelId) document.getElementById(panelId)?.classList.add('is-open');
+      }
+
+      if (onToggle) {
+        const panelId = btn.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (panel) {
+          const done = () => {
+            panel.removeEventListener('transitionend', done);
+            onToggle();
+          };
+          panel.addEventListener('transitionend', done, { once: true });
+        }
+        setTimeout(onToggle, 380);
       }
     });
   });
@@ -396,61 +378,109 @@ function initSilkSpotlight(): void {
   );
 }
 
-function initScrollExperience(): void {
+function initScrollExperience(): () => void {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const homePageEl = document.getElementById('homePage');
   const siteHeader = document.getElementById('siteHeader');
   const progressFill = document.getElementById('scrollProgressFill');
+  const footerEl = document.querySelector<HTMLElement>('.site-footer');
+  const sectionIds = ['home', 'about', 'services', 'portfolio', 'faq', 'contact'] as const;
+  let lastActiveHash = '#home';
 
-  const updateHeaderAndProgress = (scrollY: number) => {
+  const updateActiveSectionLive = () => {
+    const refY = window.innerHeight * 0.4;
+    let matched: string | null = null;
+
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      const bottom = id === 'contact' && footerEl ? footerEl.getBoundingClientRect().bottom : rect.bottom;
+      if (rect.top <= refY && bottom >= refY) {
+        matched = `#${id}`;
+        break;
+      }
+    }
+
+    if (matched && matched !== lastActiveHash) {
+      lastActiveHash = matched;
+      setActiveNavSection(matched);
+    }
+  };
+
+  const updateHeaderAndProgress = (scrollY: number, limit?: number) => {
     const scrolled = scrollY > 80;
     homePageEl?.classList.toggle('is-scrolled', scrolled);
     siteHeader?.classList.toggle('is-scrolled', scrolled);
 
     if (progressFill) {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const maxScroll =
+        limit !== undefined
+          ? Math.max(1, limit)
+          : Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
       progressFill.style.transform = `scaleX(${ratio})`;
     }
+
+    updateActiveSectionLive();
+  };
+
+  const getScrollOffset = (hash: string): number => {
+    if (hash === '#home' || hash === '#about' || hash === '#services' || hash === '#portfolio') {
+      return 0;
+    }
+    return -72;
   };
 
   if (reducedMotion) {
-    window.addEventListener(
-      'scroll',
-      () => {
-        updateHeaderAndProgress(window.scrollY);
-      },
-      { passive: true }
-    );
-    updateHeaderAndProgress(window.scrollY);
+    const syncNative = () => updateHeaderAndProgress(window.scrollY);
+    window.addEventListener('scroll', syncNative, { passive: true });
+    window.addEventListener('resize', syncNative, { passive: true });
+    syncNative();
 
-    // Anchor clicks use native scroll
+    const scrollNativeToHash = (hash: string, push = true) => {
+      const target = document.querySelector<HTMLElement>(hash);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY + getScrollOffset(hash);
+      window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+      if (push && window.location.hash !== hash) {
+        history.pushState(null, '', hash);
+      }
+      syncNative();
+    };
+
     document.addEventListener('click', (e) => {
       const anchor = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
       if (!anchor) return;
       const href = anchor.getAttribute('href');
       if (!href || href.length < 2) return;
-      const target = document.querySelector<HTMLElement>(href);
-      if (!target) return;
+      if (!document.querySelector(href)) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: 'auto' });
-      history.pushState(null, '', href);
+      scrollNativeToHash(href);
+    });
+
+    window.addEventListener('popstate', () => {
+      if (window.location.hash) scrollNativeToHash(window.location.hash, false);
+      else scrollNativeToHash('#home', false);
     });
 
     if (window.location.hash) {
       onPortfolioReady(() => {
-        const target = document.querySelector<HTMLElement>(window.location.hash);
-        target?.scrollIntoView({ behavior: 'auto' });
+        if ('fonts' in document) {
+          document.fonts.ready.then(() => scrollNativeToHash(window.location.hash, false));
+        } else {
+          scrollNativeToHash(window.location.hash, false);
+        }
       });
     }
-    return;
+    return syncNative;
   }
 
   // Lenis driven by GSAP ticker (single animation loop)
   const lenis = new Lenis();
   lenis.on('scroll', () => {
     ScrollTrigger.update();
-    updateHeaderAndProgress(lenis.scroll);
+    updateHeaderAndProgress(lenis.scroll, lenis.limit);
   });
 
   gsap.ticker.add((time) => {
@@ -458,12 +488,18 @@ function initScrollExperience(): void {
   });
   gsap.ticker.lagSmoothing(0);
 
-  function scrollToHash(hash: string): void {
+  function scrollToHash(hash: string, push = true, immediate = false): void {
     const target = document.querySelector<HTMLElement>(hash);
     if (!target) return;
-    const offset = hash === '#home' ? 0 : -68;
-    lenis.scrollTo(target, { offset });
-    history.pushState(null, '', hash);
+    lenis.resize();
+    ScrollTrigger.refresh();
+    lenis.scrollTo(target, {
+      offset: getScrollOffset(hash),
+      immediate
+    });
+    if (push && window.location.hash !== hash) {
+      history.pushState(null, '', hash);
+    }
   }
 
   document.addEventListener('click', (e) => {
@@ -481,63 +517,12 @@ function initScrollExperience(): void {
     if (detail?.href) scrollToHash(detail.href);
   });
 
-  // Active nav section detection
-  ['home', 'about', 'services', 'portfolio', 'faq', 'contact'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 45%',
-      end: 'bottom 45%',
-      onEnter: () => setActiveNavSection(`#${id}`),
-      onEnterBack: () => setActiveNavSection(`#${id}`)
-    });
+  window.addEventListener('popstate', () => {
+    if (window.location.hash) scrollToHash(window.location.hash, false);
+    else scrollToHash('#home', false);
   });
 
-  // 1. HERO EXIT ANIMATION (scrubbed)
-  gsap
-    .timeline({
-      scrollTrigger: {
-        trigger: '#home',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true
-      }
-    })
-    .to('#heroLine1', { y: -40, opacity: 0.25, ease: 'none' }, 0)
-    .to('#heroLine2', { y: -70, opacity: 0.15, ease: 'none' }, 0)
-    .to('#heroSubtitle', { y: -90, opacity: 0, ease: 'none' }, 0)
-    .to('#heroCtaGroup', { y: -110, opacity: 0, ease: 'none' }, 0)
-    .to('#homeBgImage, #homeBgSpotlight', { y: -45, ease: 'none' }, 0);
-
-  // 2. ABOUT PROCESS LINE & STEPS
-  gsap.to('#processLineFill', {
-    scaleY: 1,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: '#processTimeline',
-      start: 'top 70%',
-      end: 'bottom 55%',
-      scrub: true
-    }
-  });
-
-  document.querySelectorAll<HTMLElement>('.process-step').forEach((step) => {
-    gsap.from(step, {
-      y: 24,
-      opacity: 0,
-      duration: 0.55,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: step,
-        start: 'top 80%',
-        once: true,
-        onEnter: () => step.classList.add('is-active')
-      }
-    });
-  });
-
-  // 3 & 4. MATCHMEDIA FOR DESKTOP (PINNED) VS MOBILE (NO PINNING)
+  // 1. PINNED SECTIONS FIRST (higher refreshPriority so pin spacing is measured first)
   const mm = gsap.matchMedia();
 
   mm.add('(min-width: 1024px)', () => {
@@ -553,7 +538,8 @@ function initScrollExperience(): void {
           start: 'top top',
           end: '+=150%',
           pin: true,
-          scrub: true
+          scrub: true,
+          refreshPriority: 10
         }
       });
     }
@@ -562,7 +548,7 @@ function initScrollExperience(): void {
     const serviceCards = gsap.utils.toArray<HTMLElement>('.service-card');
     const servicesCounter = document.getElementById('servicesCounter');
     if (serviceCards.length > 1) {
-      gsap.set(serviceCards.slice(1), { yPercent: 110, opacity: 0 });
+      gsap.set(serviceCards.slice(1), { yPercent: 105, opacity: 1 });
       const servicesTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#servicesPin',
@@ -571,6 +557,7 @@ function initScrollExperience(): void {
           pin: true,
           scrub: true,
           invalidateOnRefresh: true,
+          refreshPriority: 9,
           onUpdate: (self) => {
             if (servicesCounter) {
               const idx = Math.min(
@@ -590,7 +577,7 @@ function initScrollExperience(): void {
         const prev = serviceCards[i - 1];
         servicesTl
           .to(prev, { scale: 0.94, opacity: 0.45, duration: 1, ease: 'none' }, i - 1)
-          .to(card, { yPercent: 0, opacity: 1, duration: 1, ease: 'none' }, i - 1);
+          .to(card, { yPercent: 0, duration: 1, ease: 'none' }, i - 1);
       });
     }
 
@@ -615,6 +602,7 @@ function initScrollExperience(): void {
           pin: true,
           scrub: true,
           invalidateOnRefresh: true,
+          refreshPriority: 8,
           onUpdate: (self) => {
             if (portfolioProgress) {
               gsap.set(portfolioProgress, { scaleX: self.progress });
@@ -644,7 +632,8 @@ function initScrollExperience(): void {
               start: 'top top',
               end: () => `+=${getDist()}`,
               scrub: true,
-              invalidateOnRefresh: true
+              invalidateOnRefresh: true,
+              refreshPriority: 7
             }
           }
         );
@@ -653,7 +642,6 @@ function initScrollExperience(): void {
   });
 
   mm.add('(max-width: 1023px)', () => {
-    // Mobile: no pinning; manifesto still illuminates as user scrolls through
     const words = gsap.utils.toArray<HTMLElement>('.manifesto-word');
     if (words.length > 0) {
       gsap.to(words, {
@@ -669,7 +657,6 @@ function initScrollExperience(): void {
       });
     }
 
-    // Mobile service cards fade & rise
     gsap.utils.toArray<HTMLElement>('.service-card').forEach((card) => {
       gsap.from(card, {
         y: 24,
@@ -685,7 +672,50 @@ function initScrollExperience(): void {
     });
   });
 
-  // 5. FAQ staggered entrance
+  // 2. HERO EXIT ANIMATION (scrubbed)
+  gsap
+    .timeline({
+      scrollTrigger: {
+        trigger: '#home',
+        start: '100px top',
+        end: 'bottom top',
+        scrub: true
+      }
+    })
+    .to('#heroLine1', { y: -40, opacity: 0.25, ease: 'none', immediateRender: false }, 0)
+    .to('#heroLine2', { y: -70, opacity: 0.15, ease: 'none', immediateRender: false }, 0)
+    .to('#heroSubtitle', { y: -90, opacity: 0, ease: 'none', immediateRender: false }, 0)
+    .to('#heroCtaGroup', { y: -110, opacity: 0, ease: 'none', immediateRender: false }, 0)
+    .to('#homeBgImage, #homeBgSpotlight', { y: -45, ease: 'none', immediateRender: false }, 0);
+
+  // 3. ABOUT PROCESS LINE & STEPS
+  gsap.to('#processLineFill', {
+    scaleY: 1,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '#processTimeline',
+      start: 'top 70%',
+      end: 'bottom 55%',
+      scrub: true
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>('.process-step').forEach((step) => {
+    gsap.from(step, {
+      y: 24,
+      opacity: 0,
+      duration: 0.55,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: step,
+        start: 'top 80%',
+        once: true,
+        onEnter: () => step.classList.add('is-active')
+      }
+    });
+  });
+
+  // 4. FAQ staggered entrance
   gsap.from('.faq-item', {
     y: 20,
     opacity: 0,
@@ -699,53 +729,7 @@ function initScrollExperience(): void {
     }
   });
 
-  // 6. Contact statement masked rise + magnetic CTA + Footer wordmark
-  gsap.from('.contact-line-inner', {
-    yPercent: 110,
-    opacity: 0,
-    duration: 0.65,
-    stagger: 0.1,
-    ease: 'power3.out',
-    scrollTrigger: {
-      trigger: '#contact',
-      start: 'top 76%',
-      once: true
-    }
-  });
-
-  const magneticBtn = document.getElementById('contactCtaBtn');
-  if (magneticBtn && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const moveX = gsap.quickTo(magneticBtn, 'x', { duration: 0.3, ease: 'power3.out' });
-    const moveY = gsap.quickTo(magneticBtn, 'y', { duration: 0.3, ease: 'power3.out' });
-    magneticBtn.addEventListener('pointermove', (e: PointerEvent) => {
-      const rect = magneticBtn.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
-      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.25;
-      moveX(dx);
-      moveY(dy);
-    });
-    magneticBtn.addEventListener('pointerleave', () => {
-      moveX(0);
-      moveY(0);
-    });
-  }
-
-  gsap.fromTo(
-    '#footerGiantWordmark',
-    { y: 36 },
-    {
-      y: 0,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.site-footer',
-        start: 'top bottom',
-        end: 'bottom bottom',
-        scrub: true
-      }
-    }
-  );
-
-  // General section heading & eyebrow entrances
+  // 5. General section heading entrances
   gsap.utils.toArray<HTMLElement>('.mask-reveal').forEach((heading) => {
     gsap.from(heading, {
       y: 28,
@@ -760,22 +744,40 @@ function initScrollExperience(): void {
     });
   });
 
-  // Refresh ScrollTrigger after fonts, images, and PORTFOLIO reveal
-  if ('fonts' in document) {
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
-  }
-  window.addEventListener('load', () => ScrollTrigger.refresh());
-  onPortfolioReady(() => {
+  const refreshAll = () => {
     ScrollTrigger.refresh();
-    if (window.location.hash) {
-      requestAnimationFrame(() => scrollToHash(window.location.hash));
+    lenis.resize();
+    updateHeaderAndProgress(lenis.scroll, lenis.limit);
+  };
+
+  refreshAll();
+
+  if ('fonts' in document) {
+    document.fonts.ready.then(refreshAll);
+  }
+  window.addEventListener('load', refreshAll);
+  window.addEventListener('resize', refreshAll, { passive: true });
+  window.addEventListener('orientationchange', refreshAll, { passive: true });
+
+  onPortfolioReady(() => {
+    const afterReveal = () => {
+      refreshAll();
+      if (window.location.hash) {
+        scrollToHash(window.location.hash, false, true);
+      }
+    };
+    if ('fonts' in document) {
+      document.fonts.ready.then(() => requestAnimationFrame(afterReveal));
+    } else {
+      requestAnimationFrame(afterReveal);
     }
   });
+
+  return refreshAll;
 }
 
 function initIntro(): void {
   populateContent();
-  initFaqAccordion();
   initPortfolioHoverVideo();
   initStatsCountUp();
   initSilkSpotlight();
@@ -787,7 +789,9 @@ function initIntro(): void {
     onClose: () => aura.setMenuOpen(false)
   });
 
-  initScrollExperience();
+  const refreshScroll = initScrollExperience();
+  initFaqAccordion(refreshScroll);
+  initContactCta(homeContent.contact, homeContent.footer, homeContent.navLinks);
 
   const container = document.getElementById('wordmark');
   if (!container) return;

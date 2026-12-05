@@ -178,17 +178,41 @@
     ]
   },
   "contact": {
-    "eyebrow": "05 / CONTACT",
-    "statementLines": [
-      "LET'S MAKE",
-      "SOMETHING",
-      "PEOPLE WATCH."
-    ],
-    "ctaLabel": "CONNECT WITH US",
-    "email": "hello@noesis-placeholder.example"
+    "eyebrow": "05 / START A PROJECT",
+    "headlinePrefix": "READY TO TURN YOUR CONTENT INTO VIDEOS",
+    "headlineUnderline": "THAT STAND OUT?",
+    "subtitle": "Drop your raw footage and references. Our editors shape the pacing, motion, sound, and color so every upload lands harder.",
+    "primaryCta": {
+      "label": "CONTACT US",
+      "href": "mailto:hello@noesis-placeholder.example"
+    },
+    "secondaryCta": {
+      "label": "VIEW SELECTED CUTS",
+      "href": "#portfolio"
+    },
+    "composer": {
+      "prefix": "Let's edit a",
+      "phrases": [
+        "YouTube documentary",
+        "short-form reel",
+        "brand commercial",
+        "podcast episode"
+      ],
+      "ctaLabel": "START",
+      "href": "mailto:hello@noesis-placeholder.example"
+    }
   },
   "footer": {
     "wordmark": "NOESIS",
-    "copyrightHolder": "NOESIS"
+    "tagline": "NOESIS • Editing Agency",
+    "socialLabel": "Instagram",
+    "socialHref": "https://instagram.com/noesis-placeholder",
+    "email": "hello@noesis-placeholder.example",
+    "navLabel": "NAVIGATION",
+    "legalLabel": "LEGAL",
+    "legalLinks": [
+      { "label": "Terms & Conditions", "href": "#", "todo": "TODO: create terms page" },
+      { "label": "Privacy Policy", "href": "#", "todo": "TODO: create privacy page" }
+    ]
   }
 }

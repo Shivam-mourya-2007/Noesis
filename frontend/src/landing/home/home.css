@@ -458,6 +458,7 @@ html[data-state="PORTFOLIO"] body {
 .services-deck {
   position: relative;
   height: clamp(320px, 46vh, 430px);
+  overflow: hidden;
 }
 
 .service-card {
@@ -769,117 +770,6 @@ html[data-state="PORTFOLIO"] body {
   margin: 0;
   padding: 0 0 22px 0;
   max-width: 760px;
-}
-
-/* 6. CONTACT & FOOTER */
-.contact-section {
-  padding: clamp(88px, 14vh, 160px) 0;
-}
-
-.contact-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.contact-statement {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 6.2vw, 5.75rem);
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--color-home-headline);
-  margin: clamp(18px, 3vh, 32px) 0 clamp(28px, 4.5vh, 48px);
-}
-
-.contact-line-mask {
-  display: block;
-  overflow: hidden;
-}
-
-.contact-line-inner {
-  display: block;
-  will-change: transform, opacity;
-}
-
-.contact-magnetic-btn {
-  will-change: transform;
-}
-
-.site-footer {
-  position: relative;
-  z-index: 2;
-  border-top: 1px solid var(--color-home-divider);
-  background-color: var(--color-home-bg);
-  padding-top: clamp(32px, 5vh, 56px);
-  overflow: hidden;
-}
-
-.footer-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px 32px;
-}
-
-.footer-logo {
-  color: var(--color-home-headline);
-}
-
-.footer-nav-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 28px;
-}
-
-.footer-nav-link {
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-home-supporting);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer-nav-link:hover {
-  color: var(--color-home-headline);
-}
-
-.footer-nav-link:focus-visible {
-  outline: 2px solid var(--color-home-accent);
-  outline-offset: 4px;
-}
-
-.footer-copyright {
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: var(--color-home-accent);
-  margin: 0;
-}
-
-.footer-giant-wrap {
-  margin-top: clamp(24px, 4vh, 48px);
-  overflow: hidden;
-}
-
-.footer-giant-wordmark {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(4.5rem, 19vw, 18rem);
-  line-height: 0.82;
-  text-align: center;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.09);
-  user-select: none;
-  will-change: transform;
 }
 
 /* RESPONSIVE */
