@@ -41,7 +41,7 @@
   box-sizing: border-box;
   list-style: none;
   margin: 0;
-  padding: 0 0 0 clamp(16px, 4vw, 56px);
+  padding: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;

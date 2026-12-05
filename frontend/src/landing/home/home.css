@@ -1,43 +1,44 @@
 .home {
   background-color: var(--color-surface-light);
   color: var(--color-ink);
-  min-height: 100dvh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   position: relative;
 }
 
+.home #main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
 .home-hero {
-  min-height: calc(100dvh - 88px);
+  flex: 1;
+  width: 100%;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .hero-content {
   position: relative;
   z-index: 2;
   pointer-events: none;
-  width: min(1040px, 100%);
-  margin: 0 auto;
-  padding: clamp(24px, 4vw, 48px) var(--header-pad-x);
+  width: 100%;
+  padding: clamp(16px, 3vh, 32px) var(--header-pad-x) clamp(32px, 6vh, 64px);
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 2.5vw, 28px);
+  align-items: flex-start;
+  gap: clamp(16px, 3.5vh, 40px);
   color: var(--color-ink);
 }
 
 .hero-block {
-  max-width: 100%;
-}
-
-.hero-block--top {
-  align-self: flex-start;
-  text-align: left;
-}
-
-.hero-block--bottom {
-  align-self: flex-end;
+  width: 100%;
   text-align: left;
 }
 
@@ -47,6 +48,7 @@
   font-size: clamp(2rem, 5.5vw, 4.75rem);
   line-height: 1.05;
   letter-spacing: 0.02em;
+  text-wrap: balance;
   margin: 0;
 }
 
@@ -56,17 +58,19 @@
   font-size: clamp(1.05rem, 2.25vw, 2rem);
   line-height: 1.2;
   letter-spacing: 0.02em;
-  margin: 0.15em 0 0 0;
+  text-wrap: balance;
+  margin: 0.2em 0 0 0;
 }
 
 .hero-rotator {
-  align-self: center;
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 1.35em;
+  justify-content: flex-start;
+  width: 100%;
+  font-size: clamp(2rem, 5.5vw, 4.75rem);
+  line-height: 1.2;
+  height: 1.2em;
   overflow: hidden;
-  padding: 0.05em 0.2em;
 }
 
 .hero-rotator-word {
@@ -74,9 +78,10 @@
   font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(2.25rem, 5.5vw, 4.75rem);
-  line-height: 1.15;
+  font-size: inherit;
+  line-height: 1.2;
   color: #e6395b;
+  white-space: nowrap;
   will-change: transform, opacity;
 }
 
