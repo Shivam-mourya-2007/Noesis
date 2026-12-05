@@ -51,7 +51,7 @@ export function showFinalState(stage?: SVGSVGElement, data?: WordmarkData): void
 
   penUp();
   gsap.set('#cursor', { opacity: 0 });
-  gsap.set('#whiteout', { opacity: 0 });
+  gsap.set('#whiteout', { opacity: 0, backgroundColor: '#f5f5f5' });
 
   if (targetStage && targetData) {
     resetWordmarkSVG(targetStage, targetData);
@@ -61,7 +61,9 @@ export function showFinalState(stage?: SVGSVGElement, data?: WordmarkData): void
     });
   }
 
-  gsap.set('.site-logo', { opacity: 1, y: 0 });
+  gsap.set('.hero-text-col .hero-block, .hero-text-col .hero-rotator', { opacity: 1, y: 0 });
+  gsap.set('#clientCard', { opacity: 1, scale: 1 });
+  gsap.set('.site-logo, .nav-toggle', { opacity: 1, y: 0 });
 
   setState(STATE.PORTFOLIO);
   markIntroSeen();
@@ -123,22 +125,53 @@ export function buildTransitionTimeline(
     `zoom+=${whiteoutStartTime}`
   );
 
-  // Zoom completes: instant state switch to PORTFOLIO and reveal site logo
+  // Fade white overlay to dark home colour over 0.4s before revealing home content
+  tl.to('#whiteout', {
+    backgroundColor: '#0A0A0B',
+    duration: 0.4,
+    ease: 'power2.inOut'
+  });
+
+  // Switch to PORTFOLIO and reveal home content with staggered entrance
   tl.add(() => {
+    gsap.set('#whiteout', { opacity: 0, backgroundColor: '#f5f5f5' });
     setState(STATE.PORTFOLIO);
     markIntroSeen();
   });
 
   tl.fromTo(
-    '.site-logo',
-    { opacity: 0, y: INTRO_CONFIG.LOGO_REVEAL_Y },
+    '.hero-text-col .hero-block, .hero-text-col .hero-rotator',
+    { opacity: 0, y: 22 },
     {
       opacity: 1,
       y: 0,
-      duration: INTRO_CONFIG.HOME_REVEAL_DURATION,
-      ease: 'power2.out'
+      duration: 0.55,
+      stagger: 0.12,
+      ease: 'power3.out'
     }
-  );
+  )
+    .fromTo(
+      '#clientCard',
+      { opacity: 0, scale: 0.96 },
+      {
+        opacity: 1,
+        scale: 1,
+        duration: 0.55,
+        ease: 'power3.out'
+      },
+      '-=0.25'
+    )
+    .fromTo(
+      '.site-logo, .nav-toggle',
+      { opacity: 0, y: INTRO_CONFIG.LOGO_REVEAL_Y },
+      {
+        opacity: 1,
+        y: 0,
+        duration: INTRO_CONFIG.HOME_REVEAL_DURATION,
+        ease: 'power2.out'
+      },
+      '-=0.25'
+    );
 
   return tl;
 }

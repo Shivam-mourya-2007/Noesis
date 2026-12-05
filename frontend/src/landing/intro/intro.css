@@ -79,8 +79,9 @@ html:not(.js) #whiteout {
 
 html[data-state="PORTFOLIO"],
 html[data-state="PORTFOLIO"] body {
-  overflow: auto;
-  background-color: var(--color-surface-light);
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: var(--color-home-bg);
 }
 
 html[data-state="PORTFOLIO"] .intro,

@@ -19,21 +19,37 @@
   </div>
   <div id="whiteout"></div>
   <div class="home" id="home">
+    <div class="home-bg-layer home-bg-image" id="homeBgImage" aria-hidden="true"></div>
+    <div class="home-bg-layer home-bg-spotlight" id="homeBgSpotlight" aria-hidden="true"></div>
+    <div class="home-bg-layer home-bg-readability" aria-hidden="true"></div>
     <div id="site-header"></div>
     <main id="main">
       <h1 class="sr-only">Noesis</h1>
       <section class="home-hero" aria-label="Home">
         <div class="hero-content">
-          <div class="hero-block">
-            <p class="hero-lead">Built on</p>
-            <p class="hero-accent">Consumer Psychology.</p>
+          <div class="hero-text-col">
+            <div class="hero-block">
+              <p class="hero-lead">Built on</p>
+              <p class="hero-accent">Consumer Psychology.</p>
+            </div>
+            <div class="hero-rotator" aria-live="polite">
+              <span class="hero-rotator-word" id="heroRotatorWord">long-form</span>
+            </div>
+            <div class="hero-block">
+              <p class="hero-lead">Experience across</p>
+              <p class="hero-accent">brand and creator ecosystems.</p>
+            </div>
           </div>
-          <div class="hero-rotator" aria-live="polite">
-            <span class="hero-rotator-word" id="heroRotatorWord">long-form</span>
-          </div>
-          <div class="hero-block">
-            <p class="hero-lead">Experience across</p>
-            <p class="hero-accent">brand and creator ecosystems.</p>
+          <div class="hero-photo-col">
+            <figure class="client-card" id="clientCard">
+              <div class="client-photo-frame" data-cursor="photo">
+                <img id="clientPhoto" src="/media/clients/placeholder.svg" alt="Featured client portrait for NOESIS" />
+              </div>
+              <figcaption class="client-caption" id="clientCaption">
+                <span class="client-name" id="clientName"></span>
+                <span class="client-category" id="clientCategory"></span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>

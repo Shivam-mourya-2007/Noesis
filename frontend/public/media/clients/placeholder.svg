@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#17171A" />
+      <stop offset="100%" stop-color="#0D0D0F" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#2D2F36" />
+      <stop offset="100%" stop-color="#111114" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg)" />
+  <rect width="400" height="500" fill="url(#glow)" />
+  <circle cx="200" cy="185" r="54" fill="#23252B" stroke="#3A3D47" stroke-width="1" />
+  <path d="M98 465 C98 355 142 300 200 300 C258 300 302 355 302 465 Z" fill="#1E2026" stroke="#32353E" stroke-width="1" />
+  <text x="200" y="482" text-anchor="middle" fill="#6F7480" font-family="system-ui, sans-serif" font-size="11" letter-spacing="3">CLIENT PORTRAIT</text>
+</svg>
