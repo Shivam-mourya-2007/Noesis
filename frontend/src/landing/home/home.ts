@@ -38,12 +38,14 @@ function initHeroRotator(): void {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
 
+  el.textContent = HERO_ROTATOR_WORDS[0];
+  gsap.set(el, { y: 0, opacity: 1 });
+
   if (prefersReducedMotion) {
-    el.textContent = HERO_ROTATOR_WORDS[0];
     return;
   }
 
-  const tl = gsap.timeline({ repeat: -1 });
+  const tl = gsap.timeline({ repeat: -1, paused: true });
   HERO_ROTATOR_WORDS.forEach((_, i) => {
     const nextIndex = (i + 1) % HERO_ROTATOR_WORDS.length;
     tl.to({}, { duration: 1.5 })
@@ -64,9 +66,32 @@ function initHeroRotator(): void {
           y: 0,
           opacity: 1,
           duration: 0.45,
-          ease: 'power3.out'
+          ease: 'power3.out',
+          immediateRender: false
         }
       );
+  });
+
+  if (
+    document.documentElement.dataset.state === STATE.PORTFOLIO ||
+    getCurrentState() === STATE.PORTFOLIO
+  ) {
+    tl.play();
+    return;
+  }
+
+  const observer = new MutationObserver(() => {
+    if (
+      document.documentElement.dataset.state === STATE.PORTFOLIO ||
+      getCurrentState() === STATE.PORTFOLIO
+    ) {
+      observer.disconnect();
+      tl.play();
+    }
+  });
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-state']
   });
 }
 

@@ -57,8 +57,7 @@ noesis/
 │   │   ├── about/               # about.ts, about.css
 │   │   └── contact/             # contact.ts, contact.css
 │   ├── features/
-│   │   ├── intro/               # config/, data/, engine/, types.ts, intro.css
-│   │   └── three/               # Three.js solar magnetic field simulation (solar-field.ts)
+│   │   └── intro/               # config/, data/, engine/, types.ts, intro.css
 │   ├── components/
 │   │   └── header/              # header.ts, header.css (shared site navigation)
 │   ├── lib/                     # Shared utilities and helpers
