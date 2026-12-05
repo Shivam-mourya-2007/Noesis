@@ -39,10 +39,23 @@ export interface NavMenuController {
   destroy: () => void;
 }
 
+let activeAbortController: AbortController | null = null;
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    activeAbortController?.abort();
+    activeAbortController = null;
+  });
+}
+
 export function initNavMenu(
   headerContainer: HTMLElement,
   options: NavMenuOptions = {}
 ): NavMenuController {
+  activeAbortController?.abort();
+  const abortController = new AbortController();
+  activeAbortController = abortController;
+  const { signal } = abortController;
   let onOpenHook = options.onOpen;
   let onCloseHook = options.onClose;
   const links = options.links ?? NAV_LINKS;
@@ -72,10 +85,10 @@ export function initNavMenu(
       const isCurrent =
         link.href === '/'
           ? currentPath === '/' ||
-            (currentPath.endsWith('/index.html') &&
-              !currentPath.includes('/work/') &&
-              !currentPath.includes('/about/') &&
-              !currentPath.includes('/contact/'))
+          (currentPath.endsWith('/index.html') &&
+            !currentPath.includes('/work/') &&
+            !currentPath.includes('/about/') &&
+            !currentPath.includes('/contact/'))
           : currentPath === link.href || currentPath.startsWith(link.href);
 
       const li = document.createElement('li');
@@ -220,7 +233,6 @@ export function initNavMenu(
         p.style.clipPath = 'circle(0px at 100% 0%)';
         (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = 'circle(0px at 100% 0%)';
         updateHeaderColors(0);
-        timeline.timeScale(1);
         onCloseHook?.();
 
         if (pendingNavigation) {
@@ -293,12 +305,12 @@ export function initNavMenu(
   // Handle window resize: recompute radius R and header element distances
   const handleResize = () => {
     updateDistances();
-    if (!isOpen) {
+    if (!isOpen && !tl?.isActive()) {
       if (tl) {
         tl.kill();
         tl = buildTimeline();
       }
-    } else {
+    } else if (isOpen) {
       const currentR = computeRadius();
       const path = `circle(${currentR}px at 100% 0%)`;
       p.style.clipPath = path;
@@ -306,10 +318,13 @@ export function initNavMenu(
       updateHeaderColors(currentR);
     }
   };
-  window.addEventListener('resize', handleResize);
+  window.addEventListener('resize', handleResize, { signal });
 
-  function open() {
+  function openMenu() {
+    if (isOpen) return;
     const timeline = getTimeline();
+    if (timeline.isActive()) return;
+
     isOpen = true;
     pendingNavigation = null;
     navList?.classList.remove('is-ready');
@@ -326,8 +341,10 @@ export function initNavMenu(
     timeline.play();
   }
 
-  function close() {
+  function closeMenu() {
+    if (!isOpen) return;
     const timeline = getTimeline();
+
     isOpen = false;
     navList?.classList.remove('is-ready');
     p.style.willChange = 'clip-path';
@@ -339,29 +356,24 @@ export function initNavMenu(
   }
 
   function toggle() {
-    const timeline = getTimeline();
-    // Prevent double-click glitches: let reverse/play interrupt cleanly
-    if (timeline.isActive()) {
-      if (timeline.reversed()) {
-        open();
-      } else {
-        close();
-      }
-      return;
-    }
-
+    if (getTimeline().isActive()) return;
     if (isOpen) {
-      close();
+      closeMenu();
     } else {
-      open();
+      openMenu();
     }
   }
 
   const handleToggleClick = (e: MouseEvent) => {
     e.preventDefault();
-    toggle();
+    if (getTimeline().isActive()) return;
+    if (isOpen) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
   };
-  btn.addEventListener('click', handleToggleClick);
+  btn.addEventListener('click', handleToggleClick, { signal });
 
   // Close on Esc and handle focus trap inside full-screen menu
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -369,7 +381,7 @@ export function initNavMenu(
 
     if (e.key === 'Escape') {
       e.preventDefault();
-      close();
+      closeMenu();
       btn.focus();
       return;
     }
@@ -393,10 +405,9 @@ export function initNavMenu(
       }
     }
   };
-  window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('keydown', handleKeyDown, { signal });
 
   // Close on link click, then navigate once reverse finishes
-  const linkCleanupList: (() => void)[] = [];
   linkElements.forEach((link) => {
     const handleLinkClick = (e: MouseEvent) => {
       const href = link.getAttribute('href');
@@ -411,27 +422,26 @@ export function initNavMenu(
       const isCurrentPage =
         href === '/'
           ? normalizedPath === '/' ||
-            (window.location.pathname.endsWith('/index.html') &&
-              !window.location.pathname.includes('/work/') &&
-              !window.location.pathname.includes('/about/') &&
-              !window.location.pathname.includes('/contact/'))
+          (window.location.pathname.endsWith('/index.html') &&
+            !window.location.pathname.includes('/work/') &&
+            !window.location.pathname.includes('/about/') &&
+            !window.location.pathname.includes('/contact/'))
           : normalizedPath === normalizedHref;
 
       if (isCurrentPage) {
-        close();
+        closeMenu();
       } else {
         pendingNavigation = href;
-        close();
+        closeMenu();
       }
     };
 
-    link.addEventListener('click', handleLinkClick);
-    linkCleanupList.push(() => link.removeEventListener('click', handleLinkClick));
+    link.addEventListener('click', handleLinkClick, { signal });
   });
 
   return {
-    open,
-    close,
+    open: openMenu,
+    close: closeMenu,
     toggle,
     isOpen: () => isOpen,
     setHooks: (hooks) => {
@@ -439,10 +449,10 @@ export function initNavMenu(
       if (hooks.onClose !== undefined) onCloseHook = hooks.onClose;
     },
     destroy: () => {
-      btn.removeEventListener('click', handleToggleClick);
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('resize', handleResize);
-      linkCleanupList.forEach((fn) => fn());
+      abortController.abort();
+      if (activeAbortController === abortController) {
+        activeAbortController = null;
+      }
       if (tl) {
         tl.kill();
         tl = null;

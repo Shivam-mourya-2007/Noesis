@@ -13,11 +13,6 @@ export default defineConfig({
         work: resolve(__dirname, 'work/index.html'),
         about: resolve(__dirname, 'about/index.html'),
         contact: resolve(__dirname, 'contact/index.html')
-      },
-      output: {
-        manualChunks: {
-          three: ['three']
-        }
       }
     }
   }
