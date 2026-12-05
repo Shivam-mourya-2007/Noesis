@@ -57,8 +57,7 @@ noesis/
 │   │   ├── about/               # about.ts, about.css
 │   │   └── contact/             # contact.ts, contact.css
 │   ├── features/
-│   │   ├── intro/               # config/, data/, engine/, types.ts, intro.css
-│   │   └── three/               # Three.js solar magnetic field simulation (solar-field.ts)
+│   │   └── intro/               # config/, data/, engine/, types.ts, intro.css
 │   ├── components/
 │   │   └── header/              # header.ts, header.css (shared site navigation)
 │   ├── lib/                     # Shared utilities and helpers
@@ -77,8 +76,9 @@ noesis/
 ## Content & Editable Data
 
 - `content/site.json`: Global site configuration (e.g. `{ "name": "NOESIS" }`).
+- `content/clients.json`: Featured client list rendered on the home page (reads the first entry). Each entry supports `image` (path under `public/media/clients/`), `alt`, `name`, and `category`. Leave `name` and `category` empty to omit the caption.
 - `content/work/`: Project data JSON files for reels, podcasts, education, and short video cuts.
-- `public/`: Unbundled static assets served directly at root path (`/favicon.svg`, `/media/`, `/models/`).
+- `public/`: Unbundled static assets served directly at root path (`/favicon.svg`, `/media/`, `/models/`). Put client portraits in `public/media/clients/` and reference them as `/media/clients/<filename>` in `content/clients.json`.
 
 ## Wordmark Generation Tooling
 
