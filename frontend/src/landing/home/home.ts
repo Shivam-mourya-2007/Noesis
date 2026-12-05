@@ -20,7 +20,6 @@ import {
 } from '../intro/engine/timeline';
 import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { renderHeader } from '../../components/header/header';
-import { initSolarField } from '../../three/solar-field';
 
 const wordmarkData = wordmarkDataRaw as WordmarkData;
 
@@ -73,16 +72,7 @@ function initHeroRotator(): void {
 
 function initIntro(): void {
   initHeroRotator();
-  const solarContainer = document.getElementById('solarField');
-  let solar: ReturnType<typeof initSolarField> | null = null;
-  if (solarContainer) {
-    solar = initSolarField(solarContainer);
-  }
-
-  renderHeader('site-header', '/', {
-    onOpen: () => solar?.pause(),
-    onClose: () => solar?.resume()
-  });
+  renderHeader('site-header', '/');
 
   const container = document.getElementById('wordmark');
   if (!container) return;
