@@ -22,71 +22,60 @@ import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { renderHeader } from '../../components/header/header';
 import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
-import clientsData from '../../../content/clients.json';
+import homeContent from '../../../content/home.json';
 
-interface ClientEntry {
-  image: string;
-  alt: string;
-  name?: string;
-  category?: string;
+interface StatEntry {
+  value: number;
+  suffix: string;
+  label: string;
 }
 
 const wordmarkData = wordmarkDataRaw as WordmarkData;
 
-const HERO_ROTATOR_WORDS = [
-  'long-form',
-  'shorts',
-  'business',
-  'launch films',
-  'reels'
-];
+function applyHomeContent(): void {
+  const badgeText = document.getElementById('heroBadgeText');
+  const line1 = document.getElementById('heroLine1');
+  const line2 = document.getElementById('heroLine2');
+  const subtitle = document.getElementById('heroSubtitle');
+  const primaryCta = document.getElementById('heroPrimaryCta') as HTMLAnchorElement | null;
+  const primaryCtaLabel = document.getElementById('heroPrimaryCtaLabel');
+  const secondaryCta = document.getElementById('heroSecondaryCta') as HTMLAnchorElement | null;
+  const secondaryCtaLabel = document.getElementById('heroSecondaryCtaLabel');
+  const statsContainer = document.getElementById('heroStats');
 
-function initHeroRotator(): void {
-  const el = document.getElementById('heroRotatorWord');
-  if (!el) return;
-
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let index = 0;
-
-  el.textContent = HERO_ROTATOR_WORDS[0];
-  gsap.set(el, { y: 0, opacity: 1 });
-
-  if (prefersReducedMotion) {
-    return;
+  if (badgeText) {
+    badgeText.textContent = `${homeContent.badge} — ${new Date().getFullYear()}`;
   }
+  if (line1) line1.textContent = homeContent.headlineLine1;
+  if (line2) line2.textContent = homeContent.headlineLine2;
+  if (subtitle) subtitle.textContent = homeContent.subtitle;
 
-  const tl = gsap.timeline({ repeat: -1, paused: true });
-  HERO_ROTATOR_WORDS.forEach((_, i) => {
-    const nextIndex = (i + 1) % HERO_ROTATOR_WORDS.length;
-    tl.to({}, { duration: 1.5 })
-      .to(el, {
-        y: -18,
-        opacity: 0,
-        duration: 0.35,
-        ease: 'power2.in'
-      })
-      .call(() => {
-        index = nextIndex;
-        el.textContent = HERO_ROTATOR_WORDS[index];
-      })
-      .fromTo(
-        el,
-        { y: 18, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.45,
-          ease: 'power3.out',
-          immediateRender: false
-        }
-      );
-  });
+  if (primaryCta) primaryCta.href = homeContent.primaryCta.href;
+  if (primaryCtaLabel) primaryCtaLabel.textContent = homeContent.primaryCta.label;
+  if (secondaryCta) secondaryCta.href = homeContent.secondaryCta.href;
+  if (secondaryCtaLabel) secondaryCtaLabel.textContent = homeContent.secondaryCta.label;
 
+  if (statsContainer) {
+    const stats = homeContent.stats as StatEntry[];
+    statsContainer.innerHTML = stats
+      .map(
+        (s, idx) => `
+          <div class="hero-stat">
+            <span class="hero-stat-value" data-stat-index="${idx}">${s.value}${s.suffix}</span>
+            <span class="hero-stat-label">${s.label}</span>
+          </div>
+        `.trim()
+      )
+      .join('');
+  }
+}
+
+function onPortfolioReady(callback: () => void): void {
   if (
     document.documentElement.dataset.state === STATE.PORTFOLIO ||
     getCurrentState() === STATE.PORTFOLIO
   ) {
-    tl.play();
+    callback();
     return;
   }
 
@@ -96,7 +85,7 @@ function initHeroRotator(): void {
       getCurrentState() === STATE.PORTFOLIO
     ) {
       observer.disconnect();
-      tl.play();
+      callback();
     }
   });
   observer.observe(document.documentElement, {
@@ -105,35 +94,60 @@ function initHeroRotator(): void {
   });
 }
 
-function initClientPhoto(): void {
-  const firstClient = (clientsData as ClientEntry[])[0];
-  if (!firstClient) return;
+function initStatsCountUp(): void {
+  const stats = homeContent.stats as StatEntry[];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const valueEls = Array.from(document.querySelectorAll<HTMLElement>('.hero-stat-value'));
+  if (valueEls.length === 0) return;
 
-  const img = document.getElementById('clientPhoto') as HTMLImageElement | null;
-  const caption = document.getElementById('clientCaption');
-  const nameEl = document.getElementById('clientName');
-  const categoryEl = document.getElementById('clientCategory');
-
-  if (img) {
-    img.src = firstClient.image;
-    img.alt = firstClient.alt || firstClient.name || 'Featured client portrait';
-  }
-
-  const name = firstClient.name?.trim() ?? '';
-  const category = firstClient.category?.trim() ?? '';
-
-  if (!name && !category) {
-    caption?.remove();
+  if (reducedMotion) {
+    valueEls.forEach((el, i) => {
+      const s = stats[i];
+      if (s) el.textContent = `${s.value}${s.suffix}`;
+    });
     return;
   }
 
-  if (nameEl) nameEl.textContent = name;
-  if (categoryEl) categoryEl.textContent = category;
+  const runCountUp = () => {
+    valueEls.forEach((el, i) => {
+      const s = stats[i];
+      if (!s) return;
+      const counter = { val: 0 };
+      el.textContent = `0${s.suffix}`;
+      gsap.to(counter, {
+        val: s.value,
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = `${Math.round(counter.val)}${s.suffix}`;
+        },
+        onComplete: () => {
+          el.textContent = `${s.value}${s.suffix}`;
+        }
+      });
+    });
+  };
+
+  let started = false;
+  const triggerOnce = () => {
+    if (started) return;
+    started = true;
+    runCountUp();
+  };
+
+  window.addEventListener('noesis:stats-reveal', triggerOnce, { once: true });
+  onPortfolioReady(() => {
+    if (isIntroSeen() || shouldForceReplay() === false) {
+      // If shown directly without transition, count up immediately
+      if (!document.getElementById('whiteout')?.style.opacity) {
+        triggerOnce();
+      }
+    }
+  });
 }
 
-function initSpotlightAndParallax(): void {
+function initSilkSpotlight(): void {
   const spotlight = document.getElementById('homeBgSpotlight');
-  const card = document.getElementById('clientCard');
   const bgImage = document.getElementById('homeBgImage');
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,26 +162,7 @@ function initSpotlightAndParallax(): void {
     }
   };
 
-  if (
-    document.documentElement.dataset.state === STATE.PORTFOLIO ||
-    getCurrentState() === STATE.PORTFOLIO
-  ) {
-    revealBg();
-  } else {
-    const bgObs = new MutationObserver(() => {
-      if (
-        document.documentElement.dataset.state === STATE.PORTFOLIO ||
-        getCurrentState() === STATE.PORTFOLIO
-      ) {
-        bgObs.disconnect();
-        revealBg();
-      }
-    });
-    bgObs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-state']
-    });
-  }
+  onPortfolioReady(revealBg);
 
   if (!spotlight || !finePointer || reducedMotion) {
     return;
@@ -184,13 +179,6 @@ function initSpotlightAndParallax(): void {
     unit: '%'
   });
 
-  const setCardX = card
-    ? gsap.quickTo(card, 'x', { duration: 0.55, ease: 'power2.out' })
-    : null;
-  const setCardY = card
-    ? gsap.quickTo(card, 'y', { duration: 0.55, ease: 'power2.out' })
-    : null;
-
   let activated = false;
 
   window.addEventListener(
@@ -204,24 +192,18 @@ function initSpotlightAndParallax(): void {
       const ny = (e.clientY / Math.max(1, window.innerHeight)) * 100;
       setSpotX(nx);
       setSpotY(ny);
-
-      if (setCardX && setCardY) {
-        const px = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * -14;
-        const py = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * -14;
-        setCardX(px);
-        setCardY(py);
-      }
     },
     { passive: true }
   );
 }
 
 function initIntro(): void {
-  initClientPhoto();
-  initHeroRotator();
-  initSpotlightAndParallax();
+  applyHomeContent();
+  initStatsCountUp();
+  initSilkSpotlight();
   initCustomCursor({ waitForPortfolioState: true });
   const aura = initCursorAura();
+
   renderHeader('site-header', '/', {
     onOpen: () => aura.setMenuOpen(true),
     onClose: () => aura.setMenuOpen(false)

@@ -5,9 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NOESIS &mdash; Video Editing Agency</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
   <script>
     document.documentElement.classList.add('js');
   </script>
@@ -24,34 +21,35 @@
     <div class="home-bg-layer home-bg-readability" aria-hidden="true"></div>
     <div id="site-header"></div>
     <main id="main">
-      <h1 class="sr-only">Noesis</h1>
       <section class="home-hero" aria-label="Home">
-        <div class="hero-content">
-          <div class="hero-text-col">
-            <div class="hero-block">
-              <p class="hero-lead">Built on</p>
-              <p class="hero-accent">Consumer Psychology.</p>
-            </div>
-            <div class="hero-rotator" aria-live="polite">
-              <span class="hero-rotator-word" id="heroRotatorWord">long-form</span>
-            </div>
-            <div class="hero-block">
-              <p class="hero-lead">Experience across</p>
-              <p class="hero-accent">brand and creator ecosystems.</p>
-            </div>
+        <div class="hero-main">
+          <div class="hero-badge" id="heroBadge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            <span class="hero-badge-text" id="heroBadgeText">NOESIS &bull; EDITING AGENCY &mdash; 2026</span>
           </div>
-          <div class="hero-photo-col">
-            <figure class="client-card" id="clientCard">
-              <div class="client-photo-frame" data-cursor="photo">
-                <img id="clientPhoto" src="/media/clients/placeholder.svg" alt="Featured client portrait for NOESIS" />
-              </div>
-              <figcaption class="client-caption" id="clientCaption">
-                <span class="client-name" id="clientName"></span>
-                <span class="client-category" id="clientCategory"></span>
-              </figcaption>
-            </figure>
+          <h1 class="hero-headline">
+            <span class="hero-line-1" id="heroLine1">CREATE MORE CONTENT.</span>
+            <span class="hero-line-2" id="heroLine2">WE'LL HANDLE THE EDITS.</span>
+          </h1>
+          <p class="hero-subtitle" id="heroSubtitle">Low views? Weak edits? We turn your content into something people actually watch.</p>
+          <div class="hero-cta-group" id="heroCtaGroup">
+            <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="/contact/">
+              <span id="heroPrimaryCtaLabel">CONNECT WITH US</span>
+              <svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 11.5 11.5 4.5" />
+                <path d="M5.5 4.5h6v6" />
+              </svg>
+            </a>
+            <a class="pill-btn pill-btn--outlined" id="heroSecondaryCta" href="/work/">
+              <span id="heroSecondaryCtaLabel">VIEW OUR WORK</span>
+              <svg class="btn-arrow-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8h10" />
+                <path d="m9 4 4 4-4 4" />
+              </svg>
+            </a>
           </div>
         </div>
+        <div class="hero-stats" id="heroStats" aria-label="Agency statistics"></div>
       </section>
     </main>
   </div>

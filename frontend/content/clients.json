@@ -1,8 +1,10 @@
 [
-  {
-    "image": "/media/clients/placeholder.svg",
-    "alt": "Featured client portrait for NOESIS",
-    "name": "NOESIS STUDIO",
-    "category": "CREATOR ECOSYSTEMS"
-  }
+  { "name": "ATELIER", "logo": "/media/clients/client-01.svg", "href": "" },
+  { "name": "KINETIC", "logo": "/media/clients/client-02.svg", "href": "" },
+  { "name": "MONOLITH", "logo": "/media/clients/client-03.svg", "href": "" },
+  { "name": "VERVE", "logo": "/media/clients/client-04.svg", "href": "" },
+  { "name": "SOLSTICE", "logo": "/media/clients/client-05.svg", "href": "" },
+  { "name": "VANGUARD", "logo": "/media/clients/client-06.svg", "href": "" },
+  { "name": "LUMINA", "logo": "/media/clients/client-07.svg", "href": "" },
+  { "name": "NORTHSTAR", "logo": "/media/clients/client-08.svg", "href": "" }
 ]

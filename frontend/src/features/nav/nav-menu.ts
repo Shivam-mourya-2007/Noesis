@@ -1,17 +1,13 @@
 import gsap from 'gsap';
 import './nav-menu.css';
+import homeContent from '../../../content/home.json';
 
 export interface NavLink {
   label: string;
   href: string;
 }
 
-export const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Work', href: '/work/' },
-  { label: 'About', href: '/about/' },
-  { label: 'Contact', href: '/contact/' }
-];
+export const NAV_LINKS: NavLink[] = homeContent.navLinks;
 
 export const NAV_ANIM = {
   circleDuration: 1.1,

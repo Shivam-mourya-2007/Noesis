@@ -21,8 +21,8 @@ export interface CursorAuraController {
 
 export function initCursorAura(): CursorAuraController {
   const noop: CursorAuraController = {
-    setMenuOpen: () => {},
-    destroy: () => {}
+    setMenuOpen: () => { },
+    destroy: () => { }
   };
 
   if (typeof window === 'undefined') return noop;
@@ -248,7 +248,7 @@ export function initCursorAura(): CursorAuraController {
     const speedNorm = Math.min(1, speed / AURA_CONFIG.SPEED_FOR_MAX_SPAWN);
     const count = Math.round(
       AURA_CONFIG.SPAWN_PER_FRAME_MIN +
-        speedNorm * (AURA_CONFIG.SPAWN_PER_FRAME_MAX - AURA_CONFIG.SPAWN_PER_FRAME_MIN)
+      speedNorm * (AURA_CONFIG.SPAWN_PER_FRAME_MAX - AURA_CONFIG.SPAWN_PER_FRAME_MIN)
     );
 
     const dirX = dx / speed;

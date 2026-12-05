@@ -1,0 +1,31 @@
+{
+  "navLinks": [
+    { "label": "HOME", "href": "/" },
+    { "label": "ABOUT", "href": "/about/" },
+    { "label": "SERVICES", "href": "/services/" },
+    { "label": "PORTFOLIO", "href": "/work/" },
+    { "label": "FAQ", "href": "/faq/" },
+    { "label": "CONTACT", "href": "/contact/" }
+  ],
+  "headerCta": {
+    "label": "GET IN TOUCH",
+    "href": "/contact/"
+  },
+  "badge": "NOESIS • EDITING AGENCY",
+  "headlineLine1": "CREATE MORE CONTENT.",
+  "headlineLine2": "WE'LL HANDLE THE EDITS.",
+  "subtitle": "Low views? Weak edits? We turn your content into something people actually watch.",
+  "primaryCta": {
+    "label": "CONNECT WITH US",
+    "href": "/contact/"
+  },
+  "secondaryCta": {
+    "label": "VIEW OUR WORK",
+    "href": "/work/"
+  },
+  "stats": [
+    { "value": 180, "suffix": "+", "label": "VIDEOS EDITED" },
+    { "value": 98, "suffix": "%", "label": "CLIENT SATISFACTION" },
+    { "value": 2, "suffix": "+", "label": "YEARS EXPERIENCE" }
+  ]
+}

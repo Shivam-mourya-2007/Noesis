@@ -1,0 +1,29 @@
+body {
+  background-color: var(--color-surface-light);
+  color: var(--color-ink);
+  min-height: 100dvh;
+}
+
+main {
+  padding: clamp(48px, 10vh, 120px) var(--header-pad-x);
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 64px);
+  letter-spacing: 0.02em;
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.page-subtitle {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  color: var(--color-ink);
+  opacity: 0.75;
+  margin: 0 auto;
+  max-width: 600px;
+  line-height: 1.5;
+}

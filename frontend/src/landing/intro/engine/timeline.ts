@@ -61,9 +61,12 @@ export function showFinalState(stage?: SVGSVGElement, data?: WordmarkData): void
     });
   }
 
-  gsap.set('.hero-text-col .hero-block, .hero-text-col .hero-rotator', { opacity: 1, y: 0 });
-  gsap.set('#clientCard', { opacity: 1, scale: 1 });
+  gsap.set('.site-header, #heroBadge, #heroLine1, #heroLine2, #heroSubtitle, #heroCtaGroup, #heroStats', {
+    opacity: 1,
+    y: 0
+  });
   gsap.set('.site-logo, .nav-toggle', { opacity: 1, y: 0 });
+  window.dispatchEvent(new CustomEvent('noesis:stats-reveal'));
 
   setState(STATE.PORTFOLIO);
   markIntroSeen();
@@ -132,7 +135,7 @@ export function buildTransitionTimeline(
     ease: 'power2.inOut'
   });
 
-  // Switch to PORTFOLIO and reveal home content with staggered entrance
+  // Switch to PORTFOLIO and reveal home content in sequence (~2s total)
   tl.add(() => {
     gsap.set('#whiteout', { opacity: 0, backgroundColor: '#f5f5f5' });
     setState(STATE.PORTFOLIO);
@@ -140,37 +143,58 @@ export function buildTransitionTimeline(
   });
 
   tl.fromTo(
-    '.hero-text-col .hero-block, .hero-text-col .hero-rotator',
-    { opacity: 0, y: 22 },
+    '.site-header',
+    { opacity: 0, y: INTRO_CONFIG.LOGO_REVEAL_Y },
     {
       opacity: 1,
       y: 0,
-      duration: 0.55,
-      stagger: 0.12,
-      ease: 'power3.out'
+      duration: 0.42,
+      ease: 'power2.out'
     }
   )
     .fromTo(
-      '#clientCard',
-      { opacity: 0, scale: 0.96 },
-      {
-        opacity: 1,
-        scale: 1,
-        duration: 0.55,
-        ease: 'power3.out'
-      },
-      '-=0.25'
+      '#heroBadge',
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      '-=0.22'
     )
     .fromTo(
-      '.site-logo, .nav-toggle',
-      { opacity: 0, y: INTRO_CONFIG.LOGO_REVEAL_Y },
+      '#heroLine1',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' },
+      '-=0.22'
+    )
+    .fromTo(
+      '#heroLine2',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' },
+      '-=0.26'
+    )
+    .fromTo(
+      '#heroSubtitle',
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      '-=0.24'
+    )
+    .fromTo(
+      '#heroCtaGroup',
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      '-=0.22'
+    )
+    .fromTo(
+      '#heroStats',
+      { opacity: 0, y: 14 },
       {
         opacity: 1,
         y: 0,
-        duration: INTRO_CONFIG.HOME_REVEAL_DURATION,
-        ease: 'power2.out'
+        duration: 0.42,
+        ease: 'power2.out',
+        onStart: () => {
+          window.dispatchEvent(new CustomEvent('noesis:stats-reveal'));
+        }
       },
-      '-=0.25'
+      '-=0.16'
     );
 
   return tl;
