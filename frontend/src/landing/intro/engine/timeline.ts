@@ -61,11 +61,12 @@ export function showFinalState(stage?: SVGSVGElement, data?: WordmarkData): void
     });
   }
 
-  gsap.set('.site-header, #heroLine1, #heroLine2, #heroSubtitle, #heroCtaGroup, #clientMarquee', {
+  gsap.set('.site-header, #heroBadge, #heroLine1, #heroLine2, #heroSubtitle, #heroCtaGroup, #heroStats', {
     opacity: 1,
     y: 0
   });
   gsap.set('.site-logo, .nav-toggle', { opacity: 1, y: 0 });
+  window.dispatchEvent(new CustomEvent('noesis:stats-reveal'));
 
   setState(STATE.PORTFOLIO);
   markIntroSeen();
@@ -129,7 +130,7 @@ export function buildTransitionTimeline(
 
   // Fade white overlay to dark home colour over 0.4s before revealing home content
   tl.to('#whiteout', {
-    backgroundColor: '#000000',
+    backgroundColor: '#0A0A0B',
     duration: 0.4,
     ease: 'power2.inOut'
   });
@@ -147,39 +148,53 @@ export function buildTransitionTimeline(
     {
       opacity: 1,
       y: 0,
-      duration: 0.45,
+      duration: 0.42,
       ease: 'power2.out'
     }
   )
     .fromTo(
+      '#heroBadge',
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      '-=0.22'
+    )
+    .fromTo(
       '#heroLine1',
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' },
+      { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' },
       '-=0.22'
     )
     .fromTo(
       '#heroLine2',
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' },
-      '-=0.28'
+      { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' },
+      '-=0.26'
     )
     .fromTo(
       '#heroSubtitle',
       { opacity: 0, y: 16 },
-      { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
       '-=0.24'
     )
     .fromTo(
       '#heroCtaGroup',
       { opacity: 0, y: 16 },
-      { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
       '-=0.22'
     )
     .fromTo(
-      '#clientMarquee',
+      '#heroStats',
       { opacity: 0, y: 14 },
-      { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' },
-      '-=0.15'
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.42,
+        ease: 'power2.out',
+        onStart: () => {
+          window.dispatchEvent(new CustomEvent('noesis:stats-reveal'));
+        }
+      },
+      '-=0.16'
     );
 
   return tl;

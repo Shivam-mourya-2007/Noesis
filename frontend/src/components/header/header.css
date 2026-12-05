@@ -1,5 +1,5 @@
 .site-header {
-  padding: clamp(16px, 2.5vw, 32px) var(--header-pad-x);
+  padding: clamp(16px, 2.5vw, 28px) var(--header-pad-x);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -11,40 +11,61 @@
   background: transparent;
 }
 
-.site-header--desktop-nav {
-  border-bottom: 1px solid var(--color-home-hairline);
-}
-
-.header-nav {
+.header-pill-nav {
   display: none;
 }
 
-.header-nav-list {
+.header-pill-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 6px 8px;
   display: flex;
   align-items: center;
-  gap: clamp(24px, 3vw, 48px);
+  gap: 4px;
+  border-radius: 9999px;
+  background: var(--color-home-pill-bg);
+  border: 1px solid var(--color-home-hairline);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-.header-nav-link {
+.header-pill-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9999px;
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-home-supporting);
+  color: rgba(237, 237, 233, 0.72);
   text-decoration: none;
-  transition: color 0.2s ease, opacity 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.header-nav-link:hover {
-  color: var(--color-home-headline);
+.header-pill-link:hover {
+  color: #ffffff;
 }
 
-.header-nav-link:focus-visible {
+.header-pill-link[aria-current="page"] {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.header-pill-link[aria-current="page"]::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.header-pill-link:focus-visible {
   outline: 2px solid var(--color-home-accent);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 
 .header-actions {
@@ -57,18 +78,18 @@
 }
 
 @media (min-width: 1024px) {
-  .site-header--desktop-nav .header-nav {
+  .header-pill-nav {
     display: block;
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
   }
 
-  .site-header--desktop-nav .header-cta {
+  .header-cta {
     display: inline-flex;
   }
 
-  .site-header--desktop-nav .nav-toggle {
+  .nav-toggle {
     display: none;
   }
 }
@@ -164,4 +185,10 @@
 
 .line-bottom {
   transform: translateY(4px);
+}
+
+@media (min-width: 1024px) {
+  .nav-toggle {
+    display: none;
+  }
 }

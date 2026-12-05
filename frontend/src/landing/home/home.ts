@@ -22,86 +22,52 @@ import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { renderHeader } from '../../components/header/header';
 import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
-import type { VortexController } from '../../features/vortex/vortex';
 import homeContent from '../../../content/home.json';
-import clientsData from '../../../content/clients.json';
 
-interface ClientLogoEntry {
-  name: string;
-  logo: string;
-  href?: string;
+interface StatEntry {
+  value: number;
+  suffix: string;
+  label: string;
 }
 
 const wordmarkData = wordmarkDataRaw as WordmarkData;
 
 function applyHomeContent(): void {
-  const srHeadline = document.getElementById('heroSrHeadline');
+  const badgeText = document.getElementById('heroBadgeText');
   const line1 = document.getElementById('heroLine1');
-  const line2Prefix = document.getElementById('heroLine2Prefix');
-  const sub1 = document.getElementById('heroSub1');
-  const sub2 = document.getElementById('heroSub2');
+  const line2 = document.getElementById('heroLine2');
+  const subtitle = document.getElementById('heroSubtitle');
   const primaryCta = document.getElementById('heroPrimaryCta') as HTMLAnchorElement | null;
   const primaryCtaLabel = document.getElementById('heroPrimaryCtaLabel');
   const secondaryCta = document.getElementById('heroSecondaryCta') as HTMLAnchorElement | null;
+  const secondaryCtaLabel = document.getElementById('heroSecondaryCtaLabel');
+  const statsContainer = document.getElementById('heroStats');
 
-  if (srHeadline) {
-    srHeadline.textContent = `${homeContent.headlineLine1} ${homeContent.headlineLine2Prefix} ${homeContent.rotatingWords.join(', ')}.`;
+  if (badgeText) {
+    badgeText.textContent = `${homeContent.badge} — ${new Date().getFullYear()}`;
   }
   if (line1) line1.textContent = homeContent.headlineLine1;
-  if (line2Prefix) line2Prefix.textContent = homeContent.headlineLine2Prefix;
-  if (sub1) sub1.textContent = homeContent.subtitleLine1;
-  if (sub2) sub2.textContent = homeContent.subtitleLine2;
+  if (line2) line2.textContent = homeContent.headlineLine2;
+  if (subtitle) subtitle.textContent = homeContent.subtitle;
 
   if (primaryCta) primaryCta.href = homeContent.primaryCta.href;
   if (primaryCtaLabel) primaryCtaLabel.textContent = homeContent.primaryCta.label;
-  if (secondaryCta) {
-    secondaryCta.href = homeContent.secondaryCta.href;
-    secondaryCta.textContent = homeContent.secondaryCta.label;
+  if (secondaryCta) secondaryCta.href = homeContent.secondaryCta.href;
+  if (secondaryCtaLabel) secondaryCtaLabel.textContent = homeContent.secondaryCta.label;
+
+  if (statsContainer) {
+    const stats = homeContent.stats as StatEntry[];
+    statsContainer.innerHTML = stats
+      .map(
+        (s, idx) => `
+          <div class="hero-stat">
+            <span class="hero-stat-value" data-stat-index="${idx}">${s.value}${s.suffix}</span>
+            <span class="hero-stat-label">${s.label}</span>
+          </div>
+        `.trim()
+      )
+      .join('');
   }
-}
-
-function buildLogoGroup(clients: ClientLogoEntry[], isDuplicate: boolean): HTMLElement {
-  const group = document.createElement('div');
-  group.className = 'client-marquee-group';
-  if (isDuplicate) {
-    group.setAttribute('aria-hidden', 'true');
-  }
-
-  clients.forEach((client) => {
-    const item = client.href ? document.createElement('a') : document.createElement('div');
-    item.className = 'client-logo-item';
-    if (client.href && item instanceof HTMLAnchorElement) {
-      item.href = client.href;
-      item.target = '_blank';
-      item.rel = 'noopener noreferrer';
-      item.setAttribute('aria-label', client.name);
-      if (isDuplicate) {
-        item.tabIndex = -1;
-      }
-    }
-
-    const img = document.createElement('img');
-    img.src = client.logo;
-    img.alt = isDuplicate ? '' : client.name;
-    img.loading = 'eager';
-    img.decoding = 'async';
-    item.appendChild(img);
-    group.appendChild(item);
-  });
-
-  return group;
-}
-
-function initClientMarquee(): void {
-  const track = document.getElementById('clientMarqueeTrack');
-  if (!track) return;
-
-  const clients = clientsData as ClientLogoEntry[];
-  if (clients.length === 0) return;
-
-  track.innerHTML = '';
-  track.appendChild(buildLogoGroup(clients, false));
-  track.appendChild(buildLogoGroup(clients, true));
 }
 
 function onPortfolioReady(callback: () => void): void {
@@ -128,99 +94,119 @@ function onPortfolioReady(callback: () => void): void {
   });
 }
 
-function initHeroRotator(): void {
-  const el = document.getElementById('heroRotatorWord');
-  if (!el) return;
+function initStatsCountUp(): void {
+  const stats = homeContent.stats as StatEntry[];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const valueEls = Array.from(document.querySelectorAll<HTMLElement>('.hero-stat-value'));
+  if (valueEls.length === 0) return;
 
-  const words = homeContent.rotatingWords;
-  if (words.length === 0) return;
-
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let index = 0;
-
-  el.textContent = words[0];
-  gsap.set(el, { y: 0, opacity: 1 });
-
-  if (prefersReducedMotion || words.length === 1) {
+  if (reducedMotion) {
+    valueEls.forEach((el, i) => {
+      const s = stats[i];
+      if (s) el.textContent = `${s.value}${s.suffix}`;
+    });
     return;
   }
 
-  const tl = gsap.timeline({ repeat: -1, paused: true });
-  words.forEach((_, i) => {
-    const nextIndex = (i + 1) % words.length;
-    tl.to({}, { duration: 1.5 })
-      .to(el, {
-        y: -18,
-        opacity: 0,
-        duration: 0.35,
-        ease: 'power2.in'
-      })
-      .call(() => {
-        index = nextIndex;
-        el.textContent = words[index];
-      })
-      .fromTo(
-        el,
-        { y: 18, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.45,
-          ease: 'power3.out',
-          immediateRender: false
+  const runCountUp = () => {
+    valueEls.forEach((el, i) => {
+      const s = stats[i];
+      if (!s) return;
+      const counter = { val: 0 };
+      el.textContent = `0${s.suffix}`;
+      gsap.to(counter, {
+        val: s.value,
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = `${Math.round(counter.val)}${s.suffix}`;
+        },
+        onComplete: () => {
+          el.textContent = `${s.value}${s.suffix}`;
         }
-      );
+      });
+    });
+  };
+
+  let started = false;
+  const triggerOnce = () => {
+    if (started) return;
+    started = true;
+    runCountUp();
+  };
+
+  window.addEventListener('noesis:stats-reveal', triggerOnce, { once: true });
+  onPortfolioReady(() => {
+    if (isIntroSeen() || shouldForceReplay() === false) {
+      // If shown directly without transition, count up immediately
+      if (!document.getElementById('whiteout')?.style.opacity) {
+        triggerOnce();
+      }
+    }
+  });
+}
+
+function initSilkSpotlight(): void {
+  const spotlight = document.getElementById('homeBgSpotlight');
+  const bgImage = document.getElementById('homeBgImage');
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const revealBg = () => {
+    if (!bgImage) return;
+    if (reducedMotion) {
+      gsap.set(bgImage, { opacity: 1 });
+    } else {
+      gsap.to(bgImage, { opacity: 1, duration: 1.0, ease: 'power2.out' });
+    }
+  };
+
+  onPortfolioReady(revealBg);
+
+  if (!spotlight || !finePointer || reducedMotion) {
+    return;
+  }
+
+  const setSpotX = gsap.quickTo(spotlight, '--spot-x', {
+    duration: 0.6,
+    ease: 'power2.out',
+    unit: '%'
+  });
+  const setSpotY = gsap.quickTo(spotlight, '--spot-y', {
+    duration: 0.6,
+    ease: 'power2.out',
+    unit: '%'
   });
 
-  onPortfolioReady(() => {
-    tl.play();
-  });
+  let activated = false;
+
+  window.addEventListener(
+    'pointermove',
+    (e: PointerEvent) => {
+      if (!activated) {
+        activated = true;
+        gsap.to(spotlight, { '--spot-opacity': 0.55, duration: 0.6, ease: 'power2.out' });
+      }
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 100;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 100;
+      setSpotX(nx);
+      setSpotY(ny);
+    },
+    { passive: true }
+  );
 }
 
 function initIntro(): void {
   applyHomeContent();
-  initClientMarquee();
-  initHeroRotator();
+  initStatsCountUp();
+  initSilkSpotlight();
   initCustomCursor({ waitForPortfolioState: true });
   const aura = initCursorAura();
 
-  let vortex: VortexController | null = null;
-  let menuIsOpen = false;
-  let portfolioEntered = false;
-
-  const vortexContainer = document.getElementById('homeVortex');
-  if (vortexContainer) {
-    import('../../features/vortex/vortex')
-      .then(({ initVortex }) => {
-        vortex = initVortex(vortexContainer);
-        vortex.setMenuOpen(menuIsOpen);
-        if (portfolioEntered) {
-          vortex.reveal();
-        }
-      })
-      .catch(() => {
-        vortexContainer.classList.add('vortex-fallback');
-      });
-  }
-
-  onPortfolioReady(() => {
-    portfolioEntered = true;
-    vortex?.reveal();
-  });
-
   renderHeader('site-header', '/', {
-    desktopNav: true,
-    cta: homeContent.headerCta,
-    onOpen: () => {
-      menuIsOpen = true;
-      aura.setMenuOpen(true);
-      vortex?.setMenuOpen(true);
-    },
-    onClose: () => {
-      menuIsOpen = false;
-      aura.setMenuOpen(false);
-      vortex?.setMenuOpen(false);
-    }
+    onOpen: () => aura.setMenuOpen(true),
+    onClose: () => aura.setMenuOpen(false)
   });
 
   const container = document.getElementById('wordmark');

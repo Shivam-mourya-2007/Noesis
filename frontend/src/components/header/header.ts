@@ -1,4 +1,5 @@
 import './header.css';
+import homeContent from '../../../content/home.json';
 import {
   initNavMenu,
   NAV_LINKS,
@@ -9,17 +10,7 @@ import {
 
 export { NAV_LINKS, type NavLink, type NavMenuOptions, type NavMenuController };
 
-export interface HeaderCta {
-  label: string;
-  href: string;
-}
-
-export interface HeaderOptions extends NavMenuOptions {
-  desktopNav?: boolean;
-  cta?: HeaderCta;
-}
-
-const DOUBLE_CHEVRON_SVG = `<svg class="btn-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 5-5-5-5"/><path d="m11 15 5-5-5-5"/></svg>`;
+const DIAGONAL_ARROW_SVG = `<svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg>`;
 
 let activeNavMenu: NavMenuController | null = null;
 
@@ -27,10 +18,25 @@ export function getNavMenu(): NavMenuController | null {
   return activeNavMenu;
 }
 
+function isLinkActive(href: string, currentPath: string): boolean {
+  if (href === '/') {
+    return (
+      currentPath === '/' ||
+      (currentPath.endsWith('/index.html') &&
+        !currentPath.includes('/work/') &&
+        !currentPath.includes('/about/') &&
+        !currentPath.includes('/services/') &&
+        !currentPath.includes('/faq/') &&
+        !currentPath.includes('/contact/'))
+    );
+  }
+  return currentPath === href || currentPath.startsWith(href);
+}
+
 export function renderHeader(
   containerId = 'site-header',
   activePath?: string,
-  options?: HeaderOptions
+  options?: NavMenuOptions
 ): NavMenuController | null {
   const container = document.getElementById(containerId);
   if (!container) return null;
@@ -40,33 +46,33 @@ export function renderHeader(
     activeNavMenu = null;
   }
 
+  const resolvedPath =
+    activePath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
   const links = options?.links ?? NAV_LINKS;
-  const desktopLinksHtml = options?.desktopNav
-    ? `<nav class="header-nav" aria-label="Primary navigation">
-        <ul class="header-nav-list">
-          ${links
-            .filter((l) => l.href !== '/')
-            .map((l) => `<li><a class="header-nav-link" href="${l.href}">${l.label}</a></li>`)
-            .join('')}
-        </ul>
-      </nav>`
-    : '';
+  const cta = homeContent.headerCta;
 
-  const cta = options?.cta;
-  const ctaHtml =
-    options?.desktopNav && cta
-      ? `<a class="header-cta pill-btn pill-btn--outlined" href="${cta.href}">
-          <span>${cta.label}</span>
-          ${DOUBLE_CHEVRON_SVG}
-        </a>`
-      : '';
+  const pillLinksHtml = links
+    .map((l) => {
+      const current = isLinkActive(l.href, resolvedPath);
+      return `<li><a class="header-pill-link" href="${l.href}"${
+        current ? ' aria-current="page"' : ''
+      }>${l.label}</a></li>`;
+    })
+    .join('');
 
   container.innerHTML = `
-    <header class="site-header${options?.desktopNav ? ' site-header--desktop-nav' : ''}">
+    <header class="site-header">
       <a class="site-logo" href="/">NOESIS</a>
-      ${desktopLinksHtml}
+      <nav class="header-pill-nav" aria-label="Primary navigation">
+        <ul class="header-pill-list">
+          ${pillLinksHtml}
+        </ul>
+      </nav>
       <div class="header-actions">
-        ${ctaHtml}
+        <a class="header-cta pill-btn pill-btn--solid" href="${cta.href}">
+          <span>${cta.label}</span>
+          ${DIAGONAL_ARROW_SVG}
+        </a>
         <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-menu-panel">
           <span class="nav-toggle-icon" aria-hidden="true">
             <span class="nav-toggle-line line-top"></span>
@@ -78,7 +84,7 @@ export function renderHeader(
   `.trim();
 
   activeNavMenu = initNavMenu(container, {
-    activePath,
+    activePath: resolvedPath,
     ...options
   });
 
