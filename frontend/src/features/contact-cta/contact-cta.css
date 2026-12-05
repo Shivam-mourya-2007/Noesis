@@ -345,7 +345,7 @@
 .contact-crowd-stage {
   position: relative;
   width: 100%;
-  height: clamp(220px, 32vh, 360px);
+  height: clamp(380px, 40vh, 00px);
   flex-shrink: 0;
   pointer-events: none;
   z-index: 15;
