@@ -136,34 +136,83 @@
       </section>
 
       <!-- 6. CONTACT -->
-      <section class="site-section contact-section" id="contact" aria-labelledby="contactHeading">
-        <div class="section-inner contact-inner">
-          <p class="section-eyebrow reveal-fade" id="contactEyebrow">05 / CONTACT</p>
-          <h2 class="contact-statement" id="contactHeading"></h2>
-          <div class="contact-cta-wrap">
-            <a class="pill-btn pill-btn--solid contact-magnetic-btn" id="contactCtaBtn" href="mailto:hello@noesis-placeholder.example">
-              <span id="contactCtaLabel">CONNECT WITH US</span>
-              <svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4.5 11.5 11.5 4.5" />
-                <path d="M5.5 4.5h6v6" />
+      <section class="site-section contact-section" id="contact" aria-labelledby="contactHeadline">
+        <div class="contact-orb" aria-hidden="true"></div>
+        <div class="contact-content">
+          <p class="contact-eyebrow" id="contactEyebrow">
+            <span class="contact-eyebrow-dot" aria-hidden="true"></span>
+            <span id="contactEyebrowText">05 / START A PROJECT</span>
+          </p>
+          <h2 class="contact-headline" id="contactHeadline">
+            <span id="contactHeadlinePrefix">READY TO TURN YOUR CONTENT INTO VIDEOS</span>
+            <span class="contact-underline-wrap">
+              <span id="contactHeadlineUnderline">THAT STAND OUT?</span>
+              <svg class="contact-underline-svg" viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="contactUnderlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="50%" stop-color="#a1a1aa" />
+                    <stop offset="100%" stop-color="#ffffff" />
+                  </linearGradient>
+                </defs>
+                <path id="contactUnderlinePath" class="contact-underline-path" d="M 4 15 Q 260 2 516 14" stroke="url(#contactUnderlineGrad)" stroke-width="4" stroke-linecap="round" fill="none" pathLength="1" />
+              </svg>
+            </span>
+          </h2>
+          <p class="contact-subtitle" id="contactSubtitle">Drop your raw footage and references. Our editors shape the pacing, motion, sound, and color so every upload lands harder.</p>
+          <div class="contact-cta-row" id="contactCtaRow">
+            <a class="pill-btn contact-btn-primary" id="contactPrimaryBtn" href="mailto:hello@noesis-placeholder.example">
+              <span id="contactPrimaryLabel">CONTACT US</span>
+              <svg class="btn-arrow-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8h10" />
+                <path d="m9 4 4 4-4 4" />
+              </svg>
+              <span class="contact-btn-sheen" aria-hidden="true"></span>
+            </a>
+            <a class="pill-btn contact-btn-secondary" id="contactSecondaryBtn" href="#portfolio">
+              <svg class="btn-play-icon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                <polygon points="2,1 11,6 2,11" />
+              </svg>
+              <span id="contactSecondaryLabel">VIEW SELECTED CUTS</span>
+            </a>
+          </div>
+          <div class="contact-composer" id="contactComposer">
+            <div class="composer-prompt">
+              <span id="composerPrefix">Let's edit a</span>
+              <span class="composer-typed" id="composerTyped">YouTube documentary</span><span class="composer-caret" aria-hidden="true"></span>
+            </div>
+            <a class="pill-btn pill-btn--solid composer-start-btn" id="composerStartBtn" href="mailto:hello@noesis-placeholder.example">
+              <span id="composerStartLabel">START</span>
+              <svg class="btn-arrow-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8h10" />
+                <path d="m9 4 4 4-4 4" />
               </svg>
             </a>
           </div>
         </div>
+        <canvas class="contact-crowd-canvas" id="contactCrowdCanvas" aria-hidden="true"></canvas>
       </section>
     </main>
 
     <!-- FOOTER -->
     <footer class="site-footer" aria-label="Footer">
-      <div class="section-inner footer-top">
-        <a class="site-logo footer-logo" id="footerLogo" href="#home">NOESIS</a>
-        <nav class="footer-nav" aria-label="Footer navigation">
-          <ul class="footer-nav-list" id="footerNavList"></ul>
+      <div class="section-inner footer-grid">
+        <div class="footer-brand-col">
+          <a class="site-logo footer-logo" id="footerLogo" href="#home">NOESIS</a>
+          <p class="footer-tagline" id="footerTagline">NOESIS &bull; Editing Agency &mdash; 2026</p>
+          <div class="footer-contact-links">
+            <a class="footer-link" id="footerSocialLink" href="https://instagram.com/noesis-placeholder" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a class="footer-link" id="footerEmailLink" href="mailto:hello@noesis-placeholder.example">hello@noesis-placeholder.example</a>
+          </div>
+        </div>
+        <nav class="footer-nav-col" aria-label="Footer navigation">
+          <p class="footer-col-label" id="footerNavLabel">NAVIGATION</p>
+          <ul class="footer-nav-grid" id="footerNavList"></ul>
         </nav>
-        <p class="footer-copyright" id="footerCopyright">&copy; 2026 NOESIS</p>
-      </div>
-      <div class="footer-giant-wrap" aria-hidden="true">
-        <span class="footer-giant-wordmark" id="footerGiantWordmark">NOESIS</span>
+        <div class="footer-legal-col">
+          <p class="footer-col-label" id="footerLegalLabel">LEGAL</p>
+          <ul class="footer-legal-list" id="footerLegalList"></ul>
+        </div>
       </div>
     </footer>
   </div>

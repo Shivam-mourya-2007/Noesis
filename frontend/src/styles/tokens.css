@@ -9,14 +9,21 @@
 
   --color-home-bg: #0A0A0B;
   --color-home-surface: #121215;
+  --color-home-card-dark: #111113;
   --color-home-headline: #EDEDE9;
   --color-home-supporting: rgba(237, 237, 233, 0.80);
+  --color-home-subtitle-muted: rgba(237, 237, 233, 0.65);
   --color-home-accent: #B8BCC4;
+  --color-home-zinc-400: #a1a1aa;
+  --color-home-glow-mid: #71717a;
+  --color-home-glow-deep: #18181b;
   --color-home-hairline: rgba(255, 255, 255, 0.14);
   --color-home-divider: rgba(255, 255, 255, 0.10);
   --color-home-pill-bg: rgba(18, 18, 22, 0.72);
   --color-home-pill-border: rgba(255, 255, 255, 0.30);
   --color-home-pill-hover-bg: rgba(255, 255, 255, 0.10);
+  --color-home-btn-glass-bg: rgba(255, 255, 255, 0.04);
+  --color-home-btn-glass-border: rgba(255, 255, 255, 0.20);
   --color-home-solid-bg: #F5F5F5;
   --color-home-solid-ink: #0A0A0B;
 
