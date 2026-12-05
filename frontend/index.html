@@ -15,13 +15,14 @@
     <div class="wordmark" id="wordmark"></div>
   </div>
   <div id="whiteout"></div>
-  <div class="home" id="home">
+  <div class="home" id="homePage">
     <div class="home-bg-layer home-bg-image" id="homeBgImage" aria-hidden="true"></div>
     <div class="home-bg-layer home-bg-spotlight" id="homeBgSpotlight" aria-hidden="true"></div>
     <div class="home-bg-layer home-bg-readability" aria-hidden="true"></div>
     <div id="site-header"></div>
     <main id="main">
-      <section class="home-hero" aria-label="Home">
+      <!-- 1. HOME HERO -->
+      <section class="home-hero" id="home" aria-label="Home">
         <div class="hero-main">
           <div class="hero-badge" id="heroBadge">
             <span class="hero-badge-dot" aria-hidden="true"></span>
@@ -33,14 +34,14 @@
           </h1>
           <p class="hero-subtitle" id="heroSubtitle">Low views? Weak edits? We turn your content into something people actually watch.</p>
           <div class="hero-cta-group" id="heroCtaGroup">
-            <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="/contact/">
+            <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="#contact">
               <span id="heroPrimaryCtaLabel">CONNECT WITH US</span>
               <svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4.5 11.5 11.5 4.5" />
                 <path d="M5.5 4.5h6v6" />
               </svg>
             </a>
-            <a class="pill-btn pill-btn--outlined" id="heroSecondaryCta" href="/work/">
+            <a class="pill-btn pill-btn--outlined" id="heroSecondaryCta" href="#portfolio">
               <span id="heroSecondaryCtaLabel">VIEW OUR WORK</span>
               <svg class="btn-arrow-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 8h10" />
@@ -49,9 +50,122 @@
             </a>
           </div>
         </div>
-        <div class="hero-stats" id="heroStats" aria-label="Agency statistics"></div>
+        <div class="hero-bottom">
+          <div class="hero-scroll-cue" id="heroScrollCue" aria-hidden="true">
+            <span class="hero-scroll-label" id="heroScrollLabel">SCROLL</span>
+            <span class="hero-scroll-line"></span>
+          </div>
+          <div class="hero-stats" id="heroStats" aria-label="Agency statistics"></div>
+        </div>
+      </section>
+
+      <!-- 2. ABOUT -->
+      <section class="site-section about-section" id="about" aria-labelledby="aboutHeading">
+        <div class="about-manifesto-pin" id="aboutManifestoPin">
+          <div class="section-inner">
+            <div class="section-header reveal-group">
+              <p class="section-eyebrow" id="aboutEyebrow">01 / ABOUT</p>
+              <h2 class="section-heading mask-reveal" id="aboutHeading">THE CRAFT</h2>
+            </div>
+            <div class="manifesto-wrap">
+              <p class="sr-only" id="manifestoSrText"></p>
+              <p class="manifesto-text" id="manifestoVisual" aria-hidden="true"></p>
+            </div>
+          </div>
+        </div>
+        <div class="about-process" id="aboutProcess">
+          <div class="section-inner">
+            <div class="process-timeline" id="processTimeline">
+              <div class="process-line" aria-hidden="true">
+                <span class="process-line-fill" id="processLineFill"></span>
+              </div>
+              <ol class="process-list" id="processList"></ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SERVICES -->
+      <section class="site-section services-section" id="services" aria-labelledby="servicesHeading">
+        <div class="services-pin" id="servicesPin">
+          <div class="section-inner services-layout">
+            <div class="services-left">
+              <div class="section-header reveal-group">
+                <p class="section-eyebrow" id="servicesEyebrow">02 / SERVICES</p>
+                <h2 class="section-heading mask-reveal" id="servicesHeading">WHAT WE EDIT</h2>
+              </div>
+              <p class="services-counter" id="servicesCounter" aria-live="polite">01 / 06</p>
+            </div>
+            <div class="services-right">
+              <div class="services-deck" id="servicesDeck"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PORTFOLIO -->
+      <section class="site-section portfolio-section" id="portfolio" aria-labelledby="portfolioHeading">
+        <div class="portfolio-pin" id="portfolioPin">
+          <div class="section-inner portfolio-header-row">
+            <div class="section-header reveal-group">
+              <p class="section-eyebrow" id="portfolioEyebrow">03 / PORTFOLIO</p>
+              <h2 class="section-heading mask-reveal" id="portfolioHeading">SELECTED WORK</h2>
+            </div>
+            <div class="portfolio-meta">
+              <span class="portfolio-counter" id="portfolioCounter" aria-live="polite">01 / 06</span>
+              <div class="portfolio-progress-bar" aria-hidden="true">
+                <span class="portfolio-progress-fill" id="portfolioProgressFill"></span>
+              </div>
+            </div>
+          </div>
+          <div class="portfolio-viewport" id="portfolioViewport">
+            <div class="portfolio-track" id="portfolioTrack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FAQ -->
+      <section class="site-section faq-section" id="faq" aria-labelledby="faqHeading">
+        <div class="section-inner">
+          <div class="section-header reveal-group">
+            <p class="section-eyebrow" id="faqEyebrow">04 / FAQ</p>
+            <h2 class="section-heading mask-reveal" id="faqHeading">COMMON QUESTIONS</h2>
+          </div>
+          <div class="faq-list" id="faqList"></div>
+        </div>
+      </section>
+
+      <!-- 6. CONTACT -->
+      <section class="site-section contact-section" id="contact" aria-labelledby="contactHeading">
+        <div class="section-inner contact-inner">
+          <p class="section-eyebrow reveal-fade" id="contactEyebrow">05 / CONTACT</p>
+          <h2 class="contact-statement" id="contactHeading"></h2>
+          <div class="contact-cta-wrap">
+            <a class="pill-btn pill-btn--solid contact-magnetic-btn" id="contactCtaBtn" href="mailto:hello@noesis-placeholder.example">
+              <span id="contactCtaLabel">CONNECT WITH US</span>
+              <svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 11.5 11.5 4.5" />
+                <path d="M5.5 4.5h6v6" />
+              </svg>
+            </a>
+          </div>
+        </div>
       </section>
     </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" aria-label="Footer">
+      <div class="section-inner footer-top">
+        <a class="site-logo footer-logo" id="footerLogo" href="#home">NOESIS</a>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <ul class="footer-nav-list" id="footerNavList"></ul>
+        </nav>
+        <p class="footer-copyright" id="footerCopyright">&copy; 2026 NOESIS</p>
+      </div>
+      <div class="footer-giant-wrap" aria-hidden="true">
+        <span class="footer-giant-wordmark" id="footerGiantWordmark">NOESIS</span>
+      </div>
+    </footer>
   </div>
   <script type="module" src="/src/landing/home/home.ts"></script>
 </body>

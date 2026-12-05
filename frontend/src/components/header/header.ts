@@ -18,17 +18,21 @@ export function getNavMenu(): NavMenuController | null {
   return activeNavMenu;
 }
 
+export function setActiveNavSection(sectionHash: string): void {
+  const links = document.querySelectorAll<HTMLAnchorElement>('.header-pill-link');
+  links.forEach((link) => {
+    const href = link.getAttribute('href');
+    if (href === sectionHash) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+}
+
 function isLinkActive(href: string, currentPath: string): boolean {
-  if (href === '/') {
-    return (
-      currentPath === '/' ||
-      (currentPath.endsWith('/index.html') &&
-        !currentPath.includes('/work/') &&
-        !currentPath.includes('/about/') &&
-        !currentPath.includes('/services/') &&
-        !currentPath.includes('/faq/') &&
-        !currentPath.includes('/contact/'))
-    );
+  if (href === '#home' || href === '/') {
+    return currentPath === '/' || currentPath === '#home';
   }
   return currentPath === href || currentPath.startsWith(href);
 }
@@ -48,28 +52,37 @@ export function renderHeader(
 
   const resolvedPath =
     activePath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+  const isHomePage = resolvedPath === '/' || resolvedPath === '#home';
   const links = options?.links ?? NAV_LINKS;
   const cta = homeContent.headerCta;
 
   const pillLinksHtml = links
     .map((l) => {
-      const current = isLinkActive(l.href, resolvedPath);
-      return `<li><a class="header-pill-link" href="${l.href}"${
+      const targetHref = !isHomePage && l.href.startsWith('#') ? `/${l.href}` : l.href;
+      const current = isHomePage
+        ? isLinkActive(l.href, resolvedPath)
+        : isLinkActive(l.href.replace('#', '/'), resolvedPath);
+      return `<li><a class="header-pill-link" href="${targetHref}"${
         current ? ' aria-current="page"' : ''
       }>${l.label}</a></li>`;
     })
     .join('');
 
+  const ctaHref = !isHomePage && cta.href.startsWith('#') ? `/${cta.href}` : cta.href;
+
   container.innerHTML = `
-    <header class="site-header">
-      <a class="site-logo" href="/">NOESIS</a>
+    <div class="scroll-progress-bar" aria-hidden="true">
+      <span class="scroll-progress-fill" id="scrollProgressFill"></span>
+    </div>
+    <header class="site-header" id="siteHeader">
+      <a class="site-logo" href="${isHomePage ? '#home' : '/'}">NOESIS</a>
       <nav class="header-pill-nav" aria-label="Primary navigation">
         <ul class="header-pill-list">
           ${pillLinksHtml}
         </ul>
       </nav>
       <div class="header-actions">
-        <a class="header-cta pill-btn pill-btn--solid" href="${cta.href}">
+        <a class="header-cta pill-btn pill-btn--solid" href="${ctaHref}">
           <span>${cta.label}</span>
           ${DIAGONAL_ARROW_SVG}
         </a>
