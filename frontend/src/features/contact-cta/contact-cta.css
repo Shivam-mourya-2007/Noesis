@@ -1,15 +1,15 @@
 /* Start a Project CTA Section + Walking Crowd + 3-Column Footer */
 
 .contact-section {
+  --composer-height: 68px;
   position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  padding: clamp(72px, 10vh, 112px) var(--header-pad-x) clamp(14vh, 18vh, 22vh);
+  padding: max(104px, 13vh) var(--header-pad-x) 0;
   box-sizing: border-box;
   background-color: var(--color-home-bg);
   border-top: none;
@@ -65,11 +65,13 @@
 .contact-content {
   position: relative;
   z-index: 25;
+  flex: 1;
   width: 100%;
   max-width: 1040px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
 }
 
@@ -78,12 +80,13 @@
   align-items: center;
   gap: 10px;
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--color-home-headline);
-  margin: 0 0 clamp(14px, 2.2vh, 22px) 0;
+  opacity: 0.75;
+  margin: 0 0 20px 0;
 }
 
 .contact-eyebrow-dot {
@@ -97,7 +100,7 @@
 .contact-headline {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.2rem, 5.6vw, 4.9rem);
+  font-size: clamp(2.1rem, min(5.2vw, 8.2vh), 4.4rem);
   line-height: 0.95;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -110,6 +113,14 @@
   display: inline-block;
   position: relative;
   padding-bottom: 0.14em;
+}
+
+@media (min-width: 768px) {
+  .contact-underline-wrap {
+    display: block;
+    width: fit-content;
+    margin: 0.08em auto 0;
+  }
 }
 
 .contact-underline-svg {
@@ -129,16 +140,16 @@
 
 .contact-subtitle {
   font-family: var(--font-body);
-  font-size: var(--font-size-hero-subtitle);
-  line-height: 1.5;
-  color: var(--color-home-subtitle-muted);
-  max-width: 680px;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.68);
+  max-width: 34rem;
   text-wrap: balance;
-  margin: clamp(16px, 2.5vh, 26px) auto 0;
+  margin: 24px auto 0;
 }
 
 .contact-cta-row {
-  margin-top: clamp(22px, 3.2vh, 34px);
+  margin-top: 32px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -146,9 +157,17 @@
   gap: 14px;
 }
 
-.contact-btn-primary {
+.contact-btn-primary,
+.contact-btn-secondary {
   height: 56px;
   padding: 0 28px;
+  min-width: 220px;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  box-sizing: border-box;
+}
+
+.contact-btn-primary {
   background-color: var(--color-home-solid-bg);
   color: var(--color-home-solid-ink);
   box-shadow: 0 0 28px rgba(255, 255, 255, 0.16);
@@ -156,8 +175,26 @@
 }
 
 .contact-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 32px rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 36px rgba(255, 255, 255, 0.32);
+}
+
+.contact-btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: var(--color-home-headline);
+}
+
+.contact-btn-secondary:hover {
+  background: var(--color-home-pill-hover-bg);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.contact-btn-primary:focus-visible,
+.contact-btn-secondary:focus-visible,
+.composer-start-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .contact-btn-sheen {
@@ -192,28 +229,134 @@
   }
 }
 
-.contact-btn-secondary {
-  height: 56px;
-  padding: 0 26px;
-  background: var(--color-home-btn-glass-bg);
-  border: 1px solid var(--color-home-btn-glass-border);
+/* Brief Composer Showcase Bar */
+.contact-composer {
+  position: relative;
+  width: min(620px, 92vw);
+  height: var(--composer-height);
+  margin-top: 28px;
+  margin-bottom: calc(-0.4 * var(--composer-height));
+  padding: 0 14px 0 22px;
+  border-radius: 16px;
+  background-color: var(--color-home-card-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-sizing: border-box;
+  z-index: 25;
+}
+
+.contact-composer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.42),
+    rgba(113, 113, 122, 0.25),
+    rgba(255, 255, 255, 0.12)
+  );
+  background-size: 220% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: composer-border-shift 6s linear infinite;
+}
+
+.contact-section.is-offscreen .contact-composer::before {
+  animation-play-state: paused;
+}
+
+@keyframes composer-border-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+.composer-prompt {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.875rem, 1.15vw, 1rem);
+  color: var(--color-home-subtitle-muted);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.composer-prefix {
+  flex-shrink: 0;
+}
+
+.composer-typed-wrap {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+.composer-typed {
+  font-weight: 600;
   color: var(--color-home-headline);
 }
 
-.contact-btn-secondary:hover {
-  background: var(--color-home-pill-hover-bg);
+.composer-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  background-color: var(--color-home-headline);
+  vertical-align: -0.15em;
+  animation: caret-blink 1s step-end infinite;
 }
 
-/* Walking Crowd Canvas Layer */
-.contact-crowd-canvas {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.composer-start-btn {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* Walking Crowd Stage (sits below content block in flex column) */
+.contact-crowd-stage {
+  position: relative;
   width: 100%;
-  height: 36vh;
+  height: clamp(220px, 32vh, 360px);
+  flex-shrink: 0;
   pointer-events: none;
   z-index: 15;
+}
+
+.contact-crowd-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
   -webkit-mask-image: linear-gradient(
     to top,
     #000000 0%,
@@ -315,15 +458,35 @@
 }
 
 @media (max-width: 767px) {
+  .contact-composer {
+    margin-bottom: 12px;
+  }
+
   .footer-grid {
     grid-template-columns: 1fr;
     gap: 28px;
   }
 }
 
+@media (max-width: 479px) {
+  .contact-cta-row {
+    flex-direction: column;
+    width: 100%;
+    max-width: 360px;
+    gap: 12px;
+  }
+
+  .contact-btn-primary,
+  .contact-btn-secondary {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .contact-orb,
-  .contact-btn-sheen {
+  .contact-btn-sheen,
+  .contact-composer::before,
+  .composer-caret {
     animation: none;
   }
 
