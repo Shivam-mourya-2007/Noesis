@@ -21,6 +21,7 @@ import {
 import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { renderHeader } from '../../components/header/header';
 import { initCustomCursor } from '../../features/cursor/cursor';
+import { initCursorAura } from '../../features/cursor/aura';
 import clientsData from '../../../content/clients.json';
 
 interface ClientEntry {
@@ -220,7 +221,11 @@ function initIntro(): void {
   initHeroRotator();
   initSpotlightAndParallax();
   initCustomCursor({ waitForPortfolioState: true });
-  renderHeader('site-header', '/');
+  const aura = initCursorAura();
+  renderHeader('site-header', '/', {
+    onOpen: () => aura.setMenuOpen(true),
+    onClose: () => aura.setMenuOpen(false)
+  });
 
   const container = document.getElementById('wordmark');
   if (!container) return;
