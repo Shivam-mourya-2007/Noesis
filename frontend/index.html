@@ -19,41 +19,48 @@
   </div>
   <div id="whiteout"></div>
   <div class="home" id="home">
-    <div class="home-bg-layer home-bg-image" id="homeBgImage" aria-hidden="true"></div>
-    <div class="home-bg-layer home-bg-spotlight" id="homeBgSpotlight" aria-hidden="true"></div>
-    <div class="home-bg-layer home-bg-readability" aria-hidden="true"></div>
+    <div class="home-vortex-layer" id="homeVortex" aria-hidden="true"></div>
+    <div class="home-vignette" aria-hidden="true"></div>
+    <div class="home-frame-ticks" aria-hidden="true">
+      <span class="frame-tick frame-tick--tl"></span>
+      <span class="frame-tick frame-tick--tr"></span>
+      <span class="frame-tick frame-tick--bl"></span>
+      <span class="frame-tick frame-tick--br"></span>
+    </div>
     <div id="site-header"></div>
     <main id="main">
-      <h1 class="sr-only">Noesis</h1>
       <section class="home-hero" aria-label="Home">
         <div class="hero-content">
-          <div class="hero-text-col">
-            <div class="hero-block">
-              <p class="hero-lead">Built on</p>
-              <p class="hero-accent">Consumer Psychology.</p>
-            </div>
-            <div class="hero-rotator" aria-live="polite">
-              <span class="hero-rotator-word" id="heroRotatorWord">long-form</span>
-            </div>
-            <div class="hero-block">
-              <p class="hero-lead">Experience across</p>
-              <p class="hero-accent">brand and creator ecosystems.</p>
-            </div>
+          <h1 class="hero-headline">
+            <span class="sr-only" id="heroSrHeadline">Built on consumer psychology. Edited for long-form, shorts, podcasts, business, launch films, reels.</span>
+            <span class="hero-line-1" id="heroLine1" aria-hidden="true">Built on consumer psychology.</span>
+            <span class="hero-line-2" id="heroLine2" aria-hidden="true">
+              <span class="hero-line-2-prefix" id="heroLine2Prefix">Edited for</span>
+              <span class="hero-rotator">
+                <span class="hero-rotator-word" id="heroRotatorWord">long-form</span>
+              </span>
+            </span>
+          </h1>
+          <div class="hero-subtitle" id="heroSubtitle">
+            <p class="hero-subline" id="heroSub1">Experience across brand and creator ecosystems.</p>
+            <p class="hero-subline" id="heroSub2">NOESIS is a video editing agency crafting story-led cuts that hold attention and drive growth.</p>
           </div>
-          <div class="hero-photo-col">
-            <figure class="client-card" id="clientCard">
-              <div class="client-photo-frame" data-cursor="photo">
-                <img id="clientPhoto" src="/media/clients/placeholder.svg" alt="Featured client portrait for NOESIS" />
-              </div>
-              <figcaption class="client-caption" id="clientCaption">
-                <span class="client-name" id="clientName"></span>
-                <span class="client-category" id="clientCategory"></span>
-              </figcaption>
-            </figure>
+          <div class="hero-cta-group" id="heroCtaGroup">
+            <a class="pill-btn pill-btn--outlined" id="heroPrimaryCta" href="/work/">
+              <span id="heroPrimaryCtaLabel">VIEW OUR WORK</span>
+              <svg class="btn-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 15 5-5-5-5" />
+                <path d="m11 15 5-5-5-5" />
+              </svg>
+            </a>
+            <a class="pill-btn pill-btn--solid" id="heroSecondaryCta" href="/contact/">BOOK A CALL</a>
           </div>
         </div>
       </section>
     </main>
+    <section class="client-marquee" id="clientMarquee" aria-label="Featured clients">
+      <div class="client-marquee-track" id="clientMarqueeTrack"></div>
+    </section>
   </div>
   <script type="module" src="/src/landing/home/home.ts"></script>
 </body>

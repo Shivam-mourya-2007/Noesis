@@ -11,7 +11,9 @@
     "wordmark": "tsx scripts/build-wordmark.ts"
   },
   "dependencies": {
-    "gsap": "^3.12.5"
+    "@types/three": "^0.187.0",
+    "gsap": "^3.12.5",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

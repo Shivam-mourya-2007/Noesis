@@ -1,0 +1,26 @@
+{
+  "headlineLine1": "Built on consumer psychology.",
+  "headlineLine2Prefix": "Edited for",
+  "rotatingWords": [
+    "long-form",
+    "shorts",
+    "podcasts",
+    "business",
+    "launch films",
+    "reels"
+  ],
+  "subtitleLine1": "Experience across brand and creator ecosystems.",
+  "subtitleLine2": "NOESIS is a video editing agency crafting story-led cuts that hold attention and drive growth.",
+  "primaryCta": {
+    "label": "VIEW OUR WORK",
+    "href": "/work/"
+  },
+  "secondaryCta": {
+    "label": "BOOK A CALL",
+    "href": "/contact/"
+  },
+  "headerCta": {
+    "label": "START A PROJECT",
+    "href": "/contact/"
+  }
+}

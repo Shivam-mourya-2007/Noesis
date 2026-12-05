@@ -61,8 +61,10 @@ export function showFinalState(stage?: SVGSVGElement, data?: WordmarkData): void
     });
   }
 
-  gsap.set('.hero-text-col .hero-block, .hero-text-col .hero-rotator', { opacity: 1, y: 0 });
-  gsap.set('#clientCard', { opacity: 1, scale: 1 });
+  gsap.set('.site-header, #heroLine1, #heroLine2, #heroSubtitle, #heroCtaGroup, #clientMarquee', {
+    opacity: 1,
+    y: 0
+  });
   gsap.set('.site-logo, .nav-toggle', { opacity: 1, y: 0 });
 
   setState(STATE.PORTFOLIO);
@@ -127,12 +129,12 @@ export function buildTransitionTimeline(
 
   // Fade white overlay to dark home colour over 0.4s before revealing home content
   tl.to('#whiteout', {
-    backgroundColor: '#0A0A0B',
+    backgroundColor: '#000000',
     duration: 0.4,
     ease: 'power2.inOut'
   });
 
-  // Switch to PORTFOLIO and reveal home content with staggered entrance
+  // Switch to PORTFOLIO and reveal home content in sequence (~2s total)
   tl.add(() => {
     gsap.set('#whiteout', { opacity: 0, backgroundColor: '#f5f5f5' });
     setState(STATE.PORTFOLIO);
@@ -140,37 +142,44 @@ export function buildTransitionTimeline(
   });
 
   tl.fromTo(
-    '.hero-text-col .hero-block, .hero-text-col .hero-rotator',
-    { opacity: 0, y: 22 },
+    '.site-header',
+    { opacity: 0, y: INTRO_CONFIG.LOGO_REVEAL_Y },
     {
       opacity: 1,
       y: 0,
-      duration: 0.55,
-      stagger: 0.12,
-      ease: 'power3.out'
+      duration: 0.45,
+      ease: 'power2.out'
     }
   )
     .fromTo(
-      '#clientCard',
-      { opacity: 0, scale: 0.96 },
-      {
-        opacity: 1,
-        scale: 1,
-        duration: 0.55,
-        ease: 'power3.out'
-      },
-      '-=0.25'
+      '#heroLine1',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' },
+      '-=0.22'
     )
     .fromTo(
-      '.site-logo, .nav-toggle',
-      { opacity: 0, y: INTRO_CONFIG.LOGO_REVEAL_Y },
-      {
-        opacity: 1,
-        y: 0,
-        duration: INTRO_CONFIG.HOME_REVEAL_DURATION,
-        ease: 'power2.out'
-      },
-      '-=0.25'
+      '#heroLine2',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' },
+      '-=0.28'
+    )
+    .fromTo(
+      '#heroSubtitle',
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+      '-=0.24'
+    )
+    .fromTo(
+      '#heroCtaGroup',
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+      '-=0.22'
+    )
+    .fromTo(
+      '#clientMarquee',
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' },
+      '-=0.15'
     );
 
   return tl;

@@ -22,42 +22,132 @@ import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { renderHeader } from '../../components/header/header';
 import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
+import type { VortexController } from '../../features/vortex/vortex';
+import homeContent from '../../../content/home.json';
 import clientsData from '../../../content/clients.json';
 
-interface ClientEntry {
-  image: string;
-  alt: string;
-  name?: string;
-  category?: string;
+interface ClientLogoEntry {
+  name: string;
+  logo: string;
+  href?: string;
 }
 
 const wordmarkData = wordmarkDataRaw as WordmarkData;
 
-const HERO_ROTATOR_WORDS = [
-  'long-form',
-  'shorts',
-  'business',
-  'launch films',
-  'reels'
-];
+function applyHomeContent(): void {
+  const srHeadline = document.getElementById('heroSrHeadline');
+  const line1 = document.getElementById('heroLine1');
+  const line2Prefix = document.getElementById('heroLine2Prefix');
+  const sub1 = document.getElementById('heroSub1');
+  const sub2 = document.getElementById('heroSub2');
+  const primaryCta = document.getElementById('heroPrimaryCta') as HTMLAnchorElement | null;
+  const primaryCtaLabel = document.getElementById('heroPrimaryCtaLabel');
+  const secondaryCta = document.getElementById('heroSecondaryCta') as HTMLAnchorElement | null;
+
+  if (srHeadline) {
+    srHeadline.textContent = `${homeContent.headlineLine1} ${homeContent.headlineLine2Prefix} ${homeContent.rotatingWords.join(', ')}.`;
+  }
+  if (line1) line1.textContent = homeContent.headlineLine1;
+  if (line2Prefix) line2Prefix.textContent = homeContent.headlineLine2Prefix;
+  if (sub1) sub1.textContent = homeContent.subtitleLine1;
+  if (sub2) sub2.textContent = homeContent.subtitleLine2;
+
+  if (primaryCta) primaryCta.href = homeContent.primaryCta.href;
+  if (primaryCtaLabel) primaryCtaLabel.textContent = homeContent.primaryCta.label;
+  if (secondaryCta) {
+    secondaryCta.href = homeContent.secondaryCta.href;
+    secondaryCta.textContent = homeContent.secondaryCta.label;
+  }
+}
+
+function buildLogoGroup(clients: ClientLogoEntry[], isDuplicate: boolean): HTMLElement {
+  const group = document.createElement('div');
+  group.className = 'client-marquee-group';
+  if (isDuplicate) {
+    group.setAttribute('aria-hidden', 'true');
+  }
+
+  clients.forEach((client) => {
+    const item = client.href ? document.createElement('a') : document.createElement('div');
+    item.className = 'client-logo-item';
+    if (client.href && item instanceof HTMLAnchorElement) {
+      item.href = client.href;
+      item.target = '_blank';
+      item.rel = 'noopener noreferrer';
+      item.setAttribute('aria-label', client.name);
+      if (isDuplicate) {
+        item.tabIndex = -1;
+      }
+    }
+
+    const img = document.createElement('img');
+    img.src = client.logo;
+    img.alt = isDuplicate ? '' : client.name;
+    img.loading = 'eager';
+    img.decoding = 'async';
+    item.appendChild(img);
+    group.appendChild(item);
+  });
+
+  return group;
+}
+
+function initClientMarquee(): void {
+  const track = document.getElementById('clientMarqueeTrack');
+  if (!track) return;
+
+  const clients = clientsData as ClientLogoEntry[];
+  if (clients.length === 0) return;
+
+  track.innerHTML = '';
+  track.appendChild(buildLogoGroup(clients, false));
+  track.appendChild(buildLogoGroup(clients, true));
+}
+
+function onPortfolioReady(callback: () => void): void {
+  if (
+    document.documentElement.dataset.state === STATE.PORTFOLIO ||
+    getCurrentState() === STATE.PORTFOLIO
+  ) {
+    callback();
+    return;
+  }
+
+  const observer = new MutationObserver(() => {
+    if (
+      document.documentElement.dataset.state === STATE.PORTFOLIO ||
+      getCurrentState() === STATE.PORTFOLIO
+    ) {
+      observer.disconnect();
+      callback();
+    }
+  });
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-state']
+  });
+}
 
 function initHeroRotator(): void {
   const el = document.getElementById('heroRotatorWord');
   if (!el) return;
 
+  const words = homeContent.rotatingWords;
+  if (words.length === 0) return;
+
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
 
-  el.textContent = HERO_ROTATOR_WORDS[0];
+  el.textContent = words[0];
   gsap.set(el, { y: 0, opacity: 1 });
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || words.length === 1) {
     return;
   }
 
   const tl = gsap.timeline({ repeat: -1, paused: true });
-  HERO_ROTATOR_WORDS.forEach((_, i) => {
-    const nextIndex = (i + 1) % HERO_ROTATOR_WORDS.length;
+  words.forEach((_, i) => {
+    const nextIndex = (i + 1) % words.length;
     tl.to({}, { duration: 1.5 })
       .to(el, {
         y: -18,
@@ -67,7 +157,7 @@ function initHeroRotator(): void {
       })
       .call(() => {
         index = nextIndex;
-        el.textContent = HERO_ROTATOR_WORDS[index];
+        el.textContent = words[index];
       })
       .fromTo(
         el,
@@ -82,149 +172,55 @@ function initHeroRotator(): void {
       );
   });
 
-  if (
-    document.documentElement.dataset.state === STATE.PORTFOLIO ||
-    getCurrentState() === STATE.PORTFOLIO
-  ) {
+  onPortfolioReady(() => {
     tl.play();
-    return;
-  }
-
-  const observer = new MutationObserver(() => {
-    if (
-      document.documentElement.dataset.state === STATE.PORTFOLIO ||
-      getCurrentState() === STATE.PORTFOLIO
-    ) {
-      observer.disconnect();
-      tl.play();
-    }
   });
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-state']
-  });
-}
-
-function initClientPhoto(): void {
-  const firstClient = (clientsData as ClientEntry[])[0];
-  if (!firstClient) return;
-
-  const img = document.getElementById('clientPhoto') as HTMLImageElement | null;
-  const caption = document.getElementById('clientCaption');
-  const nameEl = document.getElementById('clientName');
-  const categoryEl = document.getElementById('clientCategory');
-
-  if (img) {
-    img.src = firstClient.image;
-    img.alt = firstClient.alt || firstClient.name || 'Featured client portrait';
-  }
-
-  const name = firstClient.name?.trim() ?? '';
-  const category = firstClient.category?.trim() ?? '';
-
-  if (!name && !category) {
-    caption?.remove();
-    return;
-  }
-
-  if (nameEl) nameEl.textContent = name;
-  if (categoryEl) categoryEl.textContent = category;
-}
-
-function initSpotlightAndParallax(): void {
-  const spotlight = document.getElementById('homeBgSpotlight');
-  const card = document.getElementById('clientCard');
-  const bgImage = document.getElementById('homeBgImage');
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  const revealBg = () => {
-    if (!bgImage) return;
-    if (reducedMotion) {
-      gsap.set(bgImage, { opacity: 1 });
-    } else {
-      gsap.to(bgImage, { opacity: 1, duration: 1.0, ease: 'power2.out' });
-    }
-  };
-
-  if (
-    document.documentElement.dataset.state === STATE.PORTFOLIO ||
-    getCurrentState() === STATE.PORTFOLIO
-  ) {
-    revealBg();
-  } else {
-    const bgObs = new MutationObserver(() => {
-      if (
-        document.documentElement.dataset.state === STATE.PORTFOLIO ||
-        getCurrentState() === STATE.PORTFOLIO
-      ) {
-        bgObs.disconnect();
-        revealBg();
-      }
-    });
-    bgObs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-state']
-    });
-  }
-
-  if (!spotlight || !finePointer || reducedMotion) {
-    return;
-  }
-
-  const setSpotX = gsap.quickTo(spotlight, '--spot-x', {
-    duration: 0.6,
-    ease: 'power2.out',
-    unit: '%'
-  });
-  const setSpotY = gsap.quickTo(spotlight, '--spot-y', {
-    duration: 0.6,
-    ease: 'power2.out',
-    unit: '%'
-  });
-
-  const setCardX = card
-    ? gsap.quickTo(card, 'x', { duration: 0.55, ease: 'power2.out' })
-    : null;
-  const setCardY = card
-    ? gsap.quickTo(card, 'y', { duration: 0.55, ease: 'power2.out' })
-    : null;
-
-  let activated = false;
-
-  window.addEventListener(
-    'pointermove',
-    (e: PointerEvent) => {
-      if (!activated) {
-        activated = true;
-        gsap.to(spotlight, { '--spot-opacity': 0.55, duration: 0.6, ease: 'power2.out' });
-      }
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 100;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 100;
-      setSpotX(nx);
-      setSpotY(ny);
-
-      if (setCardX && setCardY) {
-        const px = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * -14;
-        const py = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * -14;
-        setCardX(px);
-        setCardY(py);
-      }
-    },
-    { passive: true }
-  );
 }
 
 function initIntro(): void {
-  initClientPhoto();
+  applyHomeContent();
+  initClientMarquee();
   initHeroRotator();
-  initSpotlightAndParallax();
   initCustomCursor({ waitForPortfolioState: true });
   const aura = initCursorAura();
+
+  let vortex: VortexController | null = null;
+  let menuIsOpen = false;
+  let portfolioEntered = false;
+
+  const vortexContainer = document.getElementById('homeVortex');
+  if (vortexContainer) {
+    import('../../features/vortex/vortex')
+      .then(({ initVortex }) => {
+        vortex = initVortex(vortexContainer);
+        vortex.setMenuOpen(menuIsOpen);
+        if (portfolioEntered) {
+          vortex.reveal();
+        }
+      })
+      .catch(() => {
+        vortexContainer.classList.add('vortex-fallback');
+      });
+  }
+
+  onPortfolioReady(() => {
+    portfolioEntered = true;
+    vortex?.reveal();
+  });
+
   renderHeader('site-header', '/', {
-    onOpen: () => aura.setMenuOpen(true),
-    onClose: () => aura.setMenuOpen(false)
+    desktopNav: true,
+    cta: homeContent.headerCta,
+    onOpen: () => {
+      menuIsOpen = true;
+      aura.setMenuOpen(true);
+      vortex?.setMenuOpen(true);
+    },
+    onClose: () => {
+      menuIsOpen = false;
+      aura.setMenuOpen(false);
+      vortex?.setMenuOpen(false);
+    }
   });
 
   const container = document.getElementById('wordmark');
