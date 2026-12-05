@@ -20,6 +20,15 @@ import {
 } from '../intro/engine/timeline';
 import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { renderHeader } from '../../components/header/header';
+import { initCustomCursor } from '../../features/cursor/cursor';
+import clientsData from '../../../content/clients.json';
+
+interface ClientEntry {
+  image: string;
+  alt: string;
+  name?: string;
+  category?: string;
+}
 
 const wordmarkData = wordmarkDataRaw as WordmarkData;
 
@@ -95,8 +104,122 @@ function initHeroRotator(): void {
   });
 }
 
+function initClientPhoto(): void {
+  const firstClient = (clientsData as ClientEntry[])[0];
+  if (!firstClient) return;
+
+  const img = document.getElementById('clientPhoto') as HTMLImageElement | null;
+  const caption = document.getElementById('clientCaption');
+  const nameEl = document.getElementById('clientName');
+  const categoryEl = document.getElementById('clientCategory');
+
+  if (img) {
+    img.src = firstClient.image;
+    img.alt = firstClient.alt || firstClient.name || 'Featured client portrait';
+  }
+
+  const name = firstClient.name?.trim() ?? '';
+  const category = firstClient.category?.trim() ?? '';
+
+  if (!name && !category) {
+    caption?.remove();
+    return;
+  }
+
+  if (nameEl) nameEl.textContent = name;
+  if (categoryEl) categoryEl.textContent = category;
+}
+
+function initSpotlightAndParallax(): void {
+  const spotlight = document.getElementById('homeBgSpotlight');
+  const card = document.getElementById('clientCard');
+  const bgImage = document.getElementById('homeBgImage');
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const revealBg = () => {
+    if (!bgImage) return;
+    if (reducedMotion) {
+      gsap.set(bgImage, { opacity: 1 });
+    } else {
+      gsap.to(bgImage, { opacity: 1, duration: 1.0, ease: 'power2.out' });
+    }
+  };
+
+  if (
+    document.documentElement.dataset.state === STATE.PORTFOLIO ||
+    getCurrentState() === STATE.PORTFOLIO
+  ) {
+    revealBg();
+  } else {
+    const bgObs = new MutationObserver(() => {
+      if (
+        document.documentElement.dataset.state === STATE.PORTFOLIO ||
+        getCurrentState() === STATE.PORTFOLIO
+      ) {
+        bgObs.disconnect();
+        revealBg();
+      }
+    });
+    bgObs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-state']
+    });
+  }
+
+  if (!spotlight || !finePointer || reducedMotion) {
+    return;
+  }
+
+  const setSpotX = gsap.quickTo(spotlight, '--spot-x', {
+    duration: 0.6,
+    ease: 'power2.out',
+    unit: '%'
+  });
+  const setSpotY = gsap.quickTo(spotlight, '--spot-y', {
+    duration: 0.6,
+    ease: 'power2.out',
+    unit: '%'
+  });
+
+  const setCardX = card
+    ? gsap.quickTo(card, 'x', { duration: 0.55, ease: 'power2.out' })
+    : null;
+  const setCardY = card
+    ? gsap.quickTo(card, 'y', { duration: 0.55, ease: 'power2.out' })
+    : null;
+
+  let activated = false;
+
+  window.addEventListener(
+    'pointermove',
+    (e: PointerEvent) => {
+      if (!activated) {
+        activated = true;
+        gsap.to(spotlight, { '--spot-opacity': 0.55, duration: 0.6, ease: 'power2.out' });
+      }
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 100;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 100;
+      setSpotX(nx);
+      setSpotY(ny);
+
+      if (setCardX && setCardY) {
+        const px = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * -14;
+        const py = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * -14;
+        setCardX(px);
+        setCardY(py);
+      }
+    },
+    { passive: true }
+  );
+}
+
 function initIntro(): void {
+  initClientPhoto();
   initHeroRotator();
+  initSpotlightAndParallax();
+  initCustomCursor({ waitForPortfolioState: true });
   renderHeader('site-header', '/');
 
   const container = document.getElementById('wordmark');
