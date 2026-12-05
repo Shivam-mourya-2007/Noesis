@@ -214,8 +214,6 @@
   height: 36vh;
   pointer-events: none;
   z-index: 15;
-  opacity: 0.92;
-  filter: grayscale(1) contrast(1.15);
   -webkit-mask-image: linear-gradient(
     to top,
     #000000 0%,
