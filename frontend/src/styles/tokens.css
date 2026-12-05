@@ -8,10 +8,12 @@
   --color-ink: #212121;
 
   --color-home-bg: #0A0A0B;
+  --color-home-surface: #121215;
   --color-home-headline: #EDEDE9;
   --color-home-supporting: rgba(237, 237, 233, 0.80);
   --color-home-accent: #B8BCC4;
   --color-home-hairline: rgba(255, 255, 255, 0.14);
+  --color-home-divider: rgba(255, 255, 255, 0.10);
   --color-home-pill-bg: rgba(18, 18, 22, 0.72);
   --color-home-pill-border: rgba(255, 255, 255, 0.30);
   --color-home-pill-hover-bg: rgba(255, 255, 255, 0.10);

@@ -1,15 +1,15 @@
 {
   "navLinks": [
-    { "label": "HOME", "href": "/" },
-    { "label": "ABOUT", "href": "/about/" },
-    { "label": "SERVICES", "href": "/services/" },
-    { "label": "PORTFOLIO", "href": "/work/" },
-    { "label": "FAQ", "href": "/faq/" },
-    { "label": "CONTACT", "href": "/contact/" }
+    { "label": "HOME", "href": "#home" },
+    { "label": "ABOUT", "href": "#about" },
+    { "label": "SERVICES", "href": "#services" },
+    { "label": "PORTFOLIO", "href": "#portfolio" },
+    { "label": "FAQ", "href": "#faq" },
+    { "label": "CONTACT", "href": "#contact" }
   ],
   "headerCta": {
     "label": "GET IN TOUCH",
-    "href": "/contact/"
+    "href": "#contact"
   },
   "badge": "NOESIS • EDITING AGENCY",
   "headlineLine1": "CREATE MORE CONTENT.",
@@ -17,15 +17,178 @@
   "subtitle": "Low views? Weak edits? We turn your content into something people actually watch.",
   "primaryCta": {
     "label": "CONNECT WITH US",
-    "href": "/contact/"
+    "href": "#contact"
   },
   "secondaryCta": {
     "label": "VIEW OUR WORK",
-    "href": "/work/"
+    "href": "#portfolio"
   },
+  "scrollLabel": "SCROLL",
   "stats": [
     { "value": 180, "suffix": "+", "label": "VIDEOS EDITED" },
     { "value": 98, "suffix": "%", "label": "CLIENT SATISFACTION" },
     { "value": 2, "suffix": "+", "label": "YEARS EXPERIENCE" }
-  ]
+  ],
+  "about": {
+    "eyebrow": "01 / ABOUT",
+    "heading": "THE CRAFT",
+    "manifesto": "NOESIS is a video editing agency. We turn raw footage into content people actually watch. Strong hooks, sharp pacing, clean finishes.",
+    "process": [
+      {
+        "number": "01",
+        "title": "BRIEF",
+        "description": "Align on goals, audience context, and the story your footage needs to tell."
+      },
+      {
+        "number": "02",
+        "title": "EDIT",
+        "description": "Shape structure, pacing, sound design, and visual rhythm for retention."
+      },
+      {
+        "number": "03",
+        "title": "REVIEW",
+        "description": "Refine every cut through clear feedback rounds until the narrative lands."
+      },
+      {
+        "number": "04",
+        "title": "DELIVER",
+        "description": "Export mastered formats ready for publishing across your channels."
+      }
+    ]
+  },
+  "services": {
+    "eyebrow": "02 / SERVICES",
+    "heading": "WHAT WE EDIT",
+    "items": [
+      {
+        "number": "01",
+        "title": "LONG-FORM",
+        "description": "Structured narrative cuts designed to sustain viewer attention across full-length episodes."
+      },
+      {
+        "number": "02",
+        "title": "SHORTS",
+        "description": "Tight vertical edits built around clear visual hooks and brisk pacing."
+      },
+      {
+        "number": "03",
+        "title": "PODCASTS",
+        "description": "Multi-camera conversation edits with balanced audio and clean visual framing."
+      },
+      {
+        "number": "04",
+        "title": "BUSINESS",
+        "description": "Focused video assets that communicate brand positioning and product clarity."
+      },
+      {
+        "number": "05",
+        "title": "LAUNCH FILMS",
+        "description": "Cohesive announcement edits crafted to introduce new releases and milestones."
+      },
+      {
+        "number": "06",
+        "title": "REELS",
+        "description": "Rhythm-driven short cuts tailored for social feeds and creator storytelling."
+      }
+    ]
+  },
+  "portfolio": {
+    "eyebrow": "03 / PORTFOLIO",
+    "heading": "SELECTED WORK",
+    "placeholderLabel": "Add video",
+    "items": [
+      {
+        "id": "project-01",
+        "title": "PROJECT 01",
+        "category": "LONG-FORM",
+        "poster": "",
+        "video": "",
+        "href": "#contact"
+      },
+      {
+        "id": "project-02",
+        "title": "PROJECT 02",
+        "category": "SHORTS",
+        "poster": "",
+        "video": "",
+        "href": "#contact"
+      },
+      {
+        "id": "project-03",
+        "title": "PROJECT 03",
+        "category": "PODCASTS",
+        "poster": "",
+        "video": "",
+        "href": "#contact"
+      },
+      {
+        "id": "project-04",
+        "title": "PROJECT 04",
+        "category": "BUSINESS",
+        "poster": "",
+        "video": "",
+        "href": "#contact"
+      },
+      {
+        "id": "project-05",
+        "title": "PROJECT 05",
+        "category": "LAUNCH FILMS",
+        "poster": "",
+        "video": "",
+        "href": "#contact"
+      },
+      {
+        "id": "project-06",
+        "title": "PROJECT 06",
+        "category": "REELS",
+        "poster": "",
+        "video": "",
+        "href": "#contact"
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "04 / FAQ",
+    "heading": "COMMON QUESTIONS",
+    "items": [
+      {
+        "question": "How do we start a project with NOESIS?",
+        "answer": "Placeholder answer: Reach out via the contact section with your channel links, footage format, and goals so we can align on scope."
+      },
+      {
+        "question": "What types of footage and formats do you accept?",
+        "answer": "Placeholder answer: We work with standard camera, screen-capture, and multi-track audio files shared through your preferred cloud drive."
+      },
+      {
+        "question": "How does the review and feedback process work?",
+        "answer": "Placeholder answer: Each cut is shared for timestamped review so feedback stays clear and revisions remain focused."
+      },
+      {
+        "question": "Can you match an existing visual style or brand kit?",
+        "answer": "Placeholder answer: Yes, we follow your existing typography, color palette, and motion guidelines or help establish a consistent look."
+      },
+      {
+        "question": "Do you support both recurring series and one-off projects?",
+        "answer": "Placeholder answer: We collaborate on ongoing content calendars as well as standalone launch films and campaign edits."
+      },
+      {
+        "question": "How are final deliverables provided?",
+        "answer": "Placeholder answer: Mastered exports are delivered in the aspect ratios and specifications required for your publishing platforms."
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "05 / CONTACT",
+    "statementLines": [
+      "LET'S MAKE",
+      "SOMETHING",
+      "PEOPLE WATCH."
+    ],
+    "ctaLabel": "CONNECT WITH US",
+    "email": "hello@noesis-placeholder.example"
+  },
+  "footer": {
+    "wordmark": "NOESIS",
+    "copyrightHolder": "NOESIS"
+  }
 }

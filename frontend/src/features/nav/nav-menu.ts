@@ -79,12 +79,8 @@ export function initNavMenu(
 
     links.forEach((link) => {
       const isCurrent =
-        link.href === '/'
-          ? currentPath === '/' ||
-          (currentPath.endsWith('/index.html') &&
-            !currentPath.includes('/work/') &&
-            !currentPath.includes('/about/') &&
-            !currentPath.includes('/contact/'))
+        link.href === '#home' || link.href === '/'
+          ? currentPath === '/' || currentPath === '#home'
           : currentPath === link.href || currentPath.startsWith(link.href);
 
       const li = document.createElement('li');
@@ -234,7 +230,15 @@ export function initNavMenu(
         if (pendingNavigation) {
           const dest = pendingNavigation;
           pendingNavigation = null;
-          window.location.href = dest;
+          if (dest.startsWith('#')) {
+            if (document.querySelector(dest)) {
+              window.dispatchEvent(new CustomEvent('noesis:navigate-anchor', { detail: { href: dest } }));
+            } else {
+              window.location.href = `/${dest}`;
+            }
+          } else {
+            window.location.href = dest;
+          }
         }
       }
     });
@@ -409,6 +413,17 @@ export function initNavMenu(
       const href = link.getAttribute('href');
       if (!href) return;
       e.preventDefault();
+
+      if (href.startsWith('#')) {
+        if (document.querySelector(href)) {
+          pendingNavigation = href;
+          closeMenu();
+        } else {
+          pendingNavigation = `/${href}`;
+          closeMenu();
+        }
+        return;
+      }
 
       const normalizedHref = href.endsWith('/') ? href : `${href}/`;
       const normalizedPath = window.location.pathname.endsWith('/')
