@@ -60,6 +60,10 @@ export function initContactCta(
   const primaryLabel = document.getElementById('contactPrimaryLabel');
   const secondaryBtn = document.getElementById('contactSecondaryBtn') as HTMLAnchorElement | null;
   const secondaryLabel = document.getElementById('contactSecondaryLabel');
+  const composerPrefix = document.getElementById('composerPrefix');
+  const typedEl = document.getElementById('composerTyped');
+  const composerStart = document.getElementById('composerStartBtn') as HTMLAnchorElement | null;
+  const composerStartLabel = document.getElementById('composerStartLabel');
 
   if (eyebrowText) eyebrowText.textContent = contactConfig.eyebrow;
   if (headlinePrefix) headlinePrefix.textContent = contactConfig.headlinePrefix;
@@ -70,6 +74,10 @@ export function initContactCta(
   if (primaryLabel) primaryLabel.textContent = contactConfig.primaryCta.label;
   if (secondaryBtn) secondaryBtn.href = contactConfig.secondaryCta.href;
   if (secondaryLabel) secondaryLabel.textContent = contactConfig.secondaryCta.label;
+
+  if (composerPrefix) composerPrefix.textContent = contactConfig.composer.prefix;
+  if (composerStart) composerStart.href = contactConfig.composer.href;
+  if (composerStartLabel) composerStartLabel.textContent = contactConfig.composer.ctaLabel;
 
   // Populate Footer
   const year = new Date().getFullYear();
@@ -114,7 +122,7 @@ export function initContactCta(
     if (underlinePath) underlinePath.style.strokeDashoffset = '0';
   } else {
     const items = gsap.utils.toArray<HTMLElement>(
-      '#contactEyebrow, #contactHeadline, #contactSubtitle, #contactCtaRow'
+      '#contactEyebrow, #contactHeadline, #contactSubtitle, #contactCtaRow, #contactComposer'
     );
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -148,6 +156,54 @@ export function initContactCta(
     }
   }
 
+  // Typewriter loop
+  const phrases = contactConfig.composer.phrases;
+  let phraseIdx = 0;
+  let charIdx = 0;
+  let isDeleting = false;
+  let typeTimer: number | null = null;
+  let isVisible = false;
+  let isTabHidden = document.hidden;
+
+  if (typedEl) {
+    typedEl.textContent = phrases[0] ?? '';
+  }
+
+  function scheduleTypewriter(delay: number): void {
+    if (typeTimer !== null) {
+      window.clearTimeout(typeTimer);
+      typeTimer = null;
+    }
+    if (reducedMotion || !isVisible || isTabHidden || phrases.length === 0) return;
+    typeTimer = window.setTimeout(stepTypewriter, delay);
+  }
+
+  function stepTypewriter(): void {
+    if (!typedEl || reducedMotion || !isVisible || isTabHidden) return;
+    const current = phrases[phraseIdx] ?? '';
+
+    if (!isDeleting) {
+      charIdx = Math.min(current.length, charIdx + 1);
+      typedEl.textContent = current.slice(0, charIdx);
+      if (charIdx >= current.length) {
+        isDeleting = true;
+        scheduleTypewriter(1400);
+        return;
+      }
+      scheduleTypewriter(70);
+    } else {
+      charIdx = Math.max(0, charIdx - 1);
+      typedEl.textContent = current.slice(0, charIdx);
+      if (charIdx <= 0) {
+        isDeleting = false;
+        phraseIdx = (phraseIdx + 1) % phrases.length;
+        scheduleTypewriter(300);
+        return;
+      }
+      scheduleTypewriter(42);
+    }
+  }
+
   // Crowd canvas setup (Skiper39 / Open Peeps sprite sheet)
   const crowdCanvas = document.getElementById('contactCrowdCanvas') as HTMLCanvasElement | null;
   const destroyCrowd = crowdCanvas
@@ -161,17 +217,34 @@ export function initContactCta(
 
   function startEffects(): void {
     section?.classList.remove('is-offscreen');
+    if (reducedMotion) return;
+    if (typeTimer === null && isVisible && !isTabHidden) {
+      if (typedEl && !isDeleting && charIdx === 0) {
+        typedEl.textContent = '';
+      }
+      scheduleTypewriter(400);
+    }
   }
 
   function stopEffects(): void {
     section?.classList.add('is-offscreen');
+    if (typeTimer !== null) {
+      window.clearTimeout(typeTimer);
+      typeTimer = null;
+    }
+  }
+
+  function onVisibilityChange(): void {
+    isTabHidden = document.hidden;
+    if (isTabHidden) stopEffects();
+    else if (isVisible) startEffects();
   }
 
   let io: IntersectionObserver | null = null;
   if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(
       (entries) => {
-        const isVisible = entries[0]?.isIntersecting ?? false;
+        isVisible = entries[0]?.isIntersecting ?? false;
         if (isVisible) startEffects();
         else stopEffects();
       },
@@ -179,8 +252,11 @@ export function initContactCta(
     );
     io.observe(section);
   } else {
+    isVisible = true;
     startEffects();
   }
+
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   return {
     destroy: () => {
@@ -189,6 +265,7 @@ export function initContactCta(
       io?.disconnect();
       entranceTrigger?.kill();
       underlineTrigger?.kill();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     }
   };
 }
