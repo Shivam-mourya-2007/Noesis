@@ -42,6 +42,8 @@ noesis/
 ├── index.html                   # Home entry point (loads intro)
 ├── work/index.html              # Multi-page via Vite MPA
 ├── about/index.html
+├── services/index.html
+├── faq/index.html
 ├── contact/index.html
 ├── public/                      # Static assets: favicon.svg, media/, models/
 ├── content/                     # Agency-editable data
@@ -63,10 +65,10 @@ noesis/
 │   ├── lib/                     # Shared utilities and helpers
 │   ├── styles/
 │   │   ├── tokens.css           # Design tokens (colors, fluid typography, spacing)
-│   │   ├── fonts.css            # @font-face definition for Black Ops One
-│   │   └── base.css             # CSS reset and .sr-only utility
+│   │   ├── fonts.css            # @font-face definitions for Black Ops One and Inter
+│   │   └── base.css             # CSS reset, shared buttons, and .sr-only utility
 │   ├── assets/
-│   │   └── fonts/               # BlackOpsOne-Regular.ttf and OFL.txt
+│   │   └── fonts/               # BlackOpsOne-Regular.ttf, Inter-Variable.woff2, and OFL.txt
 │   └── vite-env.d.ts            # Client environment type definitions
 ├── vite.config.ts               # Vite configuration with MPA rollup inputs
 ├── tsconfig.json                # Strict TypeScript configuration
@@ -76,9 +78,10 @@ noesis/
 ## Content & Editable Data
 
 - `content/site.json`: Global site configuration (e.g. `{ "name": "NOESIS" }`).
-- `content/clients.json`: Featured client list rendered on the home page (reads the first entry). Each entry supports `image` (path under `public/media/clients/`), `alt`, `name`, and `category`. Leave `name` and `category` empty to omit the caption.
+- `content/home.json`: Home navigation links, hero badge/headline/subtitle, CTA labels/links, and stats (`value`, `suffix`, `label`).
+- `content/clients.json`: Client logo strip list (`name`, `logo`, optional `href`). **Important:** The 8 placeholder wordmark SVGs (`client-01.svg`–`client-08.svg` in `public/media/clients/`) must be replaced with real client logos (white or monochrome SVG or PNG), and you must have each client's permission before displaying their logo. To add or replace a logo, place the file in `public/media/clients/` and update its `logo` path (e.g. `/media/clients/your-logo.svg`) in `content/clients.json`.
 - `content/work/`: Project data JSON files for reels, podcasts, education, and short video cuts.
-- `public/`: Unbundled static assets served directly at root path (`/favicon.svg`, `/media/`, `/models/`). Put client portraits in `public/media/clients/` and reference them as `/media/clients/<filename>` in `content/clients.json`.
+- `public/`: Unbundled static assets served directly at root path (`/favicon.svg`, `/media/`, `/models/`).
 
 ## Wordmark Generation Tooling
 
