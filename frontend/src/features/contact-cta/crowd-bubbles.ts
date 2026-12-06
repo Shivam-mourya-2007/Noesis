@@ -185,21 +185,31 @@ export function initCrowdBubbles(
     const sectionRect = section.getBoundingClientRect();
     const ctaRect = ctaRow.getBoundingClientRect();
     const sectionWidth = sectionRect.width;
-    const sectionHeight = sectionRect.height;
+
+    const edgePad = window.innerWidth < 768 ? 12 : 20;
+    const bubbleBottom = anchorY - TAIL_HEIGHT - 2;
+    const minViewportTop = Math.max(16, -sectionRect.top + 16);
+
+    const answerPanel = contentEl.querySelector('.crowd-bubble-answer') as HTMLElement | null;
+    if (answerPanel) {
+      const maxAnswerHeight = Math.max(160, bubbleBottom - minViewportTop);
+      answerPanel.style.maxHeight = `${maxAnswerHeight}px`;
+    }
 
     const bubbleWidth = bubbleEl.offsetWidth || 220;
     const bubbleHeight = bubbleEl.offsetHeight || 48;
-    const edgePad = window.innerWidth < 768 ? 12 : 20;
 
     const maxLeft = Math.max(edgePad, sectionWidth - edgePad - bubbleWidth);
     const left = clamp(anchorX - bubbleWidth * 0.5, edgePad, maxLeft);
     const tailOffsetX = clamp(anchorX - left, 24, Math.max(24, bubbleWidth - 24));
 
-    // Never overlap the CONTACT US / VIEW SELECTED CUTS buttons
-    const minTop = ctaRect.bottom - sectionRect.top + 12;
-    const desiredTop = anchorY - bubbleHeight - TAIL_HEIGHT - 2;
-    const maxTop = Math.max(minTop, sectionHeight - bubbleHeight - TAIL_HEIGHT - 10);
-    const top = clamp(desiredTop, minTop, maxTop);
+    // Anchor by bottom edge (tail tip) so the bubble grows upward away from crowd and footer.
+    // In question mode, also keep clear of the CTA buttons row.
+    const desiredTop = bubbleBottom - bubbleHeight;
+    const minTop = isAnswerOpen
+      ? minViewportTop
+      : Math.max(minViewportTop, ctaRect.bottom - sectionRect.top + 12);
+    const top = Math.max(minTop, desiredTop);
 
     bubbleEl.style.left = `${left}px`;
     bubbleEl.style.top = `${top}px`;
