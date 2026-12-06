@@ -1,9 +1,10 @@
 {
   "navLinks": [
     { "label": "HOME", "href": "#home" },
-    { "label": "ABOUT", "href": "#about" },
     { "label": "SERVICES", "href": "#services" },
     { "label": "PORTFOLIO", "href": "#portfolio" },
+    { "label": "ABOUT", "href": "#about" },
+    { "label": "TESTIMONIALS", "href": "#testimonials" },
     { "label": "FAQ", "href": "#faq" },
     { "label": "CONTACT", "href": "#contact" }
   ],
@@ -30,7 +31,7 @@
     { "value": 2, "suffix": "+", "label": "YEARS EXPERIENCE" }
   ],
   "about": {
-    "eyebrow": "01 / ABOUT",
+    "eyebrow": "03 / ABOUT",
     "heading": "THE CRAFT",
     "manifesto": "NOESIS is a video editing agency. We turn raw footage into content people actually watch. Strong hooks, sharp pacing, clean finishes.",
     "process": [
@@ -57,7 +58,7 @@
     ]
   },
   "services": {
-    "eyebrow": "02 / SERVICES",
+    "eyebrow": "01 / SERVICES",
     "heading": "WHAT WE EDIT",
     "items": [
       {
@@ -93,7 +94,7 @@
     ]
   },
   "portfolio": {
-    "eyebrow": "03 / PORTFOLIO",
+    "eyebrow": "02 / PORTFOLIO",
     "heading": "SELECTED WORK",
     "placeholderLabel": "Add video",
     "items": [
@@ -148,7 +149,7 @@
     ]
   },
   "faq": {
-    "eyebrow": "04 / FAQ",
+    "eyebrow": "05 / FAQ",
     "heading": "COMMON QUESTIONS",
     "items": [
       {

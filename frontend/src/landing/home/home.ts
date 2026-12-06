@@ -26,6 +26,7 @@ import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
 import { initContactCta } from '../../features/contact-cta/contact-cta';
 import homeContent from '../../../content/home.json';
+import { TESTIMONIALS, TESTIMONIALS_META } from '../../data/testimonials';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -182,6 +183,39 @@ function populateContent(): void {
         `.trim();
       })
       .join('');
+  }
+
+  // Testimonials
+  const testimonialsEyebrow = document.getElementById('testimonialsEyebrow');
+  const testimonialsHeading = document.getElementById('testimonialsHeading');
+  const testimonialsGrid = document.getElementById('testimonialsGrid');
+
+  if (testimonialsEyebrow) testimonialsEyebrow.textContent = TESTIMONIALS_META.eyebrow;
+  if (testimonialsHeading) testimonialsHeading.textContent = TESTIMONIALS_META.heading;
+  if (testimonialsGrid) {
+    testimonialsGrid.innerHTML = TESTIMONIALS.map((item) => {
+      const avatarHtml = item.avatar
+        ? `<img class="testimonial-avatar" src="${item.avatar}" alt="${item.name}" loading="lazy" />`
+        : '';
+      const videoHtml = item.videoUrl
+        ? `<a class="testimonial-video-link" href="${item.videoUrl}" target="_blank" rel="noopener noreferrer">WATCH CUT</a>`
+        : '';
+      return `
+        <article class="testimonial-card">
+          <p class="testimonial-quote">&ldquo;${item.quote}&rdquo;</p>
+          <div class="testimonial-meta">
+            <div class="testimonial-author">
+              ${avatarHtml}
+              <div class="testimonial-author-text">
+                <span class="testimonial-name">${item.name}</span>
+                <span class="testimonial-role">${item.role}</span>
+              </div>
+            </div>
+            ${videoHtml}
+          </div>
+        </article>
+      `.trim();
+    }).join('');
   }
 
   // FAQ
@@ -384,7 +418,7 @@ function initScrollExperience(): () => void {
   const siteHeader = document.getElementById('siteHeader');
   const progressFill = document.getElementById('scrollProgressFill');
   const footerEl = document.querySelector<HTMLElement>('.site-footer');
-  const sectionIds = ['home', 'about', 'services', 'portfolio', 'faq', 'contact'] as const;
+  const sectionIds = ['home', 'services', 'portfolio', 'about', 'testimonials', 'faq', 'contact'] as const;
   let lastActiveHash = '#home';
 
   const updateActiveSectionLive = () => {
@@ -526,25 +560,7 @@ function initScrollExperience(): () => void {
   const mm = gsap.matchMedia();
 
   mm.add('(min-width: 1024px)', () => {
-    // About Manifesto pinned word-by-word highlight
-    const words = gsap.utils.toArray<HTMLElement>('.manifesto-word');
-    if (words.length > 0) {
-      gsap.to(words, {
-        opacity: 1,
-        stagger: 0.05,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#aboutManifestoPin',
-          start: 'top top',
-          end: '+=150%',
-          pin: true,
-          scrub: true,
-          refreshPriority: 10
-        }
-      });
-    }
-
-    // Services stacked card deck
+    // 1. Services stacked card deck (pinned)
     const serviceCards = gsap.utils.toArray<HTMLElement>('.service-card');
     const servicesCounter = document.getElementById('servicesCounter');
     if (serviceCards.length > 1) {
@@ -557,7 +573,7 @@ function initScrollExperience(): () => void {
           pin: true,
           scrub: true,
           invalidateOnRefresh: true,
-          refreshPriority: 9,
+          refreshPriority: 10,
           onUpdate: (self) => {
             if (servicesCounter) {
               const idx = Math.min(
@@ -581,7 +597,7 @@ function initScrollExperience(): () => void {
       });
     }
 
-    // Portfolio horizontal scroll
+    // 2. Portfolio horizontal scroll (pinned)
     const viewport = document.getElementById('portfolioViewport');
     const track = document.getElementById('portfolioTrack');
     const portfolioCounter = document.getElementById('portfolioCounter');
@@ -602,7 +618,7 @@ function initScrollExperience(): () => void {
           pin: true,
           scrub: true,
           invalidateOnRefresh: true,
-          refreshPriority: 8,
+          refreshPriority: 9,
           onUpdate: (self) => {
             if (portfolioProgress) {
               gsap.set(portfolioProgress, { scaleX: self.progress });
@@ -633,11 +649,29 @@ function initScrollExperience(): () => void {
               end: () => `+=${getDist()}`,
               scrub: true,
               invalidateOnRefresh: true,
-              refreshPriority: 7
+              refreshPriority: 8
             }
           }
         );
       }
+    }
+
+    // 3. About Manifesto pinned word-by-word highlight
+    const words = gsap.utils.toArray<HTMLElement>('.manifesto-word');
+    if (words.length > 0) {
+      gsap.to(words, {
+        opacity: 1,
+        stagger: 0.05,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#aboutManifestoPin',
+          start: 'top top',
+          end: '+=150%',
+          pin: true,
+          scrub: true,
+          refreshPriority: 7
+        }
+      });
     }
   });
 
@@ -715,7 +749,20 @@ function initScrollExperience(): () => void {
     });
   });
 
-  // 4. FAQ staggered entrance
+  // 4. Testimonials & FAQ staggered entrances
+  gsap.from('.testimonial-card', {
+    y: 20,
+    opacity: 0,
+    duration: 0.5,
+    stagger: 0.08,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: '#testimonialsGrid',
+      start: 'top 82%',
+      once: true
+    }
+  });
+
   gsap.from('.faq-item', {
     y: 20,
     opacity: 0,
