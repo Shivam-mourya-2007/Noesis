@@ -113,9 +113,12 @@ function bakeLayerSprite(
   silCanvas.height = Math.ceil(sh);
   const silCtx = silCanvas.getContext('2d');
   if (silCtx) {
+    const outlineColor =
+      getComputedStyle(document.documentElement).getPropertyValue('--white').trim() ||
+      'white';
     silCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
     silCtx.globalCompositeOperation = 'source-in';
-    silCtx.fillStyle = '#FFFFFF';
+    silCtx.fillStyle = outlineColor;
     silCtx.fillRect(0, 0, sw, sh);
   }
 

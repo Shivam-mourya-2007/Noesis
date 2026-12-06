@@ -1,31 +1,155 @@
+/* ============ 1. PRIMITIVE: raw values, never used directly in components ============ */
 :root {
+  /* Neutral ramp */
+  --gray-0:   #000000;
+  --gray-950: #080808;
+  --gray-900: #101010;
+  --gray-800: #1C1C1C;
+  --gray-750: #242424;
+  --gray-700: #2C2C2C;
+  --gray-600: #404040;
+  --gray-500: #606060;
+  --gray-400: #909090;
+  --gray-200: #D8D8D8;
+  --gray-50:  #F8F8F8;
+  --white:    #FFFFFF;
+
+  /* Violet ramp */
+  --violet-950: #240060;
+  --violet-900: #360690;
+  --violet-800: #3C06A2;
+  --violet-700: #4E0CCC;
+  --violet-600: #662DD5;
+  --violet-500: #7C3FE4;
+  --violet-400: #9A6CEB;   /* derived: hover and focus tint */
+  --indigo-400: #6654D8;   /* hero arch glow */
+  --night-violet: #080410; /* violet-tinted dark background */
+
+  /* Alpha helpers */
+  --white-a04: rgba(255,255,255,0.04);
+  --white-a08: rgba(255,255,255,0.08);
+  --white-a12: rgba(255,255,255,0.12);
+  --white-a20: rgba(255,255,255,0.20);
+  --white-a45: rgba(255,255,255,0.45);
+  --white-a65: rgba(255,255,255,0.65);
+  --violet-a35: rgba(124,63,228,0.35);
+}
+
+/* ============ 2. SEMANTIC: meaning and role ============ */
+:root {
+  color-scheme: dark;
+
+  /* Backgrounds */
+  --bg-page:        var(--gray-0);
+  --bg-section-alt: var(--gray-950);
+  --bg-tinted:      var(--night-violet);
+
+  /* Surfaces */
+  --surface-1: var(--gray-900);
+  --surface-2: var(--gray-800);
+
+  /* Borders */
+  --border-subtle:  var(--gray-750);
+  --border-default: var(--gray-700);
+  --border-strong:  var(--white-a20);
+
+  /* Text */
+  --text-primary:   var(--gray-50);
+  --text-secondary: var(--gray-400);
+  --text-muted:     var(--gray-500);  /* decorative or disabled only (low contrast) */
+  --text-faded:     var(--gray-600);  /* scroll-reveal dimmed words only */
+  --text-on-accent: var(--gray-50);
+  --text-on-light:  var(--gray-0);
+
+  /* Accent */
+  --accent:          var(--violet-600);
+  --accent-hover:    var(--violet-500);
+  --accent-pressed:  var(--violet-700);
+  --accent-gradient: linear-gradient(180deg, var(--violet-500), var(--violet-700));
+
+  /* Glows */
+  --glow-core: var(--indigo-400);
+  --glow-deep: var(--violet-900);
+  --glow-edge: var(--violet-950);
+
+  /* Interaction */
+  --focus-ring: var(--gray-50);
+}
+
+/* ============ 3. COMPONENT: what each piece uses ============ */
+:root {
+  /* Buttons */
+  --btn-light-bg:      var(--gray-50);
+  --btn-light-text:    var(--text-on-light);
+  --btn-light-hover:   var(--white);
+  --btn-light-shadow:  0 0 32px var(--white-a20);
+
+  --btn-accent-bg:     var(--accent-gradient);
+  --btn-accent-text:   var(--text-on-accent);
+  --btn-accent-hover:  var(--accent-hover);
+  --btn-accent-shadow: 0 8px 28px var(--violet-a35);
+
+  --btn-ghost-bg:      var(--white-a04);
+  --btn-ghost-border:  var(--border-strong);
+  --btn-ghost-border-hover: var(--white-a45);
+  --btn-ghost-text:    var(--text-primary);
+
+  /* Eyebrow / section pill */
+  --pill-bg:     var(--surface-2);
+  --pill-border: var(--border-subtle);
+  --pill-text:   var(--gray-200);
+  --pill-dot:    var(--accent-hover);
+
+  /* Header nav pill */
+  --nav-bg:          rgba(8,8,8,0.72);
+  --nav-border:      var(--white-a12);
+  --nav-link:        var(--text-secondary);
+  --nav-link-active: var(--text-primary);
+  --nav-active-bg:   var(--surface-2);
+
+  /* Cards, FAQ rows, composer bar */
+  --card-bg:           var(--surface-1);
+  --card-border:       var(--border-subtle);
+  --card-border-hover: var(--violet-800);
+  --composer-bg:       var(--surface-1);
+  --composer-text:     var(--text-primary);
+  --composer-prefix:   var(--text-secondary);
+
+  /* Headline and body */
+  --heading:         var(--text-primary);
+  --heading-faded:   var(--text-faded);
+  --body:            var(--text-secondary);
+
+  /* Footer */
+  --footer-bg:         var(--bg-page);
+  --footer-link:       var(--text-secondary);
+  --footer-link-hover: var(--text-primary);
+  --footer-divider:    var(--border-subtle);
+  --footer-beam:       var(--glow-deep);
+
+  /* Crowd */
+  --crowd-opacity: 0.92;
+
+  /* Existing layout, typography & inner-page tokens */
   --color-bg: #212121;
   --color-text: #f5f5f5;
   --color-muted: rgba(245, 245, 245, 0.7);
   --color-accent: #f5f5f5;
-
   --color-surface-light: #f5f5f5;
   --color-ink: #212121;
 
-  --color-home-bg: #0A0A0B;
-  --color-home-surface: #121215;
-  --color-home-card-dark: #111113;
-  --color-home-headline: #EDEDE9;
-  --color-home-supporting: rgba(237, 237, 233, 0.80);
-  --color-home-subtitle-muted: rgba(237, 237, 233, 0.65);
-  --color-home-accent: #B8BCC4;
-  --color-home-zinc-400: #a1a1aa;
-  --color-home-glow-mid: #71717a;
-  --color-home-glow-deep: #18181b;
-  --color-home-hairline: rgba(255, 255, 255, 0.14);
-  --color-home-divider: rgba(255, 255, 255, 0.10);
-  --color-home-pill-bg: rgba(18, 18, 22, 0.72);
-  --color-home-pill-border: rgba(255, 255, 255, 0.30);
-  --color-home-pill-hover-bg: rgba(255, 255, 255, 0.10);
-  --color-home-btn-glass-bg: rgba(255, 255, 255, 0.04);
-  --color-home-btn-glass-border: rgba(255, 255, 255, 0.20);
-  --color-home-solid-bg: #F5F5F5;
-  --color-home-solid-ink: #0A0A0B;
+  --color-home-bg: var(--bg-page);
+  --color-home-surface: var(--surface-1);
+  --color-home-headline: var(--heading);
+  --color-home-supporting: var(--white-a65);
+  --color-home-accent: var(--text-secondary);
+  --color-home-hairline: var(--nav-border);
+  --color-home-divider: var(--border-subtle);
+  --color-home-pill-bg: var(--nav-bg);
+  --color-home-pill-border: var(--border-strong);
+  --color-home-pill-hover-bg: var(--white-a08);
+  --color-home-solid-bg: var(--btn-light-bg);
+  --color-home-solid-ink: var(--btn-light-text);
 
   --font-display: 'Black Ops One', cursive, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;

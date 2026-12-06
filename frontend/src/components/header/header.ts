@@ -50,7 +50,7 @@ export function renderHeader(
     activeNavMenu = null;
   }
 
-  const resolvedPath =
+  const resolvedPath = 
     activePath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
   const isHomePage = resolvedPath === '/' || resolvedPath === '#home';
   const links = options?.links ?? NAV_LINKS;
