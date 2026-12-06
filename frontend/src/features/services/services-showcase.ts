@@ -1,0 +1,772 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type Lenis from 'lenis';
+import {
+  SERVICES,
+  SHORTS_REELS_META,
+  extractYouTubeId,
+  getYouTubeThumbUrl,
+  type ServiceAspect,
+  type ServiceItem
+} from '../../data/services';
+import './services-showcase.css';
+
+export interface ServicesShowcaseOptions {
+  container: HTMLElement;
+  lenis?: Lenis | null;
+}
+
+export interface ServicesShowcaseController {
+  destroy: () => void;
+}
+
+const WARP_CLIP_LEFT =
+  'polygon(7% 5%, 50% 1.5%, 96% 0%, 98.5% 50%, 93% 95%, 50% 98.5%, 4% 100%, 1.5% 50%)';
+const WARP_CLIP_RIGHT =
+  'polygon(4% 0%, 50% 1.5%, 93% 5%, 98.5% 50%, 96% 100%, 50% 98.5%, 7% 95%, 1.5% 50%)';
+const CLEAN_CLIP =
+  'polygon(0% 0%, 50% 0%, 100% 0%, 100% 50%, 100% 100%, 50% 100%, 0% 100%, 0% 50%)';
+
+function buildMetaHtml(item: ServiceItem): string {
+  const parts: string[] = [];
+
+  if (item.creatorName?.trim()) {
+    const creatorHtml = item.creatorUrl?.trim()
+      ? `<a class="service-meta-link" href="${item.creatorUrl}" target="_blank" rel="noopener noreferrer">${item.creatorName}</a>`
+      : `<span>${item.creatorName}</span>`;
+    parts.push(
+      `<div class="service-meta-item"><span class="service-meta-label">Creator</span><span class="service-meta-value">${creatorHtml}</span></div>`
+    );
+  }
+
+  if (item.turnaround.trim()) {
+    parts.push(
+      `<div class="service-meta-item"><span class="service-meta-label">Turnaround</span><span class="service-meta-value">${item.turnaround}</span></div>`
+    );
+  }
+
+  const m = item.metrics;
+  if (m?.views?.trim()) {
+    parts.push(
+      `<div class="service-meta-item"><span class="service-meta-label">Views</span><span class="service-meta-value">${m.views}</span></div>`
+    );
+  }
+  if (m?.likes?.trim()) {
+    parts.push(
+      `<div class="service-meta-item"><span class="service-meta-label">Likes</span><span class="service-meta-value">${m.likes}</span></div>`
+    );
+  }
+  if (m?.subscribers?.trim()) {
+    parts.push(
+      `<div class="service-meta-item"><span class="service-meta-label">Subscribers</span><span class="service-meta-value">${m.subscribers}</span></div>`
+    );
+  }
+
+  return parts.length > 0 ? `<div class="service-meta-list">${parts.join('')}</div>` : '';
+}
+
+function buildVideoButtonHtml(item: ServiceItem, extraClass = ''): string {
+  const videoId = extractYouTubeId(item.youtubeUrl);
+  const thumbUrl = videoId ? getYouTubeThumbUrl(videoId, 'maxresdefault') : '';
+  const cls = extraClass ? `service-video-box ${extraClass}` : 'service-video-box';
+
+  return `
+    <button
+      type="button"
+      class="${cls}"
+      data-aspect="${item.aspect}"
+      data-video-id="${videoId}"
+      data-title="${item.title}"
+      aria-label="Play ${item.title} reel"
+    >
+      ${
+        thumbUrl
+          ? `<img class="service-video-thumb" src="${thumbUrl}" alt="${item.title} preview thumbnail" loading="lazy" decoding="async" />`
+          : ''
+      }
+      <span class="service-video-scrim" aria-hidden="true"></span>
+      <span class="service-video-glow" aria-hidden="true"></span>
+      <span class="service-play-reel" aria-hidden="true">
+        <span class="service-play-word">PLAY</span>
+        <span class="service-play-pill">
+          <svg width="11" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+            <polygon points="2,1 11,6 2,11" />
+          </svg>
+        </span>
+        <span class="service-play-word">REEL</span>
+      </span>
+    </button>
+  `.trim();
+}
+
+function buildMainRowHtml(item: ServiceItem, index: number): string {
+  const reverseClass = index % 2 === 1 ? ' service-row--reverse' : '';
+  const ghostNum = String(index + 1).padStart(2, '0');
+  const tagsHtml =
+    item.tags.length > 0
+      ? `<ul class="service-tags" aria-label="${item.title} deliverables">${item.tags
+          .map((t) => `<li class="service-tag">${t}</li>`)
+          .join('')}</ul>`
+      : '';
+  const quoteHtml = item.quote?.trim()
+    ? `<blockquote class="service-quote">&ldquo;${item.quote}&rdquo;</blockquote>`
+    : '';
+
+  return `
+    <article class="service-row${reverseClass}" data-service-id="${item.id}" data-index="${index}">
+      <div class="service-video-slot">
+        <div class="service-video-parallax">
+          ${buildVideoButtonHtml(item)}
+        </div>
+      </div>
+      <div class="service-details">
+        <span class="service-ghost-num" aria-hidden="true">${ghostNum}</span>
+        <span class="service-row-num">${ghostNum}</span>
+        <div class="service-title-mask">
+          <h3 class="service-row-title">${item.title}</h3>
+        </div>
+        <p class="service-row-desc">${item.description}</p>
+        ${tagsHtml}
+        ${buildMetaHtml(item)}
+        ${quoteHtml}
+      </div>
+    </article>
+  `.trim();
+}
+
+function buildShortsCardHtml(item: ServiceItem, index: number): string {
+  const tagsHtml =
+    item.tags.length > 0
+      ? `<ul class="service-tags shorts-card-tags" aria-label="${item.title} deliverables">${item.tags
+          .map((t) => `<li class="service-tag">${t}</li>`)
+          .join('')}</ul>`
+      : '';
+
+  return `
+    <article class="shorts-card" data-aspect="${item.aspect}" data-index="${index}">
+      <div class="shorts-card-media">
+        ${buildVideoButtonHtml(item, 'shorts-card-box')}
+      </div>
+      <div class="shorts-card-info">
+        <div class="shorts-card-head">
+          <h4 class="shorts-card-title">${item.title}</h4>
+          ${item.turnaround.trim() ? `<span class="shorts-card-turnaround">${item.turnaround}</span>` : ''}
+        </div>
+        ${tagsHtml}
+        ${buildMetaHtml(item)}
+      </div>
+    </article>
+  `.trim();
+}
+
+export function initServicesShowcase(
+  options: ServicesShowcaseOptions
+): ServicesShowcaseController {
+  const { container, lenis } = options;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const mainServices = SERVICES.filter((s) => s.block === 'main');
+  const shortsReelsServices = SERVICES.filter((s) => s.block === 'shortsReels');
+
+  const mainHtml = `<div class="services-main-rows">${mainServices
+    .map((item, i) => buildMainRowHtml(item, i))
+    .join('')}</div>`;
+
+  const shortsHtml =
+    shortsReelsServices.length > 0
+      ? `
+      <div class="shorts-reels-block" id="shortsReelsBlock">
+        <div class="shorts-reels-header">
+          <p class="shorts-reels-label">${SHORTS_REELS_META.label}</p>
+          <p class="shorts-reels-desc">${SHORTS_REELS_META.description}</p>
+        </div>
+        <div class="shorts-reels-track">
+          ${shortsReelsServices.map((item, i) => buildShortsCardHtml(item, i)).join('')}
+        </div>
+      </div>
+    `.trim()
+      : '';
+
+  container.innerHTML = mainHtml + shortsHtml;
+
+  // Thumbnail fallback (maxresdefault -> hqdefault) + ScrollTrigger.refresh()
+  let refreshTimer: number | null = null;
+  const scheduleRefresh = (): void => {
+    if (refreshTimer !== null) {
+      window.clearTimeout(refreshTimer);
+    }
+    refreshTimer = window.setTimeout(() => {
+      refreshTimer = null;
+      ScrollTrigger.refresh();
+    }, 120);
+  };
+
+  const thumbs = container.querySelectorAll<HTMLImageElement>('.service-video-thumb');
+  thumbs.forEach((img) => {
+    const box = img.closest<HTMLButtonElement>('.service-video-box');
+    const videoId = box?.dataset.videoId ?? '';
+
+    const onLoad = (): void => {
+      if (img.naturalWidth <= 120 && videoId && !img.dataset.fallbackApplied) {
+        img.dataset.fallbackApplied = '1';
+        img.src = getYouTubeThumbUrl(videoId, 'hqdefault');
+        return;
+      }
+      scheduleRefresh();
+    };
+
+    const onError = (): void => {
+      if (videoId && !img.dataset.fallbackApplied) {
+        img.dataset.fallbackApplied = '1';
+        img.src = getYouTubeThumbUrl(videoId, 'hqdefault');
+      } else {
+        scheduleRefresh();
+      }
+    };
+
+    img.addEventListener('load', onLoad);
+    img.addEventListener('error', onError);
+    if (img.complete && img.naturalWidth > 0) {
+      onLoad();
+    }
+  });
+
+  // Hover tilt + magnetic play pill (desktop fine pointer only)
+  const hoverCleanups: Array<() => void> = [];
+  const resetHoverMap = new WeakMap<HTMLElement, () => void>();
+
+  if (finePointer && !reducedMotion) {
+    const boxes = container.querySelectorAll<HTMLButtonElement>('.service-video-box');
+    boxes.forEach((box) => {
+      const pill = box.querySelector<HTMLElement>('.service-play-pill');
+      const isShorts = box.classList.contains('shorts-card-box');
+
+      const rxTo = gsap.quickTo(box, 'rotationX', { duration: 0.35, ease: 'power3.out' });
+      const ryTo = gsap.quickTo(box, 'rotationY', { duration: 0.35, ease: 'power3.out' });
+      const yTo = isShorts
+        ? gsap.quickTo(box, 'y', { duration: 0.35, ease: 'power3.out' })
+        : null;
+      const pillXTo = pill
+        ? gsap.quickTo(pill, 'x', { duration: 0.3, ease: 'power3.out' })
+        : null;
+      const pillYTo = pill
+        ? gsap.quickTo(pill, 'y', { duration: 0.3, ease: 'power3.out' })
+        : null;
+
+      const resetHover = (): void => {
+        rxTo(0);
+        ryTo(0);
+        yTo?.(0);
+        pillXTo?.(0);
+        pillYTo?.(0);
+        box.classList.remove('is-hovered');
+      };
+
+      resetHoverMap.set(box, resetHover);
+
+      const onEnter = (): void => {
+        box.classList.add('is-hovered');
+        yTo?.(-12);
+      };
+
+      const onMove = (e: PointerEvent): void => {
+        const rect = box.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+        rxTo(-ny * 16); // max ±8 deg
+        ryTo(nx * 16); // max ±8 deg
+        pillXTo?.(nx * rect.width * 0.25);
+        pillYTo?.(ny * rect.height * 0.25);
+      };
+
+      box.addEventListener('pointerenter', onEnter);
+      box.addEventListener('pointermove', onMove);
+      box.addEventListener('pointerleave', resetHover);
+
+      hoverCleanups.push(() => {
+        box.removeEventListener('pointerenter', onEnter);
+        box.removeEventListener('pointermove', onMove);
+        box.removeEventListener('pointerleave', resetHover);
+      });
+    });
+  }
+
+  // Modal lightbox state
+  let modalBackdrop: HTMLDivElement | null = null;
+  let activeTrigger: HTMLButtonElement | null = null;
+  let isClosing = false;
+
+  const closeModal = (): void => {
+    if (!modalBackdrop || isClosing) return;
+    isClosing = true;
+
+    const backdrop = modalBackdrop;
+    const modalBox = backdrop.querySelector<HTMLElement>('.service-modal-box');
+    const iframe = backdrop.querySelector('iframe');
+    if (iframe) {
+      iframe.remove();
+    }
+
+    const finishClose = (): void => {
+      backdrop.remove();
+      modalBackdrop = null;
+      isClosing = false;
+      document.body.style.overflow = '';
+      lenis?.start();
+      activeTrigger?.focus({ preventScroll: true });
+      activeTrigger = null;
+    };
+
+    if (reducedMotion || !modalBox) {
+      gsap.to(backdrop, {
+        opacity: 0,
+        duration: 0.2,
+        ease: 'power1.out',
+        onComplete: finishClose
+      });
+      return;
+    }
+
+    gsap.to(backdrop, {
+      opacity: 0,
+      duration: 0.28,
+      ease: 'power2.in'
+    });
+    gsap.to(modalBox, {
+      scale: 0.72,
+      clipPath: WARP_CLIP_LEFT,
+      opacity: 0,
+      duration: 0.28,
+      ease: 'power2.in',
+      onComplete: finishClose
+    });
+  };
+
+  const openModal = (
+    trigger: HTMLButtonElement,
+    videoId: string,
+    title: string,
+    aspect: ServiceAspect
+  ): void => {
+    if (!videoId || modalBackdrop) return;
+    resetHoverMap.get(trigger)?.();
+    gsap.set(trigger, { rotationX: 0, rotationY: 0, y: 0 });
+    activeTrigger = trigger;
+
+    lenis?.stop();
+    document.body.style.overflow = 'hidden';
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'service-modal-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', `${title} video player`);
+
+    const box = document.createElement('div');
+    box.className = 'service-modal-box';
+    box.dataset.aspect = aspect;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'service-modal-close';
+    closeBtn.setAttribute('aria-label', 'Close video player');
+    closeBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+    closeBtn.addEventListener('click', closeModal);
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    backdrop.appendChild(box);
+    backdrop.appendChild(closeBtn);
+    document.body.appendChild(backdrop);
+    modalBackdrop = backdrop;
+
+    const mountIframe = (): void => {
+      if (!modalBackdrop) return;
+      const iframe = document.createElement('iframe');
+      iframe.className = 'service-modal-iframe';
+      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+      iframe.title = `${title} YouTube video player`;
+      iframe.allow =
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      box.appendChild(iframe);
+      closeBtn.focus({ preventScroll: true });
+    };
+
+    if (reducedMotion) {
+      gsap.fromTo(
+        backdrop,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.22, ease: 'power1.out', onComplete: mountIframe }
+      );
+    } else {
+      gsap.fromTo(
+        backdrop,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.3, ease: 'power2.out' }
+      );
+      gsap.fromTo(
+        box,
+        { scale: 0.72, clipPath: WARP_CLIP_LEFT, opacity: 0.4 },
+        {
+          scale: 1,
+          clipPath: CLEAN_CLIP,
+          opacity: 1,
+          duration: 0.42,
+          ease: 'power3.out',
+          onComplete: mountIframe
+        }
+      );
+    }
+  };
+
+  const onContainerClick = (e: Event): void => {
+    const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+      '.service-video-box'
+    );
+    if (!target) return;
+    const videoId = target.dataset.videoId ?? '';
+    const title = target.dataset.title ?? 'Service';
+    const aspect: ServiceAspect = target.dataset.aspect === '9:16' ? '9:16' : '16:9';
+    openModal(target, videoId, title, aspect);
+  };
+
+  const onKeyDown = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape' && modalBackdrop) {
+      closeModal();
+    }
+  };
+
+  container.addEventListener('click', onContainerClick);
+  document.addEventListener('keydown', onKeyDown);
+
+  // Animations inside gsap.context
+  const ctx = gsap.context(() => {
+    const rows = gsap.utils.toArray<HTMLElement>('.service-row', container);
+    const shortsBlock = container.querySelector<HTMLElement>('#shortsReelsBlock');
+    const shortsTrack = container.querySelector<HTMLElement>('.shorts-reels-track');
+    const shortsCards = gsap.utils.toArray<HTMLElement>('.shorts-card', container);
+
+    if (reducedMotion) {
+      rows.forEach((row) => {
+        const targets = row.querySelectorAll<HTMLElement>('.service-video-box, .service-details');
+        gsap.from(targets, {
+          opacity: 0,
+          duration: 0.4,
+          stagger: 0.08,
+          ease: 'power1.out',
+          scrollTrigger: {
+            trigger: row,
+            start: 'top 80%',
+            toggleActions: 'play none none reverse'
+          }
+        });
+      });
+      if (shortsBlock && shortsCards.length > 0) {
+        gsap.from(shortsCards, {
+          opacity: 0,
+          duration: 0.4,
+          stagger: 0.08,
+          ease: 'power1.out',
+          scrollTrigger: {
+            trigger: shortsBlock,
+            start: 'top 82%',
+            toggleActions: 'play none none reverse'
+          }
+        });
+      }
+      return;
+    }
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isDesktop: '(min-width: 768px)',
+        isMobile: '(max-width: 767px)'
+      },
+      (context) => {
+        const isDesktop = Boolean(context.conditions?.isDesktop);
+
+        // Part A: 4 Main Zig-Zag Rows
+        rows.forEach((row, index) => {
+          const parallaxWrap = row.querySelector<HTMLElement>('.service-video-parallax');
+          const box = row.querySelector<HTMLElement>('.service-video-box');
+          const thumb = row.querySelector<HTMLElement>('.service-video-thumb');
+          const ghostNum = row.querySelector<HTMLElement>('.service-ghost-num');
+          const titleEl = row.querySelector<HTMLElement>('.service-row-title');
+          const descEl = row.querySelector<HTMLElement>('.service-row-desc');
+          const tags = row.querySelectorAll<HTMLElement>('.service-tag');
+          const metaList = row.querySelector<HTMLElement>('.service-meta-list');
+          const quoteEl = row.querySelector<HTMLElement>('.service-quote');
+
+          if (!box) return;
+
+          const isVideoLeft = index % 2 === 0;
+          const startClip = isVideoLeft ? WARP_CLIP_LEFT : WARP_CLIP_RIGHT;
+          const origin = isDesktop ? (isVideoLeft ? '100% 50%' : '0% 50%') : '50% 50%';
+
+          gsap.set(box, { transformOrigin: origin });
+
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: row,
+              start: 'top 78%',
+              toggleActions: 'play none none reverse'
+            },
+            onStart: () => {
+              box.style.willChange = 'transform, clip-path, opacity';
+            },
+            onComplete: () => {
+              box.style.willChange = 'auto';
+            },
+            onReverseComplete: () => {
+              box.style.willChange = 'auto';
+            }
+          });
+
+          if (isDesktop) {
+            tl.fromTo(
+              box,
+              {
+                xPercent: isVideoLeft ? -120 : 120,
+                rotationY: isVideoLeft ? 28 : -28,
+                rotation: isVideoLeft ? -7 : 7,
+                scale: 0.7,
+                opacity: 0,
+                clipPath: startClip
+              },
+              {
+                xPercent: 0,
+                ease: 'power4.out',
+                duration: 1.2
+              },
+              0
+            )
+              .to(
+                box,
+                {
+                  rotationY: 0,
+                  rotation: 0,
+                  ease: 'back.out(1.6)',
+                  duration: 1.2
+                },
+                0
+              )
+              .to(
+                box,
+                {
+                  scale: 1,
+                  ease: 'back.out(1.4)',
+                  duration: 1.2
+                },
+                0
+              )
+              .to(
+                box,
+                {
+                  opacity: 1,
+                  ease: 'power2.out',
+                  duration: 0.5
+                },
+                0
+              )
+              .to(
+                box,
+                {
+                  clipPath: CLEAN_CLIP,
+                  ease: 'power3.out',
+                  duration: 1.0
+                },
+                0
+              );
+          } else {
+            tl.fromTo(
+              box,
+              {
+                xPercent: isVideoLeft ? -36 : 36,
+                scale: 0.85,
+                opacity: 0,
+                clipPath: startClip
+              },
+              {
+                xPercent: 0,
+                scale: 1,
+                opacity: 1,
+                clipPath: CLEAN_CLIP,
+                duration: 0.8,
+                ease: 'power3.out'
+              },
+              0
+            );
+          }
+
+          if (thumb) {
+            tl.fromTo(
+              thumb,
+              { scale: isDesktop ? 1.35 : 1.2 },
+              { scale: 1, duration: 1.6, ease: 'expo.out' },
+              0
+            );
+          }
+
+          // Details stagger starting at 0.35s
+          if (titleEl) {
+            tl.fromTo(
+              titleEl,
+              { yPercent: 110 },
+              { yPercent: 0, duration: 0.9, ease: 'power4.out' },
+              0.35
+            );
+          }
+          if (descEl) {
+            tl.fromTo(
+              descEl,
+              { y: 20, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
+              0.45
+            );
+          }
+          if (tags.length > 0) {
+            tl.fromTo(
+              tags,
+              { scale: 0.8, opacity: 0 },
+              { scale: 1, opacity: 1, duration: 0.35, stagger: 0.07, ease: 'back.out(1.4)' },
+              0.56
+            );
+          }
+          const lastMeta = [metaList, quoteEl].filter(Boolean) as HTMLElement[];
+          if (lastMeta.length > 0) {
+            tl.fromTo(
+              lastMeta,
+              { y: 12, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.45, stagger: 0.06, ease: 'power2.out' },
+              0.72
+            );
+          }
+
+          // Gentle scrubbed vertical parallax on box wrapper & opposite parallax on ghost number
+          if (isDesktop && parallaxWrap) {
+            gsap.fromTo(
+              parallaxWrap,
+              { y: 30 },
+              {
+                y: -30,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: row,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: true
+                }
+              }
+            );
+          }
+
+          if (isDesktop && ghostNum) {
+            gsap.fromTo(
+              ghostNum,
+              { y: -40 },
+              {
+                y: 40,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: row,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: true
+                }
+              }
+            );
+          }
+        });
+
+        // Part B: Shorts & Reels Fan-Out Sub-Block
+        if (shortsBlock && shortsTrack && shortsCards.length > 0) {
+          const infos = shortsCards
+            .map((c) => c.querySelector<HTMLElement>('.shorts-card-info'))
+            .filter(Boolean) as HTMLElement[];
+
+          const shortsTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: shortsBlock,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse'
+            }
+          });
+
+          if (isDesktop) {
+            shortsTl.from(
+              shortsCards,
+              {
+                x: (i: number, target: HTMLElement) => {
+                  const trackRect = shortsTrack.getBoundingClientRect();
+                  const cardRect = target.getBoundingClientRect();
+                  const trackCenter = trackRect.left + trackRect.width * 0.5;
+                  const cardCenter = cardRect.left + cardRect.width * 0.5;
+                  void i;
+                  return trackCenter - cardCenter;
+                },
+                y: 120,
+                rotation: (i: number) => (i % 2 === 0 ? -10 : 10),
+                scale: 0.8,
+                opacity: 0,
+                duration: 1.0,
+                stagger: 0.12,
+                ease: 'back.out(1.5)'
+              },
+              0
+            );
+          } else {
+            shortsTl.from(
+              shortsCards,
+              {
+                y: 36,
+                scale: 0.9,
+                opacity: 0,
+                duration: 0.65,
+                stagger: 0.1,
+                ease: 'power3.out'
+              },
+              0
+            );
+          }
+
+          if (infos.length > 0) {
+            shortsTl.fromTo(
+              infos,
+              { y: 14, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.45, stagger: 0.08, ease: 'power2.out' },
+              isDesktop ? 0.65 : 0.35
+            );
+          }
+        }
+      }
+    );
+  }, container);
+
+  return {
+    destroy: () => {
+      if (refreshTimer !== null) {
+        window.clearTimeout(refreshTimer);
+        refreshTimer = null;
+      }
+      hoverCleanups.forEach((fn) => fn());
+      if (modalBackdrop) {
+        modalBackdrop.remove();
+        modalBackdrop = null;
+        document.body.style.overflow = '';
+        lenis?.start();
+      }
+      container.removeEventListener('click', onContainerClick);
+      document.removeEventListener('keydown', onKeyDown);
+      ctx.revert();
+    }
+  };
+}

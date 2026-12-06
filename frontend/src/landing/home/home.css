@@ -431,87 +431,6 @@ html[data-state="PORTFOLIO"] body {
   max-width: 620px;
 }
 
-/* 3. SERVICES */
-.services-pin {
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  padding: clamp(88px, 12vh, 130px) 0;
-  box-sizing: border-box;
-}
-
-.services-layout {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: clamp(28px, 5vw, 72px);
-  align-items: center;
-}
-
-.services-counter {
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
-  letter-spacing: 0.06em;
-  color: var(--color-home-accent);
-  margin: clamp(18px, 3vh, 32px) 0 0 0;
-}
-
-.services-deck {
-  position: relative;
-  height: clamp(320px, 46vh, 430px);
-  overflow: hidden;
-}
-
-.service-card {
-  position: absolute;
-  inset: 0;
-  background-color: var(--color-home-surface);
-  border: 1px solid var(--color-home-hairline);
-  padding: clamp(28px, 4vw, 48px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  will-change: transform, opacity;
-}
-
-.service-card-num {
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--color-home-accent);
-}
-
-.service-card-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.2vw, 3rem);
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--color-home-headline);
-  margin: 0 0 12px 0;
-}
-
-.service-card-desc {
-  font-family: var(--font-body);
-  font-size: var(--font-size-base);
-  line-height: 1.55;
-  color: var(--color-home-supporting);
-  max-width: 480px;
-  margin: 0;
-}
-
-.service-card-bg-num {
-  position: absolute;
-  right: 20px;
-  bottom: -14px;
-  font-family: var(--font-display);
-  font-size: clamp(5rem, 11vw, 9.5rem);
-  line-height: 0.9;
-  color: rgba(255, 255, 255, 0.04);
-  pointer-events: none;
-  user-select: none;
-}
-
 /* 4. PORTFOLIO */
 .portfolio-pin {
   min-height: 100dvh;
@@ -889,27 +808,6 @@ html[data-state="PORTFOLIO"] body {
 
 /* RESPONSIVE */
 @media (max-width: 1023px) {
-  .services-pin {
-    min-height: auto;
-    padding: clamp(64px, 10vh, 96px) 0;
-  }
-
-  .services-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .services-deck {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .service-card {
-    position: relative;
-    min-height: 200px;
-  }
-
   .portfolio-pin {
     min-height: auto;
     padding: clamp(64px, 10vh, 96px) 0;
@@ -978,26 +876,9 @@ html[data-state="PORTFOLIO"] body {
     transform: scaleY(1);
   }
 
-  .services-pin,
   .about-manifesto-pin,
   .portfolio-pin {
     min-height: auto;
-  }
-
-  .services-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .services-deck {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .service-card {
-    position: relative;
-    min-height: 200px;
   }
 
   .portfolio-viewport {
