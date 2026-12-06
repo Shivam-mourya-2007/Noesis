@@ -190,17 +190,6 @@
     "secondaryCta": {
       "label": "VIEW SELECTED CUTS",
       "href": "#portfolio"
-    },
-    "composer": {
-      "prefix": "Let's edit a",
-      "phrases": [
-        "YouTube documentary",
-        "short-form reel",
-        "brand commercial",
-        "podcast episode"
-      ],
-      "ctaLabel": "START",
-      "href": "mailto:hello@noesis-placeholder.example"
     }
   },
   "footer": {

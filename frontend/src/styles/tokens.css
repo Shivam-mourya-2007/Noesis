@@ -107,13 +107,10 @@
   --nav-link-active: var(--text-primary);
   --nav-active-bg:   var(--surface-2);
 
-  /* Cards, FAQ rows, composer bar */
+  /* Cards, FAQ rows */
   --card-bg:           var(--surface-1);
   --card-border:       var(--border-subtle);
   --card-border-hover: var(--violet-800);
-  --composer-bg:       var(--surface-1);
-  --composer-text:     var(--text-primary);
-  --composer-prefix:   var(--text-secondary);
 
   /* Headline and body */
   --heading:         var(--text-primary);
