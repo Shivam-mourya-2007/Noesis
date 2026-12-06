@@ -9,12 +9,21 @@
 
 import gsap from 'gsap';
 
+export interface FrontWalkerPosition {
+  index: number;
+  centerX: number;
+  topY: number;
+  width: number;
+  dir: 1 | -1;
+}
+
 export interface CrowdCanvasOptions {
   src: string;
   columns?: number;
   rows?: number;
   count?: number;
   observeTarget?: Element | null;
+  onFrontUpdate?: (positions: readonly FrontWalkerPosition[]) => void;
 }
 
 type LayerName = 'back' | 'mid' | 'front';
@@ -311,6 +320,7 @@ export function createCrowdCanvas(
     ctx.scale(dpr, dpr);
 
     const threeVwPx = window.innerWidth * 0.03;
+    const frontPositions: FrontWalkerPosition[] | null = options.onFrontUpdate ? [] : null;
 
     for (const layer of LAYERS) {
       ctx.globalAlpha = layer.alpha;
@@ -322,6 +332,16 @@ export function createCrowdCanvas(
         const w = list[i];
         const baked = getBakedVariant(w.spriteIdx, layer);
         const drawX = w.x + parallaxPx;
+
+        if (frontPositions && layer.name === 'front') {
+          frontPositions.push({
+            index: i,
+            centerX: drawX + w.drawWidth * 0.5,
+            topY: w.y,
+            width: w.drawWidth,
+            dir: w.dir
+          });
+        }
 
         ctx.save();
         if (w.dir === -1) {
@@ -337,6 +357,9 @@ export function createCrowdCanvas(
     }
 
     ctx.restore();
+    if (frontPositions) {
+      options.onFrontUpdate?.(frontPositions);
+    }
   };
 
   const respawnWalker = (w: Walker, layer: LayerSpec, dpr: number, widthScale: number): void => {

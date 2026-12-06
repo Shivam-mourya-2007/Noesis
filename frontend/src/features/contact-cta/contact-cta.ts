@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import crowdSheetUrl from '../../assets/crowd/crowd-sheet.png';
 import { createCrowdCanvas } from './crowd-canvas';
+import { initCrowdBubbles, type CrowdBubblesController } from './crowd-bubbles';
 import './contact-cta.css';
 
 export interface ContactCtaLink {
@@ -145,14 +146,32 @@ export function initContactCta(
   let isVisible = false;
   let isTabHidden = document.hidden;
 
-  // Crowd canvas setup (Skiper39 / Open Peeps sprite sheet)
+  // Crowd canvas + interactive doodle speech bubbles
   const crowdCanvas = document.getElementById('contactCrowdCanvas') as HTMLCanvasElement | null;
+  const crowdStage = section.querySelector('.contact-crowd-stage') as HTMLElement | null;
+  const ctaRow = document.getElementById('contactCtaRow');
+
+  const bubblesController: CrowdBubblesController | null =
+    crowdStage && ctaRow
+      ? initCrowdBubbles({
+          section,
+          crowdStage,
+          ctaRow,
+          onStartProject: () => {
+            primaryBtn?.click();
+          }
+        })
+      : null;
+
   const destroyCrowd = crowdCanvas
     ? createCrowdCanvas(crowdCanvas, {
         src: crowdSheetUrl,
         columns: 15,
         rows: 7,
-        observeTarget: section
+        observeTarget: section,
+        onFrontUpdate: (positions) => {
+          bubblesController?.updateFrontPositions(positions);
+        }
       })
     : () => {};
 
@@ -191,6 +210,7 @@ export function initContactCta(
   return {
     destroy: () => {
       stopEffects();
+      bubblesController?.destroy();
       destroyCrowd();
       io?.disconnect();
       entranceTrigger?.kill();
