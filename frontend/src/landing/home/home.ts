@@ -25,7 +25,9 @@ import { renderHeader, setActiveNavSection } from '../../components/header/heade
 import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
 import { initContactCta } from '../../features/contact-cta/contact-cta';
+import { initServicesShowcase } from '../../features/services/services-showcase';
 import homeContent from '../../../content/home.json';
+import { SERVICES_META } from '../../data/services';
 import { TESTIMONIALS, TESTIMONIALS_META } from '../../data/testimonials';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -114,30 +116,9 @@ function populateContent(): void {
   // Services
   const servicesEyebrow = document.getElementById('servicesEyebrow');
   const servicesHeading = document.getElementById('servicesHeading');
-  const servicesCounter = document.getElementById('servicesCounter');
-  const servicesDeck = document.getElementById('servicesDeck');
 
-  if (servicesEyebrow) servicesEyebrow.textContent = homeContent.services.eyebrow;
-  if (servicesHeading) servicesHeading.textContent = homeContent.services.heading;
-  if (servicesCounter) {
-    servicesCounter.textContent = `01 / ${String(homeContent.services.items.length).padStart(2, '0')}`;
-  }
-  if (servicesDeck) {
-    servicesDeck.innerHTML = homeContent.services.items
-      .map(
-        (item) => `
-          <article class="service-card">
-            <span class="service-card-num">${item.number}</span>
-            <div>
-              <h3 class="service-card-title">${item.title}</h3>
-              <p class="service-card-desc">${item.description}</p>
-            </div>
-            <span class="service-card-bg-num" aria-hidden="true">${item.number}</span>
-          </article>
-        `.trim()
-      )
-      .join('');
-  }
+  if (servicesEyebrow) servicesEyebrow.textContent = SERVICES_META.eyebrow;
+  if (servicesHeading) servicesHeading.textContent = SERVICES_META.heading;
 
   // Portfolio
   const portfolioEyebrow = document.getElementById('portfolioEyebrow');
@@ -556,48 +537,17 @@ function initScrollExperience(): () => void {
     else scrollToHash('#home', false);
   });
 
+  // Services alternating warp-then-expand showcase
+  const servicesRowsEl = document.getElementById('servicesRows');
+  if (servicesRowsEl) {
+    initServicesShowcase({ container: servicesRowsEl, lenis });
+  }
+
   // 1. PINNED SECTIONS FIRST (higher refreshPriority so pin spacing is measured first)
   const mm = gsap.matchMedia();
 
   mm.add('(min-width: 1024px)', () => {
-    // 1. Services stacked card deck (pinned)
-    const serviceCards = gsap.utils.toArray<HTMLElement>('.service-card');
-    const servicesCounter = document.getElementById('servicesCounter');
-    if (serviceCards.length > 1) {
-      gsap.set(serviceCards.slice(1), { yPercent: 105, opacity: 1 });
-      const servicesTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#servicesPin',
-          start: 'top top',
-          end: () => `+=${(serviceCards.length - 1) * window.innerHeight * 0.65}`,
-          pin: true,
-          scrub: true,
-          invalidateOnRefresh: true,
-          refreshPriority: 10,
-          onUpdate: (self) => {
-            if (servicesCounter) {
-              const idx = Math.min(
-                serviceCards.length,
-                Math.max(1, Math.round(self.progress * (serviceCards.length - 1)) + 1)
-              );
-              servicesCounter.textContent = `${String(idx).padStart(2, '0')} / ${String(
-                serviceCards.length
-              ).padStart(2, '0')}`;
-            }
-          }
-        }
-      });
-
-      serviceCards.forEach((card, i) => {
-        if (i === 0) return;
-        const prev = serviceCards[i - 1];
-        servicesTl
-          .to(prev, { scale: 0.94, opacity: 0.45, duration: 1, ease: 'none' }, i - 1)
-          .to(card, { yPercent: 0, duration: 1, ease: 'none' }, i - 1);
-      });
-    }
-
-    // 2. Portfolio horizontal scroll (pinned)
+    // 1. Portfolio horizontal scroll (pinned)
     const viewport = document.getElementById('portfolioViewport');
     const track = document.getElementById('portfolioTrack');
     const portfolioCounter = document.getElementById('portfolioCounter');
@@ -691,19 +641,6 @@ function initScrollExperience(): () => void {
       });
     }
 
-    gsap.utils.toArray<HTMLElement>('.service-card').forEach((card) => {
-      gsap.from(card, {
-        y: 24,
-        opacity: 0,
-        duration: 0.55,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: card,
-          start: 'top 86%',
-          once: true
-        }
-      });
-    });
   });
 
   // 2. HERO EXIT ANIMATION (scrubbed)

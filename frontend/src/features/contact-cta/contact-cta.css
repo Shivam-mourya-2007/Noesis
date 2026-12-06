@@ -3,7 +3,8 @@
 .contact-section {
   position: relative;
   min-height: 100svh;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -353,8 +354,9 @@
 .crowd-bubbles-layer {
   position: absolute;
   inset: 0;
+  overflow: visible;
   pointer-events: none;
-  z-index: 30;
+  z-index: 40;
 }
 
 .crowd-bubble {
@@ -413,11 +415,14 @@
 }
 
 .crowd-bubble-answer {
-  padding: 14px 16px 15px;
+  padding: 16px 18px 18px;
   font-size: 14px;
   line-height: 1.45;
   color: #111111;
   text-align: left;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
 }
 
 .crowd-bubble-answer-header {
@@ -548,7 +553,7 @@
   }
 
   .crowd-bubble-answer {
-    padding: 12px 14px;
+    padding: 14px 16px 16px;
     font-size: 13px;
   }
 
