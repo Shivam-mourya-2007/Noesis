@@ -1,7 +1,7 @@
 /* NOESIS Full-Screen Navigation Menu */
 
 :root {
-  --nav-bg: #F2F2EE;
+  --nav-panel-bg: #F2F2EE;
   --nav-text: #0A0A0B;
 }
 
@@ -11,7 +11,7 @@
   width: 100%;
   height: 100dvh;
   z-index: 90;
-  background: var(--nav-bg);
+  background: var(--nav-panel-bg);
   clip-path: circle(0px at 100% 0%);
   -webkit-clip-path: circle(0px at 100% 0%);
   display: flex;

@@ -35,7 +35,7 @@ interface LayerSpec {
 const LAYERS: readonly LayerSpec[] = [
   {
     name: 'back',
-    desktopCount: 14,
+    desktopCount: 16,
     mobileCount: 5,
     alpha: 0.5,
     blurPx: 2.5,
@@ -51,8 +51,8 @@ const LAYERS: readonly LayerSpec[] = [
     mobileCount: 6,
     alpha: 0.75,
     blurPx: 1.0,
-    heightRatio: 0.76,
-    liftFraction: 0.12,
+    heightRatio: 0.58,
+    liftFraction: 0.16,
     speedMin: 42,
     speedMax: 50,
     parallaxFactor: 0.55
@@ -63,7 +63,7 @@ const LAYERS: readonly LayerSpec[] = [
     mobileCount: 5,
     alpha: 0.95,
     blurPx: 0,
-    heightRatio: 0.92,
+    heightRatio: 0.66,
     liftFraction: 0,
     speedMin: 60,
     speedMax: 70,
@@ -113,9 +113,12 @@ function bakeLayerSprite(
   silCanvas.height = Math.ceil(sh);
   const silCtx = silCanvas.getContext('2d');
   if (silCtx) {
+    const outlineColor =
+      getComputedStyle(document.documentElement).getPropertyValue('--white').trim() ||
+      'white';
     silCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
     silCtx.globalCompositeOperation = 'source-in';
-    silCtx.fillStyle = '#FFFFFF';
+    silCtx.fillStyle = outlineColor;
     silCtx.fillRect(0, 0, sw, sh);
   }
 
