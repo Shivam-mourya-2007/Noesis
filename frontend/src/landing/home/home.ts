@@ -25,6 +25,7 @@ import { renderHeader, setActiveNavSection } from '../../components/header/heade
 import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
 import { initContactCta } from '../../features/contact-cta/contact-cta';
+import { initFaqSection } from '../../features/faq/faq-section';
 import { initServicesShowcase } from '../../features/services/services-showcase';
 import homeContent from '../../../content/home.json';
 import { SERVICES_META } from '../../data/services';
@@ -198,66 +199,6 @@ function populateContent(): void {
       `.trim();
     }).join('');
   }
-
-  // FAQ
-  const faqEyebrow = document.getElementById('faqEyebrow');
-  const faqHeading = document.getElementById('faqHeading');
-  const faqList = document.getElementById('faqList');
-
-  if (faqEyebrow) faqEyebrow.textContent = homeContent.faq.eyebrow;
-  if (faqHeading) faqHeading.textContent = homeContent.faq.heading;
-  if (faqList) {
-    faqList.innerHTML = homeContent.faq.items
-      .map(
-        (item, idx) => `
-          <div class="faq-item">
-            <button class="faq-trigger" id="faq-btn-${idx}" type="button" aria-expanded="false" aria-controls="faq-panel-${idx}">
-              <span>${item.question}</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-            <div class="faq-panel" id="faq-panel-${idx}" role="region" aria-labelledby="faq-btn-${idx}">
-              <div class="faq-panel-inner">
-                <p class="faq-answer">${item.answer}</p>
-              </div>
-            </div>
-          </div>
-        `.trim()
-      )
-      .join('');
-  }
-}
-
-function initFaqAccordion(onToggle?: () => void): void {
-  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('.faq-trigger'));
-  triggers.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-      triggers.forEach((other) => {
-        other.setAttribute('aria-expanded', 'false');
-        const panelId = other.getAttribute('aria-controls');
-        if (panelId) document.getElementById(panelId)?.classList.remove('is-open');
-      });
-
-      if (!isExpanded) {
-        btn.setAttribute('aria-expanded', 'true');
-        const panelId = btn.getAttribute('aria-controls');
-        if (panelId) document.getElementById(panelId)?.classList.add('is-open');
-      }
-
-      if (onToggle) {
-        const panelId = btn.getAttribute('aria-controls');
-        const panel = panelId ? document.getElementById(panelId) : null;
-        if (panel) {
-          const done = () => {
-            panel.removeEventListener('transitionend', done);
-            onToggle();
-          };
-          panel.addEventListener('transitionend', done, { once: true });
-        }
-        setTimeout(onToggle, 380);
-      }
-    });
-  });
 }
 
 function initPortfolioHoverVideo(): void {
@@ -686,7 +627,7 @@ function initScrollExperience(): () => void {
     });
   });
 
-  // 4. Testimonials & FAQ staggered entrances
+  // 4. Testimonials staggered entrance
   gsap.from('.testimonial-card', {
     y: 20,
     opacity: 0,
@@ -695,19 +636,6 @@ function initScrollExperience(): () => void {
     ease: 'power3.out',
     scrollTrigger: {
       trigger: '#testimonialsGrid',
-      start: 'top 82%',
-      once: true
-    }
-  });
-
-  gsap.from('.faq-item', {
-    y: 20,
-    opacity: 0,
-    duration: 0.5,
-    stagger: 0.08,
-    ease: 'power3.out',
-    scrollTrigger: {
-      trigger: '#faqList',
       start: 'top 82%',
       once: true
     }
@@ -774,7 +702,10 @@ function initIntro(): void {
   });
 
   const refreshScroll = initScrollExperience();
-  initFaqAccordion(refreshScroll);
+  const faqRoot = document.getElementById('faqRoot');
+  if (faqRoot) {
+    initFaqSection(faqRoot, refreshScroll);
+  }
   initContactCta(homeContent.contact, homeContent.footer, homeContent.navLinks);
 
   const container = document.getElementById('wordmark');
