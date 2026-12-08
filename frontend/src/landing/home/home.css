@@ -708,104 +708,6 @@ html[data-state="PORTFOLIO"] body {
   outline-offset: 2px;
 }
 
-/* 5. FAQ */
-.faq-section {
-  padding: clamp(72px, 11vh, 130px) 0;
-}
-
-.faq-list {
-  margin-top: clamp(28px, 4.5vh, 48px);
-  max-width: 920px;
-}
-
-.faq-item {
-  border-bottom: 1px solid var(--color-home-divider);
-}
-
-.faq-item:first-child {
-  border-top: 1px solid var(--color-home-divider);
-}
-
-.faq-trigger {
-  width: 100%;
-  min-height: 56px;
-  padding: 20px 0;
-  background: transparent;
-  border: none;
-  color: var(--color-home-headline);
-  font-family: var(--font-body);
-  font-size: clamp(1rem, 1.35vw, 1.25rem);
-  font-weight: 500;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  cursor: pointer;
-}
-
-.faq-trigger:focus-visible {
-  outline: 2px solid var(--color-home-accent);
-  outline-offset: 4px;
-}
-
-.faq-icon {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-
-.faq-icon::before,
-.faq-icon::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  background: currentColor;
-  transform: translate(-50%, -50%);
-  transition: transform 0.3s var(--ease-out), opacity 0.3s ease;
-}
-
-.faq-icon::before {
-  width: 14px;
-  height: 1.5px;
-}
-
-.faq-icon::after {
-  width: 1.5px;
-  height: 14px;
-}
-
-.faq-trigger[aria-expanded="true"] .faq-icon::after {
-  transform: translate(-50%, -50%) rotate(90deg);
-  opacity: 0;
-}
-
-.faq-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s var(--ease-out);
-}
-
-.faq-panel.is-open {
-  grid-template-rows: 1fr;
-}
-
-.faq-panel-inner {
-  overflow: hidden;
-}
-
-.faq-answer {
-  font-family: var(--font-body);
-  font-size: var(--font-size-base);
-  line-height: 1.6;
-  color: var(--color-home-supporting);
-  margin: 0;
-  padding: 0 0 22px 0;
-  max-width: 760px;
-}
-
 /* RESPONSIVE */
 @media (max-width: 1023px) {
   .portfolio-pin {
@@ -861,9 +763,6 @@ html[data-state="PORTFOLIO"] body {
   .hero-badge,
   .hero-scroll-cue,
   .process-num,
-  .faq-icon::before,
-  .faq-icon::after,
-  .faq-panel,
   .project-media-inner video {
     transition: none;
   }
