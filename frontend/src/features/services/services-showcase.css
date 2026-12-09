@@ -101,9 +101,9 @@
   pointer-events: none;
   opacity: 0;
   box-shadow:
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
-    0 0 28px rgba(139, 92, 246, 0.35);
-  transition: opacity 0.28s ease;
+    inset 0 0 0 1.5px var(--c-red),
+    0 0 28px rgba(229, 56, 59, 0.35);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .service-video-box.is-hovered .service-video-glow {
@@ -168,7 +168,7 @@
   font-size: clamp(6rem, 13vw, 11rem);
   line-height: 0.85;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.12);
+  -webkit-text-stroke: 1px var(--c-border);
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -282,7 +282,8 @@
 .shorts-reels-block {
   margin-top: clamp(72px, 11vh, 120px);
   padding-top: clamp(48px, 7vh, 72px);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(107, 15, 26, 0.7), transparent) 1;
 }
 
 .shorts-reels-header {

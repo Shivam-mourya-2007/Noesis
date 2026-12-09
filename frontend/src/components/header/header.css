@@ -13,7 +13,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background-color: #ffffff;
+  background: linear-gradient(90deg, var(--c-maroon), var(--c-red));
   transform: scaleX(0);
   transform-origin: left center;
   will-change: transform;
@@ -43,7 +43,7 @@
 .home .site-header.is-scrolled {
   padding-top: clamp(12px, 1.8vw, 18px);
   padding-bottom: clamp(12px, 1.8vw, 18px);
-  background: rgba(10, 10, 11, 0.55);
+  background: rgba(10, 5, 6, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -65,10 +65,16 @@
   align-items: center;
   gap: 4px;
   border-radius: 9999px;
-  background: var(--nav-bg);
-  border: 1px solid var(--nav-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--nav-bg-fallback);
+  border: 1px solid var(--c-border);
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .header-pill-list {
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
 }
 
 .header-pill-link {
@@ -83,18 +89,20 @@
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--nav-link);
+  color: var(--c-muted);
   text-decoration: none;
-  transition: color 0.25s ease, background-color 0.25s ease;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
 }
 
 .header-pill-link:hover {
-  color: var(--nav-link-active);
+  color: var(--c-text);
 }
 
 .header-pill-link[aria-current="page"] {
-  color: var(--nav-link-active);
-  background-color: var(--nav-active-bg);
+  color: var(--c-text);
+  background-color: var(--c-maroon);
 }
 
 .header-pill-link[aria-current="page"]::before {
@@ -102,11 +110,11 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background-color: var(--nav-link-active);
+  background-color: var(--c-red);
 }
 
 .header-pill-link:focus-visible {
-  outline: 2px solid var(--color-home-accent);
+  outline: 2px solid var(--c-red-hot);
   outline-offset: 2px;
 }
 
@@ -237,8 +245,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .site-header,
-  .header-pill-nav,
-  .header-pill-link {
+  .header-pill-nav {
     transition: none;
+  }
+
+  .header-pill-link {
+    transition-duration: 0.01ms;
   }
 }
