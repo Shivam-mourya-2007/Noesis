@@ -11,7 +11,7 @@
   align-items: center;
   padding: max(104px, 13vh) var(--header-pad-x) 0;
   box-sizing: border-box;
-  background-color: transparent;
+  background-color: var(--bg-page);
   border-top: none;
   z-index: 2;
 }
