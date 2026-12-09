@@ -1,0 +1,54 @@
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+html.has-custom-cursor input,
+html.has-custom-cursor textarea {
+  cursor: text !important;
+}
+
+.custom-cursor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.custom-cursor-arrow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 30px;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.55));
+  transition: filter 0.2s ease;
+  will-change: transform, opacity;
+}
+
+.custom-cursor-arrow.is-hovered {
+  filter: drop-shadow(0 0 6px rgba(184, 188, 196, 0.45))
+    drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.55));
+}
+
+.custom-cursor-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .custom-cursor-layer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-cursor-arrow {
+    transition: none;
+  }
+}

@@ -1,17 +1,13 @@
 import gsap from 'gsap';
 import './nav-menu.css';
+import homeContent from '../../../content/home.json';
 
 export interface NavLink {
   label: string;
   href: string;
 }
 
-export const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Work', href: '/work/' },
-  { label: 'About', href: '/about/' },
-  { label: 'Contact', href: '/contact/' }
-];
+export const NAV_LINKS: NavLink[] = homeContent.navLinks;
 
 export const NAV_ANIM = {
   circleDuration: 1.1,
@@ -20,7 +16,7 @@ export const NAV_ANIM = {
   linkEase: "power3.out",
   linkStagger: 0.15,
   linkOffsetY: 30,
-  closeTimeScale: 2
+  closeTimeScale: 1.2
 };
 
 export interface NavMenuOptions {
@@ -39,10 +35,23 @@ export interface NavMenuController {
   destroy: () => void;
 }
 
+let activeAbortController: AbortController | null = null;
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    activeAbortController?.abort();
+    activeAbortController = null;
+  });
+}
+
 export function initNavMenu(
   headerContainer: HTMLElement,
   options: NavMenuOptions = {}
 ): NavMenuController {
+  activeAbortController?.abort();
+  const abortController = new AbortController();
+  activeAbortController = abortController;
+  const { signal } = abortController;
   let onOpenHook = options.onOpen;
   let onCloseHook = options.onClose;
   const links = options.links ?? NAV_LINKS;
@@ -68,16 +77,10 @@ export function initNavMenu(
     const ul = document.createElement('ul');
     ul.className = 'nav-list';
 
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-
     links.forEach((link) => {
       const isCurrent =
-        link.href === '/'
-          ? currentPath === '/' ||
-            (currentPath.endsWith('/index.html') &&
-              !currentPath.includes('/work/') &&
-              !currentPath.includes('/about/') &&
-              !currentPath.includes('/contact/'))
+        link.href === '#home' || link.href === '/'
+          ? currentPath === '/' || currentPath === '#home'
           : currentPath === link.href || currentPath.startsWith(link.href);
 
       const li = document.createElement('li');
@@ -93,9 +96,10 @@ export function initNavMenu(
       const label = document.createElement('span');
       label.className = 'nav-label';
       label.textContent = link.label;
+      a.appendChild(label);
 
-      // Inline SVG arrow pointing RIGHT (rotates -45deg to point up-right on hover)
-      const arrow = document.createElementNS(SVG_NS, 'svg');
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const arrow = document.createElementNS(svgNS, 'svg');
       arrow.setAttribute('class', 'nav-arrow');
       arrow.setAttribute('viewBox', '0 0 24 24');
       arrow.setAttribute('fill', 'none');
@@ -104,21 +108,9 @@ export function initNavMenu(
       arrow.setAttribute('stroke-linecap', 'round');
       arrow.setAttribute('stroke-linejoin', 'round');
       arrow.setAttribute('aria-hidden', 'true');
-
-      const line = document.createElementNS(SVG_NS, 'line');
-      line.setAttribute('x1', '4');
-      line.setAttribute('y1', '12');
-      line.setAttribute('x2', '20');
-      line.setAttribute('y2', '12');
-
-      const head = document.createElementNS(SVG_NS, 'polyline');
-      head.setAttribute('points', '13 5 20 12 13 19');
-
-      arrow.appendChild(line);
-      arrow.appendChild(head);
-
-      a.appendChild(label);
+      arrow.innerHTML = '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>';
       a.appendChild(arrow);
+
       li.appendChild(a);
       ul.appendChild(li);
     });
@@ -138,8 +130,8 @@ export function initNavMenu(
 
   const lineTop = btn.querySelector<HTMLElement>('.line-top');
   const lineBottom = btn.querySelector<HTMLElement>('.line-bottom');
-  const navList = p.querySelector<HTMLUListElement>('.nav-list');
-  const linkItems = Array.from(p.querySelectorAll<HTMLLIElement>('.nav-menu-item'));
+  const navList = p.querySelector<HTMLElement>('.nav-list');
+  const linkItems = Array.from(p.querySelectorAll<HTMLElement>('.nav-menu-item'));
   const linkElements = Array.from(p.querySelectorAll<HTMLAnchorElement>('.nav-link'));
 
   // Initial panel state: fully positioned at inset: 0, clipped to 0px at top-right corner
@@ -147,7 +139,7 @@ export function initNavMenu(
   (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = 'circle(0px at 100% 0%)';
   gsap.set(p, { visibility: 'hidden' });
 
-  // Initial link state: starting at y = +30px, autoAlpha = 0 on <li> entrance targets
+  // Initial link state: starting at y = +30px, autoAlpha = 0
   gsap.set(linkItems, { y: NAV_ANIM.linkOffsetY, autoAlpha: 0, force3D: true });
 
   if (lineTop && lineBottom) {
@@ -202,14 +194,19 @@ export function initNavMenu(
     const timeline = gsap.timeline({
       paused: true,
       onStart: () => {
-        // Only set willChange here — all other open-state side-effects
-        // are handled in open(). onStart fires on BOTH play() and reverse(),
-        // so putting open-only logic here caused the menu to re-trigger open state on close.
+        navList?.classList.remove('is-ready');
         p.style.willChange = 'clip-path';
+        p.style.visibility = 'visible';
+        p.style.pointerEvents = 'auto';
+        p.setAttribute('aria-hidden', 'false');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.setAttribute('aria-label', 'Close navigation menu');
+        document.body.style.overflow = 'hidden';
+        onOpenHook?.();
       },
       onComplete: () => {
         p.style.willChange = 'auto';
-        navList?.classList.add('is-interactive');
+        navList?.classList.add('is-ready');
         // Set initial focus to first link for accessibility if keyboard focused
         const firstLink = linkElements[0];
         if (firstLink && document.activeElement === btn) {
@@ -217,8 +214,8 @@ export function initNavMenu(
         }
       },
       onReverseComplete: () => {
+        navList?.classList.remove('is-ready');
         p.style.willChange = 'auto';
-        navList?.classList.remove('is-interactive');
         p.style.visibility = 'hidden';
         p.style.pointerEvents = 'none';
         p.setAttribute('aria-hidden', 'true');
@@ -233,7 +230,15 @@ export function initNavMenu(
         if (pendingNavigation) {
           const dest = pendingNavigation;
           pendingNavigation = null;
-          window.location.href = dest;
+          if (dest.startsWith('#')) {
+            if (document.querySelector(dest)) {
+              window.dispatchEvent(new CustomEvent('noesis:navigate-anchor', { detail: { href: dest } }));
+            } else {
+              window.location.href = `/${dest}`;
+            }
+          } else {
+            window.location.href = dest;
+          }
         }
       }
     });
@@ -300,12 +305,12 @@ export function initNavMenu(
   // Handle window resize: recompute radius R and header element distances
   const handleResize = () => {
     updateDistances();
-    if (!isOpen) {
+    if (!isOpen && !tl?.isActive()) {
       if (tl) {
         tl.kill();
         tl = buildTimeline();
       }
-    } else {
+    } else if (isOpen) {
       const currentR = computeRadius();
       const path = `circle(${currentR}px at 100% 0%)`;
       p.style.clipPath = path;
@@ -313,15 +318,16 @@ export function initNavMenu(
       updateHeaderColors(currentR);
     }
   };
-  window.addEventListener('resize', handleResize);
+  window.addEventListener('resize', handleResize, { signal });
 
-  function open() {
+  function openMenu() {
     if (isOpen) return;
     const timeline = getTimeline();
-    updateDistances();
+    if (timeline.isActive()) return;
+
     isOpen = true;
     pendingNavigation = null;
-    navList?.classList.remove('is-interactive');
+    navList?.classList.remove('is-ready');
     p.style.willChange = 'clip-path';
     p.style.visibility = 'visible';
     p.style.pointerEvents = 'auto';
@@ -335,11 +341,12 @@ export function initNavMenu(
     timeline.play();
   }
 
-  function close() {
+  function closeMenu() {
     if (!isOpen) return;
     const timeline = getTimeline();
+
     isOpen = false;
-    navList?.classList.remove('is-interactive');
+    navList?.classList.remove('is-ready');
     p.style.willChange = 'clip-path';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'Open navigation menu');
@@ -349,22 +356,24 @@ export function initNavMenu(
   }
 
   function toggle() {
-    const timeline = getTimeline();
-    // Drop clicks while the timeline is mid-animation — never redirect to the opposite action
-    if (timeline.isActive()) return;
-
+    if (getTimeline().isActive()) return;
     if (isOpen) {
-      close();
+      closeMenu();
     } else {
-      open();
+      openMenu();
     }
   }
 
   const handleToggleClick = (e: MouseEvent) => {
     e.preventDefault();
-    toggle();
+    if (getTimeline().isActive()) return;
+    if (isOpen) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
   };
-  btn.addEventListener('click', handleToggleClick);
+  btn.addEventListener('click', handleToggleClick, { signal });
 
   // Close on Esc and handle focus trap inside full-screen menu
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -372,7 +381,7 @@ export function initNavMenu(
 
     if (e.key === 'Escape') {
       e.preventDefault();
-      close();
+      closeMenu();
       btn.focus();
       return;
     }
@@ -396,15 +405,25 @@ export function initNavMenu(
       }
     }
   };
-  window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('keydown', handleKeyDown, { signal });
 
   // Close on link click, then navigate once reverse finishes
-  const linkCleanupList: (() => void)[] = [];
   linkElements.forEach((link) => {
     const handleLinkClick = (e: MouseEvent) => {
       const href = link.getAttribute('href');
       if (!href) return;
       e.preventDefault();
+
+      if (href.startsWith('#')) {
+        if (document.querySelector(href)) {
+          pendingNavigation = href;
+          closeMenu();
+        } else {
+          pendingNavigation = `/${href}`;
+          closeMenu();
+        }
+        return;
+      }
 
       const normalizedHref = href.endsWith('/') ? href : `${href}/`;
       const normalizedPath = window.location.pathname.endsWith('/')
@@ -414,27 +433,26 @@ export function initNavMenu(
       const isCurrentPage =
         href === '/'
           ? normalizedPath === '/' ||
-            (window.location.pathname.endsWith('/index.html') &&
-              !window.location.pathname.includes('/work/') &&
-              !window.location.pathname.includes('/about/') &&
-              !window.location.pathname.includes('/contact/'))
+          (window.location.pathname.endsWith('/index.html') &&
+            !window.location.pathname.includes('/work/') &&
+            !window.location.pathname.includes('/about/') &&
+            !window.location.pathname.includes('/contact/'))
           : normalizedPath === normalizedHref;
 
       if (isCurrentPage) {
-        close();
+        closeMenu();
       } else {
         pendingNavigation = href;
-        close();
+        closeMenu();
       }
     };
 
-    link.addEventListener('click', handleLinkClick);
-    linkCleanupList.push(() => link.removeEventListener('click', handleLinkClick));
+    link.addEventListener('click', handleLinkClick, { signal });
   });
 
   return {
-    open,
-    close,
+    open: openMenu,
+    close: closeMenu,
     toggle,
     isOpen: () => isOpen,
     setHooks: (hooks) => {
@@ -442,10 +460,10 @@ export function initNavMenu(
       if (hooks.onClose !== undefined) onCloseHook = hooks.onClose;
     },
     destroy: () => {
-      btn.removeEventListener('click', handleToggleClick);
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('resize', handleResize);
-      linkCleanupList.forEach((fn) => fn());
+      abortController.abort();
+      if (activeAbortController === abortController) {
+        activeAbortController = null;
+      }
       if (tl) {
         tl.kill();
         tl = null;

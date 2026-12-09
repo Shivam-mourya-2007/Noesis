@@ -1,14 +1,138 @@
+/* ============ 1. MAROON DESIGN SYSTEM TOKENS (Single Source of Truth) ============ */
 :root {
-  --color-bg: #212121;
-  --color-text: #f5f5f5;
-  --color-muted: rgba(245, 245, 245, 0.7);
-  --color-accent: #f5f5f5;
+  color-scheme: dark;
 
-  --color-surface-light: #f5f5f5;
-  --color-ink: #212121;
+  /* Core Palette (60% black/charcoal, 30% maroon, 10% red) */
+  --c-bg:            #0A0506;
+  --c-surface:       #151012;
+  --c-maroon-deep:   #3A0A12;
+  --c-maroon:        #6B0F1A;
+  --c-red:           #C1272D;
+  --c-red-hot:       #E5383B;
+  --c-rose:          #E8B4B0;
+  --c-text:          #F5EDEA;
+  --c-muted:         #A89A98;
+  --c-border:        rgba(245, 237, 234, 0.10);
+  --c-border-strong: rgba(245, 237, 234, 0.18);
+
+  /* Motion */
+  --ease-out:  cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast:  200ms;
+  --dur-med:   400ms;
+  --dur-slow:  800ms;
+
+  /* Large-glow primitives preserved for later section-specific prompts */
+  --violet-950: #240060;
+  --violet-900: #360690;
+  --violet-800: #3C06A2;
+  --violet-700: #4E0CCC;
+  --violet-600: #662DD5;
+  --violet-500: #7C3FE4;
+  --indigo-400: #6654D8;
+}
+
+/* ============ 2. SEMANTIC ALIASES ============ */
+:root {
+  --bg-page:        var(--c-bg);
+  --bg-section-alt: var(--c-surface);
+  --bg-tinted:      var(--c-bg);
+
+  --surface-1: var(--c-surface);
+  --surface-2: rgba(107, 15, 26, 0.24);
+
+  --border-subtle:  var(--c-border);
+  --border-default: var(--c-border-strong);
+  --border-strong:  var(--c-border-strong);
+
+  --text-primary:   var(--c-text);
+  --text-secondary: var(--c-muted);
+  --text-muted:     var(--c-muted);
+  --text-faded:     rgba(168, 154, 152, 0.35);
+  --text-on-accent: var(--c-text);
+  --text-on-light:  var(--c-bg);
+
+  --accent:          var(--c-red);
+  --accent-hover:    var(--c-red);
+  --accent-pressed:  var(--c-maroon);
+  --accent-gradient: linear-gradient(180deg, var(--c-maroon), var(--c-red));
+
+  /* Large section glows left for later prompts */
+  --glow-core: var(--indigo-400);
+  --glow-deep: var(--violet-900);
+  --glow-edge: var(--violet-950);
+
+  --focus-ring: var(--c-red-hot);
+}
+
+/* ============ 3. COMPONENT TOKENS ============ */
+:root {
+  /* Buttons */
+  --btn-light-bg:      var(--c-text);
+  --btn-light-text:    var(--c-bg);
+  --btn-light-hover:   var(--c-text);
+  --btn-light-shadow:  0 0 24px rgba(229, 56, 59, 0.35);
+
+  --btn-ghost-bg:           transparent;
+  --btn-ghost-border:       var(--c-border-strong);
+  --btn-ghost-border-hover: var(--c-red);
+  --btn-ghost-text:         var(--c-text);
+
+  /* Eyebrow / section pill */
+  --pill-bg:     var(--c-surface);
+  --pill-border: var(--c-border);
+  --pill-text:   var(--c-text);
+  --pill-dot:    var(--c-red);
+
+  /* Header nav pill */
+  --nav-bg:          rgba(107, 15, 26, 0.28);
+  --nav-bg-fallback: rgba(58, 10, 18, 0.85);
+  --nav-border:      var(--c-border);
+  --nav-link:        var(--c-muted);
+  --nav-link-active: var(--c-text);
+  --nav-active-bg:   var(--c-maroon);
+
+  /* Cards & FAQ rows */
+  --card-bg:           var(--c-surface);
+  --card-border:       var(--c-border);
+  --card-border-hover: var(--c-red);
+
+  /* Headline and body */
+  --heading:       var(--c-text);
+  --heading-faded: var(--text-faded);
+  --body:          var(--c-muted);
+
+  /* Footer */
+  --footer-bg:         var(--c-bg);
+  --footer-link:       var(--c-muted);
+  --footer-link-hover: var(--c-text);
+  --footer-divider:    var(--c-border);
+
+  /* Crowd */
+  --crowd-opacity: 0.92;
+
+  /* Existing layout, typography & inner-page tokens */
+  --color-bg: var(--c-bg);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-red);
+  --color-surface-light: var(--c-text);
+  --color-ink: var(--c-bg);
+
+  --color-home-bg: var(--c-bg);
+  --color-home-surface: var(--c-surface);
+  --color-home-headline: var(--c-text);
+  --color-home-supporting: var(--c-muted);
+  --color-home-accent: var(--c-red);
+  --color-home-hairline: var(--c-border);
+  --color-home-divider: var(--c-border);
+  --color-home-pill-bg: transparent;
+  --color-home-pill-border: var(--c-border-strong);
+  --color-home-pill-hover-bg: var(--c-maroon);
+  --color-home-solid-bg: var(--c-text);
+  --color-home-solid-ink: var(--c-bg);
 
   --font-display: 'Black Ops One', cursive, sans-serif;
-  --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -22,6 +146,6 @@
   --font-size-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
   --font-size-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   --font-size-lg: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
-
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-size-hero-headline: clamp(1.95rem, min(5.1vw, 7.2vh), 4.65rem);
+  --font-size-hero-subtitle: clamp(1.0625rem, 1.3vw, 1.375rem);
 }

@@ -51,7 +51,7 @@ export function showFinalState(stage?: SVGSVGElement, data?: WordmarkData): void
 
   penUp();
   gsap.set('#cursor', { opacity: 0 });
-  gsap.set('#whiteout', { opacity: 0 });
+  gsap.set('#whiteout', { opacity: 0, backgroundColor: '#f5f5f5' });
 
   if (targetStage && targetData) {
     resetWordmarkSVG(targetStage, targetData);
@@ -61,7 +61,12 @@ export function showFinalState(stage?: SVGSVGElement, data?: WordmarkData): void
     });
   }
 
-  gsap.set('.site-logo', { opacity: 1, y: 0 });
+  gsap.set('.site-header, #heroBadge, #heroLine1, #heroLine2, #heroSubtitle, #heroCtaGroup, #heroStats', {
+    opacity: 1,
+    y: 0
+  });
+  gsap.set('.site-logo, .nav-toggle', { opacity: 1, y: 0 });
+  window.dispatchEvent(new CustomEvent('noesis:stats-reveal'));
 
   setState(STATE.PORTFOLIO);
   markIntroSeen();
@@ -123,22 +128,74 @@ export function buildTransitionTimeline(
     `zoom+=${whiteoutStartTime}`
   );
 
-  // Zoom completes: instant state switch to PORTFOLIO and reveal site logo
+  // Fade white overlay to dark home colour over 0.4s before revealing home content
+  tl.to('#whiteout', {
+    backgroundColor: '#0A0A0B',
+    duration: 0.4,
+    ease: 'power2.inOut'
+  });
+
+  // Switch to PORTFOLIO and reveal home content in sequence (~2s total)
   tl.add(() => {
+    gsap.set('#whiteout', { opacity: 0, backgroundColor: '#f5f5f5' });
     setState(STATE.PORTFOLIO);
     markIntroSeen();
   });
 
   tl.fromTo(
-    '.site-logo',
+    '.site-header',
     { opacity: 0, y: INTRO_CONFIG.LOGO_REVEAL_Y },
     {
       opacity: 1,
       y: 0,
-      duration: INTRO_CONFIG.HOME_REVEAL_DURATION,
+      duration: 0.42,
       ease: 'power2.out'
     }
-  );
+  )
+    .fromTo(
+      '#heroBadge',
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      '-=0.22'
+    )
+    .fromTo(
+      '#heroLine1',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' },
+      '-=0.22'
+    )
+    .fromTo(
+      '#heroLine2',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' },
+      '-=0.26'
+    )
+    .fromTo(
+      '#heroSubtitle',
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      '-=0.24'
+    )
+    .fromTo(
+      '#heroCtaGroup',
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+      '-=0.22'
+    )
+    .fromTo(
+      '#heroStats',
+      { opacity: 0, y: 14 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.42,
+        ease: 'power2.out',
+        onStart: () => {
+          window.dispatchEvent(new CustomEvent('noesis:stats-reveal'));
+        }
+      },
+      '-=0.16'
+    );
 
   return tl;
 }
