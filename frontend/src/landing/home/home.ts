@@ -25,6 +25,7 @@ import { renderHeader, setActiveNavSection } from '../../components/header/heade
 import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
 import { initContactCta } from '../../features/contact-cta/contact-cta';
+import { initAboutProcess } from '../../features/about-process/about-process';
 import { initFaqSection } from '../../features/faq/faq-section';
 import { initServicesShowcase } from '../../features/services/services-showcase';
 import homeContent from '../../../content/home.json';
@@ -600,33 +601,6 @@ function initScrollExperience(): () => void {
     .to('#heroCtaGroup', { y: -110, opacity: 0, ease: 'none', immediateRender: false }, 0)
     .to('#homeBgImage, #homeBgSpotlight', { y: -45, ease: 'none', immediateRender: false }, 0);
 
-  // 3. ABOUT PROCESS LINE & STEPS
-  gsap.to('#processLineFill', {
-    scaleY: 1,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: '#processTimeline',
-      start: 'top 70%',
-      end: 'bottom 55%',
-      scrub: true
-    }
-  });
-
-  document.querySelectorAll<HTMLElement>('.process-step').forEach((step) => {
-    gsap.from(step, {
-      y: 24,
-      opacity: 0,
-      duration: 0.55,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: step,
-        start: 'top 80%',
-        once: true,
-        onEnter: () => step.classList.add('is-active')
-      }
-    });
-  });
-
   // 4. Testimonials staggered entrance
   gsap.from('.testimonial-card', {
     y: 20,
@@ -701,6 +675,18 @@ function initIntro(): void {
     onClose: () => aura.setMenuOpen(false)
   });
 
+  const aboutProcessEl = document.getElementById('aboutProcess');
+  const homeBgSpotlight = document.getElementById('homeBgSpotlight');
+  if (aboutProcessEl) {
+    initAboutProcess({
+      section: aboutProcessEl,
+      onStageActiveChange: (active) => {
+        if (homeBgSpotlight) {
+          homeBgSpotlight.style.visibility = active ? 'hidden' : '';
+        }
+      }
+    });
+  }
   const refreshScroll = initScrollExperience();
   const faqRoot = document.getElementById('faqRoot');
   if (faqRoot) {

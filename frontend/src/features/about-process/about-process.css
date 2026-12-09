@@ -1,0 +1,149 @@
+/* 3. ABOUT PROCESS — Pinned 2-Column 3D MacBook Showcase */
+
+.about-process {
+  padding: clamp(48px, 8vh, 88px) 0;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.about-process-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 4.5vw, 64px);
+  align-items: center;
+}
+
+/* Left Column: Steps + Vertical Progress Line */
+.about-process-steps {
+  min-width: 0;
+}
+
+.about-process .process-step {
+  opacity: 0.65;
+  transition: opacity 0.35s ease;
+}
+
+.about-process .process-step.is-active {
+  opacity: 1;
+}
+
+.about-process .process-step.is-dimmed {
+  opacity: 0.4;
+}
+
+.about-process .process-num {
+  color: var(--text-secondary);
+  transition: color 0.35s ease;
+}
+
+.about-process .process-step.is-active .process-num {
+  color: var(--accent-hover);
+}
+
+.about-process .process-line-fill {
+  background-color: var(--accent-hover);
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+/* Right Column: Sticky / Pinned 3D Stage + Poster Fallback */
+.about-stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 74vh;
+  background: transparent;
+  overflow: hidden;
+}
+
+.about-stage-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.about-stage-wrap.is-webgl-ready .about-stage-canvas {
+  opacity: 1;
+}
+
+.about-posters {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.about-stage-wrap.is-webgl-ready .about-posters {
+  opacity: 0;
+}
+
+.about-poster-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.about-poster-img.is-visible {
+  opacity: 1;
+}
+
+/* Mobile (< 768px): Sticky 42vh stage on top, only active step description expanded */
+@media (max-width: 1023px) {
+  .about-process {
+    min-height: auto;
+    display: block;
+    padding: clamp(48px, 8vh, 80px) 0;
+  }
+
+  .about-process-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .about-stage-wrap {
+    order: -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .about-stage-wrap {
+    position: sticky;
+    top: 68px;
+    z-index: 5;
+    height: 42vh;
+    aspect-ratio: auto;
+    background-color: var(--bg-page);
+  }
+
+  .about-process .process-desc {
+    display: none;
+  }
+
+  .about-process .process-step.is-active .process-desc {
+    display: block;
+  }
+}
+
+/* Reduced Motion: plain open-pose poster + static step list */
+.about-process.is-reduced-motion {
+  min-height: auto;
+}
+
+.about-process.is-reduced-motion .process-step {
+  opacity: 1;
+}
+
+.about-process.is-reduced-motion .process-desc {
+  display: block;
+}
