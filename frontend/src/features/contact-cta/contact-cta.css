@@ -161,32 +161,36 @@
 }
 
 .contact-btn-primary {
-  background-color: var(--btn-light-bg);
-  color: var(--btn-light-text);
-  box-shadow: var(--btn-light-shadow);
+  background-color: var(--c-text);
+  color: var(--c-bg);
   overflow: hidden;
 }
 
 .contact-btn-primary:hover {
-  background-color: var(--btn-light-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--btn-light-shadow);
+  background-color: var(--c-text);
+  box-shadow: 0 0 24px rgba(229, 56, 59, 0.35);
+}
+
+.contact-btn-primary:hover .btn-arrow-right,
+.contact-btn-secondary:hover .btn-arrow-right {
+  transform: translate(3px, -3px);
 }
 
 .contact-btn-secondary {
-  background: var(--btn-ghost-bg);
-  border: 1px solid var(--btn-ghost-border);
-  color: var(--btn-ghost-text);
+  background: transparent;
+  border: 1px solid var(--c-border-strong);
+  color: var(--c-text);
 }
 
 .contact-btn-secondary:hover {
-  background: var(--surface-2);
-  border-color: var(--btn-ghost-border-hover);
+  background: var(--c-maroon);
+  border-color: var(--c-red);
+  color: var(--c-text);
 }
 
 .contact-btn-primary:focus-visible,
 .contact-btn-secondary:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--c-red-hot);
   outline-offset: 3px;
 }
 
@@ -269,7 +273,8 @@
   position: relative;
   z-index: 2;
   background-color: var(--footer-bg);
-  border-top: 1px solid var(--footer-divider);
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(107, 15, 26, 0.7), transparent) 1;
   padding: clamp(40px, 6vh, 72px) 0 clamp(32px, 5vh, 56px);
 }
 

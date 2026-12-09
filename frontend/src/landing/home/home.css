@@ -7,6 +7,17 @@ html[data-state="PORTFOLIO"] body {
   background-color: var(--color-home-bg);
 }
 
+.site-section + .site-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(107, 15, 26, 0.7), transparent);
+  pointer-events: none;
+}
+
 .home {
   background-color: var(--color-home-bg);
   color: var(--color-home-headline);
@@ -35,9 +46,9 @@ html[data-state="PORTFOLIO"] body {
   --spot-opacity: 0.35;
   background: radial-gradient(
     circle 28vmax at var(--spot-x) var(--spot-y),
-    rgba(10, 10, 11, 0) 0%,
-    rgba(10, 10, 11, calc(var(--spot-opacity) * 0.65)) 48%,
-    rgba(10, 10, 11, var(--spot-opacity)) 100%
+    rgba(10, 5, 6, 0) 0%,
+    rgba(10, 5, 6, calc(var(--spot-opacity) * 0.65)) 48%,
+    rgba(10, 5, 6, var(--spot-opacity)) 100%
   );
   will-change: transform;
 }
@@ -45,9 +56,9 @@ html[data-state="PORTFOLIO"] body {
 .home-bg-readability {
   background: radial-gradient(
     ellipse 58% 48% at 50% 46%,
-    rgba(10, 10, 11, 0.86) 0%,
-    rgba(10, 10, 11, 0.56) 52%,
-    rgba(10, 10, 11, 0) 100%
+    rgba(10, 5, 6, 0.86) 0%,
+    rgba(10, 5, 6, 0.56) 52%,
+    rgba(10, 5, 6, 0) 100%
   );
 }
 
@@ -158,8 +169,8 @@ html[data-state="PORTFOLIO"] body {
   margin-top: 0.06em;
   background: linear-gradient(
     180deg,
-    var(--color-home-headline) 0%,
-    rgba(237, 237, 233, 0.35) 100%
+    var(--c-text) 0%,
+    var(--c-rose) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -285,6 +296,17 @@ html[data-state="PORTFOLIO"] body {
   background-color: var(--color-home-bg);
 }
 
+.site-section + .site-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(107, 15, 26, 0.7), transparent);
+  pointer-events: none;
+}
+
 .section-inner {
   width: 100%;
   max-width: 1440px;
@@ -399,7 +421,7 @@ html[data-state="PORTFOLIO"] body {
 .process-num {
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2vw, 1.75rem);
-  color: rgba(237, 237, 233, 0.32);
+  color: var(--c-muted);
   transition: color 0.35s ease;
 }
 
@@ -552,7 +574,7 @@ html[data-state="PORTFOLIO"] body {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: linear-gradient(135deg, #16161a 0%, #0d0d10 100%);
+  background: linear-gradient(135deg, var(--c-surface) 0%, var(--c-bg) 100%);
   color: var(--color-home-accent);
 }
 
