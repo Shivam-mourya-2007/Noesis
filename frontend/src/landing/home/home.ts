@@ -25,6 +25,7 @@ import { renderHeader, setActiveNavSection } from '../../components/header/heade
 import { initCustomCursor } from '../../features/cursor/cursor';
 import { initCursorAura } from '../../features/cursor/aura';
 import { initContactCta } from '../../features/contact-cta/contact-cta';
+import { initBackgroundScene, type BackgroundSceneController } from '../../features/background/background-scene';
 import { initAboutProcess } from '../../features/about-process/about-process';
 import { initFaqSection } from '../../features/faq/faq-section';
 import { initServicesShowcase } from '../../features/services/services-showcase';
@@ -284,58 +285,7 @@ function initStatsCountUp(): void {
   window.addEventListener('noesis:stats-reveal', triggerOnce, { once: true });
 }
 
-function initSilkSpotlight(): void {
-  const spotlight = document.getElementById('homeBgSpotlight');
-  const bgImage = document.getElementById('homeBgImage');
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  const revealBg = () => {
-    if (!bgImage) return;
-    if (reducedMotion) {
-      gsap.set(bgImage, { opacity: 1 });
-    } else {
-      gsap.to(bgImage, { opacity: 1, duration: 1.0, ease: 'power2.out' });
-    }
-  };
-
-  onPortfolioReady(revealBg);
-
-  if (!spotlight || !finePointer || reducedMotion) {
-    return;
-  }
-
-  const setSpotX = gsap.quickTo(spotlight, '--spot-x', {
-    duration: 0.6,
-    ease: 'power2.out',
-    unit: '%'
-  });
-  const setSpotY = gsap.quickTo(spotlight, '--spot-y', {
-    duration: 0.6,
-    ease: 'power2.out',
-    unit: '%'
-  });
-
-  let activated = false;
-
-  window.addEventListener(
-    'pointermove',
-    (e: PointerEvent) => {
-      if (!activated) {
-        activated = true;
-        gsap.to(spotlight, { '--spot-opacity': 0.55, duration: 0.6, ease: 'power2.out' });
-      }
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 100;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 100;
-      setSpotX(nx);
-      setSpotY(ny);
-    },
-    { passive: true }
-  );
-}
-
-function initScrollExperience(): () => void {
+function initScrollExperience(bgScene: BackgroundSceneController | null): () => void {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const homePageEl = document.getElementById('homePage');
   const siteHeader = document.getElementById('siteHeader');
@@ -592,14 +542,40 @@ function initScrollExperience(): () => void {
         trigger: '#home',
         start: '100px top',
         end: 'bottom top',
-        scrub: true
+        scrub: true,
+        onUpdate: (self) => bgScene?.setHeroProgress(self.progress)
       }
     })
     .to('#heroLine1', { y: -40, opacity: 0.25, ease: 'none', immediateRender: false }, 0)
     .to('#heroLine2', { y: -70, opacity: 0.15, ease: 'none', immediateRender: false }, 0)
     .to('#heroSubtitle', { y: -90, opacity: 0, ease: 'none', immediateRender: false }, 0)
-    .to('#heroCtaGroup', { y: -110, opacity: 0, ease: 'none', immediateRender: false }, 0)
-    .to('#homeBgImage, #homeBgSpotlight', { y: -45, ease: 'none', immediateRender: false }, 0);
+    .to('#heroCtaGroup', { y: -110, opacity: 0, ease: 'none', immediateRender: false }, 0);
+
+  // Drive background shader uIntensity per section via data-bg-intensity
+  if (bgScene) {
+    const intensityProxy = { value: 1.0 };
+    const tweenIntensity = (target: number) => {
+      gsap.to(intensityProxy, {
+        value: target,
+        duration: 0.6,
+        ease: 'power2.out',
+        overwrite: true,
+        onUpdate: () => bgScene.setIntensity(intensityProxy.value)
+      });
+    };
+
+    document.querySelectorAll<HTMLElement>('[data-bg-intensity]').forEach((sec) => {
+      const target = parseFloat(sec.dataset.bgIntensity ?? '0.3');
+      if (!Number.isFinite(target)) return;
+      ScrollTrigger.create({
+        trigger: sec,
+        start: 'top 55%',
+        end: 'bottom 45%',
+        onEnter: () => tweenIntensity(target),
+        onEnterBack: () => tweenIntensity(target)
+      });
+    });
+  }
 
   // 4. Testimonials staggered entrance
   gsap.from('.testimonial-card', {
@@ -666,7 +642,6 @@ function initIntro(): void {
   populateContent();
   initPortfolioHoverVideo();
   initStatsCountUp();
-  initSilkSpotlight();
   initCustomCursor({ waitForPortfolioState: true });
   const aura = initCursorAura();
 
@@ -675,19 +650,19 @@ function initIntro(): void {
     onClose: () => aura.setMenuOpen(false)
   });
 
+  const homePageEl = document.getElementById('homePage');
+  const bgScene = homePageEl ? initBackgroundScene(homePageEl) : null;
+  if (bgScene) {
+    (window as Window & { __noesisBg?: BackgroundSceneController }).__noesisBg = bgScene;
+  }
+
   const aboutProcessEl = document.getElementById('aboutProcess');
-  const homeBgSpotlight = document.getElementById('homeBgSpotlight');
   if (aboutProcessEl) {
     initAboutProcess({
-      section: aboutProcessEl,
-      onStageActiveChange: (active) => {
-        if (homeBgSpotlight) {
-          homeBgSpotlight.style.visibility = active ? 'hidden' : '';
-        }
-      }
+      section: aboutProcessEl
     });
   }
-  const refreshScroll = initScrollExperience();
+  const refreshScroll = initScrollExperience(bgScene);
   const faqRoot = document.getElementById('faqRoot');
   if (faqRoot) {
     initFaqSection(faqRoot, refreshScroll);
