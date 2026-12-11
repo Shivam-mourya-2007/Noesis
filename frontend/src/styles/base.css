@@ -1,60 +1,24 @@
+:root {
+  --page-bg: #121212;
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-html {
-  scrollbar-color: var(--c-maroon) var(--c-bg);
-}
-
 html,
 body {
   margin: 0;
   padding: 0;
-  height: 100%;
+  height: 100dvh;
   overflow-x: clip;
-  background-color: var(--c-bg);
+  background-color: var(--page-bg);
   color: var(--c-text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-::selection {
-  background-color: var(--c-maroon);
-  color: var(--c-text);
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--c-bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--c-maroon);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--c-red);
-}
-
-/* Fixed full-viewport grain overlay (above page content, below header and modals) */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 256px 256px;
 }
 
 @media print {

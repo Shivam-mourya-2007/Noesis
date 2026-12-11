@@ -37,10 +37,15 @@ function isLinkActive(href: string, currentPath: string): boolean {
   return currentPath === href || currentPath.startsWith(href);
 }
 
+export interface RenderHeaderOptions extends NavMenuOptions {
+  showHeader?: boolean;
+  showScrollProgress?: boolean;
+}
+
 export function renderHeader(
   containerId = 'site-header',
   activePath?: string,
-  options?: NavMenuOptions
+  options?: RenderHeaderOptions
 ): NavMenuController | null {
   const container = document.getElementById(containerId);
   if (!container) return null;
@@ -50,7 +55,15 @@ export function renderHeader(
     activeNavMenu = null;
   }
 
-  const resolvedPath = 
+  const showHeader = options?.showHeader ?? true;
+  const showScrollProgress = options?.showScrollProgress ?? true;
+
+  if (!showHeader && !showScrollProgress) {
+    container.innerHTML = '';
+    return null;
+  }
+
+  const resolvedPath =
     activePath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
   const isHomePage = resolvedPath === '/' || resolvedPath === '#home';
   const links = options?.links ?? NAV_LINKS;
@@ -70,11 +83,14 @@ export function renderHeader(
 
   const ctaHref = !isHomePage && cta.href.startsWith('#') ? `/${cta.href}` : cta.href;
 
-  container.innerHTML = `
-    <div class="scroll-progress-bar" aria-hidden="true">
+  const progressHtml = showScrollProgress
+    ? `<div class="scroll-progress-bar" aria-hidden="true">
       <span class="scroll-progress-fill" id="scrollProgressFill"></span>
-    </div>
-    <header class="site-header" id="siteHeader">
+    </div>`
+    : '';
+
+  const headerHtml = showHeader
+    ? `<header class="site-header" id="siteHeader">
       <a class="site-logo" href="${isHomePage ? '#home' : '/'}">NOESIS</a>
       <nav class="header-pill-nav" aria-label="Primary navigation">
         <ul class="header-pill-list">
@@ -93,8 +109,14 @@ export function renderHeader(
           </span>
         </button>
       </div>
-    </header>
-  `.trim();
+    </header>`
+    : '';
+
+  container.innerHTML = `${progressHtml}\n${headerHtml}`.trim();
+
+  if (!showHeader) {
+    return null;
+  }
 
   activeNavMenu = initNavMenu(container, {
     activePath: resolvedPath,

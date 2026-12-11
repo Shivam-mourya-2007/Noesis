@@ -1,10 +1,15 @@
 html[data-state="PORTFOLIO"],
 html[data-state="PORTFOLIO"] body {
+  height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--page-bg);
+}
+
+html[data-state="PORTFOLIO"].has-scroll-layers,
+html[data-state="PORTFOLIO"].has-scroll-layers body {
   height: auto;
   min-height: 100%;
-  overflow-x: clip;
   overflow-y: visible;
-  background-color: var(--color-home-bg);
 }
 
 .site-section + .site-section::before {
@@ -27,11 +32,47 @@ html[data-state="PORTFOLIO"] body {
   position: relative;
 }
 
-.home.home-bg-css-fallback {
-  background-color: var(--c-bg);
-  background-image:
-    radial-gradient(ellipse 68% 55% at 72% 28%, rgba(107, 15, 26, 0.42) 0%, transparent 68%),
-    radial-gradient(ellipse 75% 60% at 24% 72%, rgba(58, 10, 18, 0.55) 0%, transparent 72%);
+.home-bg-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.home-ribbon-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: transparent;
+}
+
+.home-bg-image {
+  background: url('/media/home-bg.webp') center / cover no-repeat;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.home-bg-spotlight {
+  --spot-x: 70%;
+  --spot-y: 40%;
+  --spot-opacity: 0.35;
+  background: radial-gradient(
+    circle 28vmax at var(--spot-x) var(--spot-y),
+    rgba(10, 5, 6, 0) 0%,
+    rgba(10, 5, 6, calc(var(--spot-opacity) * 0.65)) 48%,
+    rgba(10, 5, 6, var(--spot-opacity)) 100%
+  );
+  will-change: transform;
+}
+
+.home-bg-readability {
+  background: radial-gradient(
+    ellipse 58% 48% at 50% 46%,
+    rgba(10, 5, 6, 0.86) 0%,
+    rgba(10, 5, 6, 0.56) 52%,
+    rgba(10, 5, 6, 0) 100%
+  );
 }
 
 .home #site-header {
@@ -58,6 +99,7 @@ html[data-state="PORTFOLIO"] body {
 }
 
 .hero-main {
+  position: relative;
   flex: 1;
   width: 100%;
   max-width: 1280px;
@@ -67,6 +109,20 @@ html[data-state="PORTFOLIO"] body {
   justify-content: center;
   text-align: center;
   min-height: 0;
+}
+
+.hero-main::before {
+  content: '';
+  position: absolute;
+  inset: -4% -6%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 54% at 50% 50%,
+    rgba(10, 5, 6, 0.86) 0%,
+    rgba(10, 5, 6, 0.58) 46%,
+    rgba(10, 5, 6, 0) 76%
+  );
 }
 
 .hero-badge {
@@ -128,6 +184,7 @@ html[data-state="PORTFOLIO"] body {
   text-wrap: balance;
   margin: 0;
   max-width: 92%;
+  text-shadow: 0 4px 28px rgba(10, 5, 6, 0.88);
 }
 
 .hero-line-1 {
@@ -160,6 +217,7 @@ html[data-state="PORTFOLIO"] body {
   max-width: 640px;
   margin: clamp(14px, 2.4vh, 26px) auto 0;
   will-change: transform, opacity;
+  text-shadow: 0 2px 18px rgba(10, 5, 6, 0.92);
 }
 
 .hero-cta-group {
@@ -206,7 +264,7 @@ html[data-state="PORTFOLIO"] body {
 .hero-scroll-line {
   width: 1px;
   height: 18px;
-  background: var(--c-red);
+  background: var(--color-home-headline);
   transform-origin: top center;
   animation: scroll-line-pulse 1.8s ease-in-out infinite;
 }
@@ -229,7 +287,7 @@ html[data-state="PORTFOLIO"] body {
 .hero-stats {
   width: 100%;
   padding-top: clamp(16px, 2.4vh, 26px);
-  border-top: 1px solid rgba(193, 39, 45, 0.35);
+  border-top: 1px solid var(--color-home-hairline);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(12px, 3vw, 48px);
@@ -257,7 +315,7 @@ html[data-state="PORTFOLIO"] body {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--c-muted);
+  color: var(--color-home-accent);
 }
 
 /* SHARED SECTIONS */
@@ -265,7 +323,7 @@ html[data-state="PORTFOLIO"] body {
   position: relative;
   z-index: 2;
   border-top: 1px solid var(--color-home-divider);
-  background-color: transparent;
+  background-color: var(--color-home-bg);
 }
 
 .site-section + .site-section::before {

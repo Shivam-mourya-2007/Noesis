@@ -6,8 +6,8 @@ import '../intro/intro.css';
 import './home.css';
 
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
+import type { ScrollTrigger as ScrollTriggerType } from 'gsap/ScrollTrigger';
+import type LenisType from 'lenis';
 import wordmarkDataRaw from '../intro/data/noesis.wordmark.json';
 import type { WordmarkData } from '../intro/types';
 import { INTRO_CONFIG } from '../intro/config/intro.config';
@@ -21,19 +21,11 @@ import {
   STATE
 } from '../intro/engine/timeline';
 import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
-import { renderHeader, setActiveNavSection } from '../../components/header/header';
-import { initCustomCursor } from '../../features/cursor/cursor';
-import { initCursorAura } from '../../features/cursor/aura';
-import { initContactCta } from '../../features/contact-cta/contact-cta';
-import { initBackgroundScene, type BackgroundSceneController } from '../../features/background/background-scene';
-import { initAboutProcess } from '../../features/about-process/about-process';
-import { initFaqSection } from '../../features/faq/faq-section';
-import { initServicesShowcase } from '../../features/services/services-showcase';
+import { HOME_LAYERS } from '../../home-layers.config';
+import { mountHomeLayers } from './home-markup';
 import homeContent from '../../../content/home.json';
 import { SERVICES_META } from '../../data/services';
 import { TESTIMONIALS, TESTIMONIALS_META } from '../../data/testimonials';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface StatEntry {
   value: number;
@@ -285,7 +277,63 @@ function initStatsCountUp(): void {
   window.addEventListener('noesis:stats-reveal', triggerOnce, { once: true });
 }
 
-function initScrollExperience(bgScene: BackgroundSceneController | null): () => void {
+function initSilkSpotlight(): void {
+  const spotlight = document.getElementById('homeBgSpotlight');
+  const bgImage = document.getElementById('homeBgImage');
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const revealBg = () => {
+    if (!bgImage) return;
+    if (reducedMotion) {
+      gsap.set(bgImage, { opacity: 1 });
+    } else {
+      gsap.to(bgImage, { opacity: 1, duration: 1.0, ease: 'power2.out' });
+    }
+  };
+
+  onPortfolioReady(revealBg);
+
+  if (!spotlight || !finePointer || reducedMotion) {
+    return;
+  }
+
+  const setSpotX = gsap.quickTo(spotlight, '--spot-x', {
+    duration: 0.6,
+    ease: 'power2.out',
+    unit: '%'
+  });
+  const setSpotY = gsap.quickTo(spotlight, '--spot-y', {
+    duration: 0.6,
+    ease: 'power2.out',
+    unit: '%'
+  });
+
+  let activated = false;
+
+  window.addEventListener(
+    'pointermove',
+    (e: PointerEvent) => {
+      if (!activated) {
+        activated = true;
+        gsap.to(spotlight, { '--spot-opacity': 0.55, duration: 0.6, ease: 'power2.out' });
+      }
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 100;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 100;
+      setSpotX(nx);
+      setSpotY(ny);
+    },
+    { passive: true }
+  );
+}
+
+function initScrollExperience(
+  LenisCtor: typeof LenisType,
+  ScrollTriggerPlugin: typeof ScrollTriggerType,
+  onActiveSectionChange?: (hash: string) => void,
+  onRibbonFadePaused?: (paused: boolean) => void
+): () => void {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const homePageEl = document.getElementById('homePage');
   const siteHeader = document.getElementById('siteHeader');
@@ -311,7 +359,7 @@ function initScrollExperience(bgScene: BackgroundSceneController | null): () => 
 
     if (matched && matched !== lastActiveHash) {
       lastActiveHash = matched;
-      setActiveNavSection(matched);
+      onActiveSectionChange?.(matched);
     }
   };
 
@@ -384,9 +432,9 @@ function initScrollExperience(bgScene: BackgroundSceneController | null): () => 
   }
 
   // Lenis driven by GSAP ticker (single animation loop)
-  const lenis = new Lenis();
+  const lenis = new LenisCtor();
   lenis.on('scroll', () => {
-    ScrollTrigger.update();
+    ScrollTriggerPlugin.update();
     updateHeaderAndProgress(lenis.scroll, lenis.limit);
   });
 
@@ -399,7 +447,7 @@ function initScrollExperience(bgScene: BackgroundSceneController | null): () => 
     const target = document.querySelector<HTMLElement>(hash);
     if (!target) return;
     lenis.resize();
-    ScrollTrigger.refresh();
+    ScrollTriggerPlugin.refresh();
     lenis.scrollTo(target, {
       offset: getScrollOffset(hash),
       immediate
@@ -431,8 +479,10 @@ function initScrollExperience(bgScene: BackgroundSceneController | null): () => 
 
   // Services alternating warp-then-expand showcase
   const servicesRowsEl = document.getElementById('servicesRows');
-  if (servicesRowsEl) {
-    initServicesShowcase({ container: servicesRowsEl, lenis });
+  if (HOME_LAYERS.services && servicesRowsEl) {
+    void import('../../features/services/services-showcase').then(({ initServicesShowcase }) => {
+      initServicesShowcase({ container: servicesRowsEl, lenis });
+    });
   }
 
   // 1. PINNED SECTIONS FIRST (higher refreshPriority so pin spacing is measured first)
@@ -536,63 +586,65 @@ function initScrollExperience(bgScene: BackgroundSceneController | null): () => 
   });
 
   // 2. HERO EXIT ANIMATION (scrubbed)
-  gsap
-    .timeline({
-      scrollTrigger: {
-        trigger: '#home',
-        start: '100px top',
-        end: 'bottom top',
-        scrub: true,
-        onUpdate: (self) => bgScene?.setHeroProgress(self.progress)
-      }
-    })
-    .to('#heroLine1', { y: -40, opacity: 0.25, ease: 'none', immediateRender: false }, 0)
-    .to('#heroLine2', { y: -70, opacity: 0.15, ease: 'none', immediateRender: false }, 0)
-    .to('#heroSubtitle', { y: -90, opacity: 0, ease: 'none', immediateRender: false }, 0)
-    .to('#heroCtaGroup', { y: -110, opacity: 0, ease: 'none', immediateRender: false }, 0);
+  if (HOME_LAYERS.hero && document.getElementById('home')) {
+    const heroTl = gsap
+      .timeline({
+        scrollTrigger: {
+          trigger: '#home',
+          start: '100px top',
+          end: 'bottom top',
+          scrub: true
+        }
+      })
+      .to('#heroLine1', { y: -40, opacity: 0.25, ease: 'none', immediateRender: false }, 0)
+      .to('#heroLine2', { y: -70, opacity: 0.15, ease: 'none', immediateRender: false }, 0)
+      .to('#heroSubtitle', { y: -90, opacity: 0, ease: 'none', immediateRender: false }, 0)
+      .to('#heroCtaGroup', { y: -110, opacity: 0, ease: 'none', immediateRender: false }, 0);
 
-  // Drive background shader uIntensity per section via data-bg-intensity
-  if (bgScene) {
-    const intensityProxy = { value: 1.0 };
-    const tweenIntensity = (target: number) => {
-      gsap.to(intensityProxy, {
-        value: target,
-        duration: 0.6,
-        ease: 'power2.out',
-        overwrite: true,
-        onUpdate: () => bgScene.setIntensity(intensityProxy.value)
-      });
-    };
+    if (HOME_LAYERS.background) {
+      heroTl.to('#homeBgImage, #homeBgSpotlight', { y: -45, ease: 'none', immediateRender: false }, 0);
+    }
 
-    document.querySelectorAll<HTMLElement>('[data-bg-intensity]').forEach((sec) => {
-      const target = parseFloat(sec.dataset.bgIntensity ?? '0.3');
-      if (!Number.isFinite(target)) return;
-      ScrollTrigger.create({
-        trigger: sec,
-        start: 'top 55%',
-        end: 'bottom 45%',
-        onEnter: () => tweenIntensity(target),
-        onEnterBack: () => tweenIntensity(target)
+    if (HOME_LAYERS.ribbon && document.getElementById('homeRibbonContainer')) {
+      gsap.to('#homeRibbonContainer', {
+        autoAlpha: 0,
+        ease: 'none',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: '#home',
+          start: '15% top',
+          end: '75% top',
+          scrub: true,
+          onUpdate: (self) => {
+            onRibbonFadePaused?.(self.progress >= 0.99);
+          },
+          onLeave: () => onRibbonFadePaused?.(true),
+          onEnterBack: () => onRibbonFadePaused?.(false),
+          onLeaveBack: () => onRibbonFadePaused?.(false)
+        }
       });
-    });
+    }
   }
 
   // 4. Testimonials staggered entrance
-  gsap.from('.testimonial-card', {
-    y: 20,
-    opacity: 0,
-    duration: 0.5,
-    stagger: 0.08,
-    ease: 'power3.out',
-    scrollTrigger: {
-      trigger: '#testimonialsGrid',
-      start: 'top 82%',
-      once: true
-    }
-  });
+  if (HOME_LAYERS.testimonials && document.querySelector('.testimonial-card')) {
+    gsap.from('.testimonial-card', {
+      y: 20,
+      opacity: 0,
+      duration: 0.5,
+      stagger: 0.08,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#testimonialsGrid',
+        start: 'top 82%',
+        once: true
+      }
+    });
+  }
 
   // 5. General section heading entrances
-  gsap.utils.toArray<HTMLElement>('.mask-reveal').forEach((heading) => {
+  const revealHeadings = gsap.utils.toArray<HTMLElement>('.mask-reveal');
+  revealHeadings.forEach((heading) => {
     gsap.from(heading, {
       y: 28,
       opacity: 0,
@@ -607,7 +659,7 @@ function initScrollExperience(bgScene: BackgroundSceneController | null): () => 
   });
 
   const refreshAll = () => {
-    ScrollTrigger.refresh();
+    ScrollTriggerPlugin.refresh();
     lenis.resize();
     updateHeaderAndProgress(lenis.scroll, lenis.limit);
   };
@@ -638,36 +690,136 @@ function initScrollExperience(bgScene: BackgroundSceneController | null): () => 
   return refreshAll;
 }
 
-function initIntro(): void {
-  populateContent();
-  initPortfolioHoverVideo();
-  initStatsCountUp();
-  initCustomCursor({ waitForPortfolioState: true });
-  const aura = initCursorAura();
-
-  renderHeader('site-header', '/', {
-    onOpen: () => aura.setMenuOpen(true),
-    onClose: () => aura.setMenuOpen(false)
-  });
-
+async function initEnabledLayers(): Promise<void> {
   const homePageEl = document.getElementById('homePage');
-  const bgScene = homePageEl ? initBackgroundScene(homePageEl) : null;
-  if (bgScene) {
-    (window as Window & { __noesisBg?: BackgroundSceneController }).__noesisBg = bgScene;
+  if (homePageEl) {
+    mountHomeLayers(homePageEl, HOME_LAYERS);
   }
 
-  const aboutProcessEl = document.getElementById('aboutProcess');
-  if (aboutProcessEl) {
-    initAboutProcess({
-      section: aboutProcessEl
+  const hasScrollLayers =
+    HOME_LAYERS.hero ||
+    HOME_LAYERS.services ||
+    HOME_LAYERS.portfolio ||
+    HOME_LAYERS.about ||
+    HOME_LAYERS.testimonials ||
+    HOME_LAYERS.faq ||
+    HOME_LAYERS.startProject ||
+    HOME_LAYERS.footer;
+
+  document.documentElement.classList.toggle('has-scroll-layers', hasScrollLayers);
+
+  if (
+    HOME_LAYERS.hero ||
+    HOME_LAYERS.about ||
+    HOME_LAYERS.services ||
+    HOME_LAYERS.portfolio ||
+    HOME_LAYERS.testimonials
+  ) {
+    populateContent();
+  }
+
+  if (HOME_LAYERS.portfolio) {
+    initPortfolioHoverVideo();
+  }
+
+  if (HOME_LAYERS.hero) {
+    initStatsCountUp();
+  }
+
+  if (HOME_LAYERS.background) {
+    initSilkSpotlight();
+  }
+
+  let ribbonController: { setPaused: (paused: boolean) => void } | null = null;
+  let ribbonFadePaused = false;
+
+  if (HOME_LAYERS.ribbon) {
+    const ribbonContainer = document.getElementById('homeRibbonContainer');
+    if (ribbonContainer) {
+      void import('../../features/ribbon').then(({ initRibbon }) => {
+        ribbonController = initRibbon(ribbonContainer);
+        if (ribbonFadePaused) {
+          ribbonController.setPaused(true);
+        }
+      });
+    }
+  }
+
+  let aura: { setMenuOpen: (open: boolean) => void } | null = null;
+  if (HOME_LAYERS.cursorAura) {
+    const [{ initCustomCursor }, { initCursorAura }] = await Promise.all([
+      import('../../features/cursor/cursor'),
+      import('../../features/cursor/aura')
+    ]);
+    initCustomCursor({ waitForPortfolioState: true });
+    aura = initCursorAura();
+  }
+
+  let setActiveNavSectionFn: ((hash: string) => void) | undefined;
+  if (HOME_LAYERS.header || HOME_LAYERS.scrollProgress) {
+    const headerMod = await import('../../components/header/header');
+    setActiveNavSectionFn = headerMod.setActiveNavSection;
+    headerMod.renderHeader('site-header', '/', {
+      showHeader: HOME_LAYERS.header,
+      showScrollProgress: HOME_LAYERS.scrollProgress,
+      onOpen: () => aura?.setMenuOpen(true),
+      onClose: () => aura?.setMenuOpen(false)
     });
   }
-  const refreshScroll = initScrollExperience(bgScene);
-  const faqRoot = document.getElementById('faqRoot');
-  if (faqRoot) {
-    initFaqSection(faqRoot, refreshScroll);
+
+  let ScrollTriggerPlugin: typeof ScrollTriggerType | null = null;
+  if (hasScrollLayers) {
+    const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+    ScrollTriggerPlugin = ScrollTrigger;
+    gsap.registerPlugin(ScrollTriggerPlugin);
   }
-  initContactCta(homeContent.contact, homeContent.footer, homeContent.navLinks);
+
+  if (HOME_LAYERS.about) {
+    const aboutProcessEl = document.getElementById('aboutProcess');
+    const homeBgSpotlight = document.getElementById('homeBgSpotlight');
+    if (aboutProcessEl) {
+      const { initAboutProcess } = await import('../../features/about-process/about-process');
+      initAboutProcess({
+        section: aboutProcessEl,
+        onStageActiveChange: (active) => {
+          if (homeBgSpotlight) {
+            homeBgSpotlight.style.visibility = active ? 'hidden' : '';
+          }
+        }
+      });
+    }
+  }
+
+  let refreshScroll = () => {};
+  if (hasScrollLayers && ScrollTriggerPlugin) {
+    const { default: LenisCtor } = await import('lenis');
+    refreshScroll = initScrollExperience(
+      LenisCtor,
+      ScrollTriggerPlugin,
+      setActiveNavSectionFn,
+      (paused) => {
+        ribbonFadePaused = paused;
+        ribbonController?.setPaused(paused);
+      }
+    );
+  }
+
+  if (HOME_LAYERS.faq) {
+    const faqRoot = document.getElementById('faqRoot');
+    if (faqRoot) {
+      const { initFaqSection } = await import('../../features/faq/faq-section');
+      initFaqSection(faqRoot, refreshScroll);
+    }
+  }
+
+  if (HOME_LAYERS.startProject || HOME_LAYERS.footer) {
+    const { initContactCta } = await import('../../features/contact-cta/contact-cta');
+    initContactCta(homeContent.contact, homeContent.footer, homeContent.navLinks);
+  }
+}
+
+function initIntro(): void {
+  void initEnabledLayers();
 
   const container = document.getElementById('wordmark');
   if (!container) return;
