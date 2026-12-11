@@ -1,0 +1,258 @@
+import type { HomeLayerKey } from '../../home-layers.config';
+
+export function mountHomeLayers(
+  homePageEl: HTMLElement,
+  layers: Record<HomeLayerKey, boolean>
+): void {
+  const parts: string[] = [];
+
+  if (layers.background) {
+    parts.push(`
+      <div class="home-bg-layer home-bg-image" id="homeBgImage" aria-hidden="true"></div>
+      <div class="home-bg-layer home-bg-spotlight" id="homeBgSpotlight" aria-hidden="true"></div>
+      <div class="home-bg-layer home-bg-readability" aria-hidden="true"></div>
+    `);
+  }
+
+  if (layers.ribbon) {
+    parts.push(`<div class="home-ribbon-container" id="homeRibbonContainer" aria-hidden="true"></div>`);
+  }
+
+  if (layers.header || layers.scrollProgress) {
+    parts.push(`<div id="site-header"></div>`);
+  }
+
+  const mainSections: string[] = [];
+
+  if (layers.hero) {
+    mainSections.push(`
+      <!-- 1. HOME HERO -->
+      <section class="home-hero" id="home" aria-label="Home">
+        <div class="hero-main">
+          <h1 class="hero-headline">
+            <span class="hero-line-1" id="heroLine1">CREATE MORE CONTENT.</span>
+            <span class="hero-line-2" id="heroLine2">WE'LL HANDLE THE EDITS.</span>
+          </h1>
+          <p class="hero-subtitle" id="heroSubtitle">Low views? Weak edits? We turn your content into something people actually watch.</p>
+          <div class="hero-cta-group" id="heroCtaGroup">
+            <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="#contact">
+              <span id="heroPrimaryCtaLabel">CONNECT WITH US</span>
+              <svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 11.5 11.5 4.5" />
+                <path d="M5.5 4.5h6v6" />
+              </svg>
+            </a>
+            <a class="pill-btn pill-btn--outlined" id="heroSecondaryCta" href="#portfolio">
+              <span id="heroSecondaryCtaLabel">VIEW OUR WORK</span>
+              <svg class="btn-arrow-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8h10" />
+                <path d="m9 4 4 4-4 4" />
+              </svg>
+            </a>
+          </div>
+        </div>
+        <div class="hero-bottom">
+          <div class="hero-scroll-cue" id="heroScrollCue" aria-hidden="true">
+            <span class="hero-scroll-label" id="heroScrollLabel">SCROLL</span>
+            <span class="hero-scroll-line"></span>
+          </div>
+          <div class="hero-stats" id="heroStats" aria-label="Agency statistics"></div>
+        </div>
+      </section>
+    `);
+  }
+
+  if (layers.services) {
+    mainSections.push(`
+      <!-- 1. SERVICES -->
+      <section class="site-section services-section" id="services" aria-labelledby="servicesHeading">
+        <div class="section-inner">
+          <div class="section-header reveal-group">
+            <p class="section-eyebrow" id="servicesEyebrow">01 / SERVICES</p>
+            <h2 class="section-heading mask-reveal" id="servicesHeading">WHAT WE EDIT</h2>
+          </div>
+          <div class="services-rows" id="servicesRows"></div>
+        </div>
+      </section>
+    `);
+  }
+
+  if (layers.portfolio) {
+    mainSections.push(`
+      <!-- 2. PORTFOLIO -->
+      <section class="site-section portfolio-section" id="portfolio" aria-labelledby="portfolioHeading">
+        <div class="portfolio-pin" id="portfolioPin">
+          <div class="section-inner portfolio-header-row">
+            <div class="section-header reveal-group">
+              <p class="section-eyebrow" id="portfolioEyebrow">02 / PORTFOLIO</p>
+              <h2 class="section-heading mask-reveal" id="portfolioHeading">SELECTED WORK</h2>
+            </div>
+            <div class="portfolio-meta">
+              <span class="portfolio-counter" id="portfolioCounter" aria-live="polite">01 / 06</span>
+              <div class="portfolio-progress-bar" aria-hidden="true">
+                <span class="portfolio-progress-fill" id="portfolioProgressFill"></span>
+              </div>
+            </div>
+          </div>
+          <div class="portfolio-viewport" id="portfolioViewport">
+            <div class="portfolio-track" id="portfolioTrack"></div>
+          </div>
+        </div>
+      </section>
+    `);
+  }
+
+  if (layers.about) {
+    mainSections.push(`
+      <!-- 3. ABOUT -->
+      <section class="site-section about-section" id="about" aria-labelledby="aboutHeading">
+        <div class="about-manifesto-pin" id="aboutManifestoPin">
+          <div class="section-inner">
+            <div class="section-header reveal-group">
+              <p class="section-eyebrow" id="aboutEyebrow">03 / ABOUT</p>
+              <h2 class="section-heading mask-reveal" id="aboutHeading">THE CRAFT</h2>
+            </div>
+            <div class="manifesto-wrap">
+              <p class="sr-only" id="manifestoSrText"></p>
+              <p class="manifesto-text" id="manifestoVisual" aria-hidden="true"></p>
+            </div>
+          </div>
+        </div>
+        <div class="about-process" id="aboutProcess">
+          <div class="section-inner about-process-grid">
+            <div class="about-process-steps">
+              <div class="process-timeline" id="processTimeline">
+                <div class="process-line" aria-hidden="true">
+                  <span class="process-line-fill" id="processLineFill"></span>
+                </div>
+                <ol class="process-list" id="processList"></ol>
+              </div>
+            </div>
+            <div class="about-stage-wrap" id="aboutStageWrap">
+              <canvas
+                class="about-stage-canvas"
+                id="aboutMacbookCanvas"
+                aria-label="Interactive 3D MacBook showing NOESIS editing workflow"
+              ></canvas>
+              <div class="about-posters" aria-hidden="true">
+                <img class="about-poster-img" alt="" decoding="async" />
+                <img class="about-poster-img" alt="" loading="lazy" decoding="async" />
+                <img class="about-poster-img" alt="" loading="lazy" decoding="async" />
+                <img class="about-poster-img" alt="" loading="lazy" decoding="async" />
+                <img class="about-poster-img" alt="" loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `);
+  }
+
+  if (layers.testimonials) {
+    mainSections.push(`
+      <!-- 4. TESTIMONIALS -->
+      <section class="site-section testimonials-section" id="testimonials" aria-labelledby="testimonialsHeading">
+        <div class="section-inner">
+          <div class="section-header reveal-group">
+            <p class="section-eyebrow" id="testimonialsEyebrow">04 / TESTIMONIALS</p>
+            <h2 class="section-heading mask-reveal" id="testimonialsHeading">CLIENT VOICES</h2>
+          </div>
+          <div class="testimonials-grid" id="testimonialsGrid"></div>
+        </div>
+      </section>
+    `);
+  }
+
+  if (layers.faq) {
+    mainSections.push(`
+      <!-- 5. FAQ -->
+      <section class="site-section faq-section" id="faq" aria-labelledby="faqHeading">
+        <div class="section-inner" id="faqRoot"></div>
+      </section>
+    `);
+  }
+
+  if (layers.startProject) {
+    mainSections.push(`
+      <!-- 6. CONTACT -->
+      <section class="site-section contact-section" id="contact" aria-labelledby="contactHeadline">
+        <div class="contact-orb" aria-hidden="true"></div>
+        <div class="contact-content">
+          <p class="contact-eyebrow" id="contactEyebrow">
+            <span class="contact-eyebrow-dot" aria-hidden="true"></span>
+            <span id="contactEyebrowText">05 / START A PROJECT</span>
+          </p>
+          <h2 class="contact-headline" id="contactHeadline">
+            <span id="contactHeadlinePrefix">READY TO TURN YOUR CONTENT INTO VIDEOS</span>
+            <span class="contact-underline-wrap">
+              <span id="contactHeadlineUnderline">THAT STAND OUT?</span>
+              <svg class="contact-underline-svg" viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="contactUnderlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="var(--text-primary)" />
+                    <stop offset="50%" stop-color="var(--text-secondary)" />
+                    <stop offset="100%" stop-color="var(--text-primary)" />
+                  </linearGradient>
+                </defs>
+                <path id="contactUnderlinePath" class="contact-underline-path" d="M 4 15 Q 260 2 516 14" stroke="url(#contactUnderlineGrad)" stroke-width="4" stroke-linecap="round" fill="none" pathLength="1" />
+              </svg>
+            </span>
+          </h2>
+          <p class="contact-subtitle" id="contactSubtitle">Drop your raw footage and references. Our editors shape the pacing, motion, sound, and color so every upload lands harder.</p>
+          <div class="contact-cta-row" id="contactCtaRow">
+            <a class="pill-btn contact-btn-primary" id="contactPrimaryBtn" href="mailto:hello@noesis-placeholder.example">
+              <span id="contactPrimaryLabel">CONTACT US</span>
+              <svg class="btn-arrow-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8h10" />
+                <path d="m9 4 4 4-4 4" />
+              </svg>
+              <span class="contact-btn-sheen" aria-hidden="true"></span>
+            </a>
+            <a class="pill-btn contact-btn-secondary" id="contactSecondaryBtn" href="#portfolio">
+              <svg class="btn-play-icon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                <polygon points="2,1 11,6 2,11" />
+              </svg>
+              <span id="contactSecondaryLabel">VIEW SELECTED CUTS</span>
+            </a>
+          </div>
+          <div class="contact-cta-spacer" aria-hidden="true"></div>
+        </div>
+        <div class="contact-crowd-stage" aria-hidden="true">
+          <canvas class="contact-crowd-canvas" id="contactCrowdCanvas" aria-hidden="true"></canvas>
+        </div>
+      </section>
+    `);
+  }
+
+  if (mainSections.length > 0) {
+    parts.push(`<main id="main">${mainSections.join('\n')}</main>`);
+  }
+
+  if (layers.footer) {
+    parts.push(`
+      <!-- FOOTER -->
+      <footer class="site-footer" aria-label="Footer">
+        <div class="section-inner footer-grid">
+          <div class="footer-brand-col">
+            <a class="site-logo footer-logo" id="footerLogo" href="#home">NOESIS</a>
+            <p class="footer-tagline" id="footerTagline">NOESIS &bull; Editing Agency &mdash; 2026</p>
+            <div class="footer-contact-links">
+              <a class="footer-link" id="footerSocialLink" href="https://instagram.com/noesis-placeholder" target="_blank" rel="noopener noreferrer">Instagram</a>
+              <a class="footer-link" id="footerEmailLink" href="mailto:hello@noesis-placeholder.example">hello@noesis-placeholder.example</a>
+            </div>
+          </div>
+          <nav class="footer-nav-col" aria-label="Footer navigation">
+            <p class="footer-col-label" id="footerNavLabel">NAVIGATION</p>
+            <ul class="footer-nav-grid" id="footerNavList"></ul>
+          </nav>
+          <div class="footer-legal-col">
+            <p class="footer-col-label" id="footerLegalLabel">LEGAL</p>
+            <ul class="footer-legal-list" id="footerLegalList"></ul>
+          </div>
+        </div>
+      </footer>
+    `);
+  }
+
+  homePageEl.innerHTML = parts.join('\n').trim();
+}

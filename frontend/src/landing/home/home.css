@@ -1,10 +1,15 @@
 html[data-state="PORTFOLIO"],
 html[data-state="PORTFOLIO"] body {
+  height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--page-bg);
+}
+
+html[data-state="PORTFOLIO"].has-scroll-layers,
+html[data-state="PORTFOLIO"].has-scroll-layers body {
   height: auto;
   min-height: 100%;
-  overflow-x: clip;
   overflow-y: visible;
-  background-color: var(--color-home-bg);
 }
 
 .site-section + .site-section::before {
@@ -19,7 +24,7 @@ html[data-state="PORTFOLIO"] body {
 }
 
 .home {
-  background-color: var(--color-home-bg);
+  background-color: transparent;
   color: var(--color-home-headline);
   min-height: 100dvh;
   display: flex;
@@ -32,6 +37,14 @@ html[data-state="PORTFOLIO"] body {
   inset: 0;
   pointer-events: none;
   z-index: 0;
+}
+
+.home-ribbon-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: transparent;
 }
 
 .home-bg-image {
@@ -86,6 +99,7 @@ html[data-state="PORTFOLIO"] body {
 }
 
 .hero-main {
+  position: relative;
   flex: 1;
   width: 100%;
   max-width: 1280px;
@@ -95,6 +109,20 @@ html[data-state="PORTFOLIO"] body {
   justify-content: center;
   text-align: center;
   min-height: 0;
+}
+
+.hero-main::before {
+  content: '';
+  position: absolute;
+  inset: -4% -6%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 54% at 50% 50%,
+    rgba(10, 5, 6, 0.86) 0%,
+    rgba(10, 5, 6, 0.58) 46%,
+    rgba(10, 5, 6, 0) 76%
+  );
 }
 
 .hero-badge {
@@ -156,6 +184,7 @@ html[data-state="PORTFOLIO"] body {
   text-wrap: balance;
   margin: 0;
   max-width: 92%;
+  text-shadow: 0 4px 28px rgba(10, 5, 6, 0.88);
 }
 
 .hero-line-1 {
@@ -188,6 +217,7 @@ html[data-state="PORTFOLIO"] body {
   max-width: 640px;
   margin: clamp(14px, 2.4vh, 26px) auto 0;
   will-change: transform, opacity;
+  text-shadow: 0 2px 18px rgba(10, 5, 6, 0.92);
 }
 
 .hero-cta-group {
