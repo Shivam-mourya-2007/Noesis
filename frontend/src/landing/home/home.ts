@@ -24,6 +24,7 @@ import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { HOME_LAYERS } from '../../home-layers.config';
 import { mountHomeLayers } from './home-markup';
 import homeContent from '../../../content/home.json';
+import noesisLogoUrl from '../../assets/noesis-logo.png';
 import { SERVICES_META } from '../../data/services';
 import { TESTIMONIALS, TESTIMONIALS_META } from '../../data/testimonials';
 
@@ -52,7 +53,9 @@ function populateContent(): void {
   const scrollLabel = document.getElementById('heroScrollLabel');
   const statsContainer = document.getElementById('heroStats');
 
-  if (badgeText) badgeText.textContent = `${homeContent.badge} — ${year}`;
+  const emblemLogo = document.getElementById('heroEmblemLogo') as HTMLImageElement | null;
+  if (emblemLogo) emblemLogo.src = noesisLogoUrl;
+  if (badgeText) badgeText.textContent = homeContent.badge;
   if (line1) line1.textContent = homeContent.headlineLine1;
   if (line2) line2.textContent = homeContent.headlineLine2;
   if (subtitle) subtitle.textContent = homeContent.subtitle;

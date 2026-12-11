@@ -28,27 +28,31 @@ export function mountHomeLayers(
     mainSections.push(`
       <!-- 1. HOME HERO -->
       <section class="home-hero" id="home" aria-label="Home">
+        <div class="hero-center-emblem" id="heroCenterEmblem" aria-hidden="true">
+          <div class="hero-emblem-glow"></div>
+          <img class="hero-emblem-logo" id="heroEmblemLogo" alt="" decoding="async" />
+        </div>
         <div class="hero-main">
-          <h1 class="hero-headline">
-            <span class="hero-line-1" id="heroLine1">CREATE MORE CONTENT.</span>
-            <span class="hero-line-2" id="heroLine2">WE'LL HANDLE THE EDITS.</span>
-          </h1>
-          <p class="hero-subtitle" id="heroSubtitle">Low views? Weak edits? We turn your content into something people actually watch.</p>
-          <div class="hero-cta-group" id="heroCtaGroup">
-            <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="#contact">
-              <span id="heroPrimaryCtaLabel">CONNECT WITH US</span>
-              <svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4.5 11.5 11.5 4.5" />
-                <path d="M5.5 4.5h6v6" />
-              </svg>
-            </a>
-            <a class="pill-btn pill-btn--outlined" id="heroSecondaryCta" href="#portfolio">
-              <span id="heroSecondaryCtaLabel">VIEW OUR WORK</span>
-              <svg class="btn-arrow-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 8h10" />
-                <path d="m9 4 4 4-4 4" />
-              </svg>
-            </a>
+          <div class="hero-bottom-left">
+            <p class="hero-eyebrow" id="heroBadge">
+              <span class="hero-eyebrow-line" aria-hidden="true"></span>
+              <span class="hero-eyebrow-text" id="heroBadgeText">POST-PRODUCTION STUDIO &mdash; EST. 2026</span>
+            </p>
+            <h1 class="hero-headline">
+              <span class="hero-line-1" id="heroLine1">Every frame</span>
+              <span class="hero-line-2" id="heroLine2">earns its place.</span>
+            </h1>
+          </div>
+          <div class="hero-bottom-right">
+            <p class="hero-subtitle" id="heroSubtitle">We edit ads, podcasts, reels and documentaries for brands and creators who care how their work feels. Fast turnarounds, no shortcuts. Send us the footage. We'll find the story.</p>
+            <div class="hero-cta-group" id="heroCtaGroup">
+              <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="#contact">
+                <span id="heroPrimaryCtaLabel">Connect with us</span>
+              </a>
+              <a class="pill-btn pill-btn--outlined hero-cta-projects" id="heroSecondaryCta" href="#portfolio">
+                <span id="heroSecondaryCtaLabel">View our projects</span>
+              </a>
+            </div>
           </div>
         </div>
         <div class="hero-bottom">
