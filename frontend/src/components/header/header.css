@@ -38,12 +38,50 @@
   top: 0;
   left: 0;
   right: 0;
+  padding: clamp(16px, 2.2vw, 28px) 4%;
+}
+
+.home .site-logo {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+  color: #ffffff;
+}
+
+.home .header-pill-list {
+  background: rgba(18, 18, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.home .header-pill-link {
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.home .header-pill-link:hover {
+  color: #ffffff;
+}
+
+.home .header-pill-link[aria-current="page"] {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.home .header-pill-link[aria-current="page"]::before {
+  background-color: #ffffff;
+}
+
+.home .header-cta {
+  display: none;
 }
 
 .home .site-header.is-scrolled {
   padding-top: clamp(12px, 1.8vw, 18px);
   padding-bottom: clamp(12px, 1.8vw, 18px);
-  background: rgba(10, 5, 6, 0.72);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
