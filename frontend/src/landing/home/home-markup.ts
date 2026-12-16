@@ -132,20 +132,6 @@ export function mountHomeLayers(
                 <ol class="process-list" id="processList"></ol>
               </div>
             </div>
-            <div class="about-stage-wrap" id="aboutStageWrap">
-              <canvas
-                class="about-stage-canvas"
-                id="aboutMacbookCanvas"
-                aria-label="Interactive 3D MacBook showing NOESIS editing workflow"
-              ></canvas>
-              <div class="about-posters" aria-hidden="true">
-                <img class="about-poster-img" alt="" decoding="async" />
-                <img class="about-poster-img" alt="" loading="lazy" decoding="async" />
-                <img class="about-poster-img" alt="" loading="lazy" decoding="async" />
-                <img class="about-poster-img" alt="" loading="lazy" decoding="async" />
-                <img class="about-poster-img" alt="" loading="lazy" decoding="async" />
-              </div>
-            </div>
           </div>
         </div>
       </section>
