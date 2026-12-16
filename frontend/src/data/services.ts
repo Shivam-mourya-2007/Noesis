@@ -25,6 +25,7 @@ export interface ServiceItem {
   title: string;
   description: string;
   youtubeUrl: string;
+  thumbnailUrl?: string;
   aspect: ServiceAspect;
   creatorName?: string;
   creatorUrl?: string;
@@ -84,16 +85,16 @@ export const SERVICES: readonly ServiceItem[] = [
     id: 'long-form',
     number: '01',
     block: 'main',
-    title: 'LONG-FORM',
+    title: 'Long form',
     description:
-      'Structured narrative cuts designed to sustain viewer attention across full-length episodes.',
+      'Long videos rarely lose people at the start. They lose them in the slow middle. We go through every minute of yours, cut the drag, and add visuals wherever attention starts to slip, so people stay till the end.',
     // PLACEHOLDER: mapped in order from provided YouTube URL list
     youtubeUrl: 'https://www.youtube.com/watch?v=1flCTwGxd20',
+    thumbnailUrl: '',
     aspect: '16:9',
     creatorName: '',
     creatorUrl: '',
-    // PLACEHOLDER tags & turnaround
-    tags: ['Narrative Pacing', 'Motion Graphics', 'Sound Design'],
+    tags: ['Story & pacing', 'Graphics & b-roll', 'Sound & music'],
     turnaround: '4–6 days',
     quote: '',
     metrics: {}
@@ -102,15 +103,16 @@ export const SERVICES: readonly ServiceItem[] = [
     id: 'podcasts',
     number: '02',
     block: 'main',
-    title: 'PODCASTS',
-    description: 'Multi-camera conversation edits with balanced audio and clean visual framing.',
+    title: 'Podcasts',
+    description:
+      'You recorded a great conversation. We make sure it looks and sounds like one: cameras that switch with the conversation, voices balanced, long pauses tightened, and the best moments pulled out as clips.',
     // PLACEHOLDER: mapped in order from provided YouTube URL list
     youtubeUrl: 'https://www.youtube.com/watch?v=1grNjZGguGY',
+    thumbnailUrl: '',
     aspect: '16:9',
     creatorName: '',
     creatorUrl: '',
-    // PLACEHOLDER tags & turnaround
-    tags: ['Multi-Cam Sync', 'Audio Mastering', 'Clip Extraction'],
+    tags: ['Multi-camera edit', 'Graphics & b-roll', 'Clips for social'],
     turnaround: '2–3 days',
     quote: '',
     metrics: {}
@@ -119,15 +121,16 @@ export const SERVICES: readonly ServiceItem[] = [
     id: 'business',
     number: '03',
     block: 'main',
-    title: 'BUSINESS',
-    description: 'Focused video assets that communicate brand positioning and product clarity.',
+    title: 'Business',
+    description:
+      "Your product makes sense to you. Your viewer needs to get it in seconds. We cut your story down to what matters and add callouts where words aren't enough, so people see why it's worth their time.",
     // PLACEHOLDER: mapped in order from provided YouTube URL list
     youtubeUrl: 'https://www.youtube.com/watch?v=QeGBy0F0amQ',
+    thumbnailUrl: '',
     aspect: '16:9',
     creatorName: '',
     creatorUrl: '',
-    // PLACEHOLDER tags & turnaround
-    tags: ['Brand Story', 'UI Callouts', 'Color Grade'],
+    tags: ['Brand story', 'UI callouts', 'Colour grade'],
     turnaround: '3–5 days',
     quote: '',
     metrics: {}
@@ -136,15 +139,16 @@ export const SERVICES: readonly ServiceItem[] = [
     id: 'launch-films',
     number: '04',
     block: 'main',
-    title: 'LAUNCH FILMS',
-    description: 'Cohesive announcement edits crafted to introduce new releases and milestones.',
+    title: 'Launch Films',
+    description:
+      'You only launch once. We build the film around that moment, with a hook that grabs, pacing that builds and sound that lands the reveal, so people remember what you announced.',
     // PLACEHOLDER: mapped in order from provided YouTube URL list
     youtubeUrl: 'https://www.youtube.com/watch?v=y81-bOLquXo',
+    thumbnailUrl: '',
     aspect: '16:9',
     creatorName: '',
     creatorUrl: '',
-    // PLACEHOLDER tags & turnaround
-    tags: ['Trailer Pacing', 'SFX Risers', 'Title Design'],
+    tags: ['Trailer pacing', 'Title design', 'Sound & SFX'],
     turnaround: '5–7 days',
     quote: '',
     metrics: {}
