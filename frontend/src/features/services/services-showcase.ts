@@ -65,25 +65,14 @@ function buildMetaHtml(item: ServiceItem): string {
   return parts.length > 0 ? `<div class="service-meta-list">${parts.join('')}</div>` : '';
 }
 
-function buildVideoButtonHtml(item: ServiceItem, extraClass = ''): string {
+function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = false): string {
   const videoId = extractYouTubeId(item.youtubeUrl);
-  const thumbUrl = videoId ? getYouTubeThumbUrl(videoId, 'maxresdefault') : '';
+  const thumbUrl =
+    item.thumbnailUrl?.trim() || (videoId ? getYouTubeThumbUrl(videoId, 'maxresdefault') : '');
   const cls = extraClass ? `service-video-box ${extraClass}` : 'service-video-box';
 
-  return `
-    <button
-      type="button"
-      class="${cls}"
-      data-aspect="${item.aspect}"
-      data-video-id="${videoId}"
-      data-title="${item.title}"
-      aria-label="Play ${item.title} reel"
-    >
-      ${
-        thumbUrl
-          ? `<img class="service-video-thumb" src="${thumbUrl}" alt="${item.title} preview thumbnail" loading="lazy" decoding="async" />`
-          : ''
-      }
+  const overlayHtml = showOverlay
+    ? `
       <span class="service-video-scrim" aria-hidden="true"></span>
       <span class="service-video-glow" aria-hidden="true"></span>
       <span class="service-play-reel" aria-hidden="true">
@@ -94,23 +83,37 @@ function buildVideoButtonHtml(item: ServiceItem, extraClass = ''): string {
           </svg>
         </span>
         <span class="service-play-word">REEL</span>
-      </span>
+      </span>`
+    : '';
+
+  return `
+    <button
+      type="button"
+      class="${cls}"
+      data-aspect="${item.aspect}"
+      data-video-id="${videoId}"
+      data-title="${item.title}"
+      aria-label="Play ${item.title} video"
+    >
+      ${
+        thumbUrl
+          ? `<span class="service-video-thumb-wrap"><img class="service-video-thumb" src="${thumbUrl}" alt="${item.title} preview thumbnail" loading="lazy" decoding="async" /></span>`
+          : ''
+      }
+      ${overlayHtml}
     </button>
   `.trim();
 }
 
 function buildMainRowHtml(item: ServiceItem, index: number): string {
   const reverseClass = index % 2 === 1 ? ' service-row--reverse' : '';
-  const ghostNum = String(index + 1).padStart(2, '0');
+  const rowNum = item.number || String(index + 1).padStart(2, '0');
   const tagsHtml =
     item.tags.length > 0
       ? `<ul class="service-tags" aria-label="${item.title} deliverables">${item.tags
           .map((t) => `<li class="service-tag">${t}</li>`)
           .join('')}</ul>`
       : '';
-  const quoteHtml = item.quote?.trim()
-    ? `<blockquote class="service-quote">&ldquo;${item.quote}&rdquo;</blockquote>`
-    : '';
 
   return `
     <article class="service-row${reverseClass}" data-service-id="${item.id}" data-index="${index}">
@@ -120,15 +123,12 @@ function buildMainRowHtml(item: ServiceItem, index: number): string {
         </div>
       </div>
       <div class="service-details">
-        <span class="service-ghost-num" aria-hidden="true">${ghostNum}</span>
-        <span class="service-row-num">${ghostNum}</span>
+        <span class="service-row-num">${rowNum}</span>
         <div class="service-title-mask">
           <h3 class="service-row-title">${item.title}</h3>
         </div>
         <p class="service-row-desc">${item.description}</p>
         ${tagsHtml}
-        ${buildMetaHtml(item)}
-        ${quoteHtml}
       </div>
     </article>
   `.trim();
@@ -145,7 +145,7 @@ function buildShortsCardHtml(item: ServiceItem, index: number): string {
   return `
     <article class="shorts-card" data-aspect="${item.aspect}" data-index="${index}">
       <div class="shorts-card-media">
-        ${buildVideoButtonHtml(item, 'shorts-card-box')}
+        ${buildVideoButtonHtml(item, 'shorts-card-box', true)}
       </div>
       <div class="shorts-card-info">
         <div class="shorts-card-head">
