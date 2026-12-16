@@ -9,6 +9,7 @@ import {
   type ServiceAspect,
   type ServiceItem
 } from '../../data/services';
+import { buildWaterPillHtml, initWaterPills } from './water-pill';
 import './services-showcase.css';
 
 export interface ServicesShowcaseOptions {
@@ -102,17 +103,6 @@ function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = 
       }
       ${overlayHtml}
     </button>
-  `.trim();
-}
-
-function buildWaterPillHtml(label: string): string {
-  return `
-    <li class="service-tag service-water-pill">
-      <span class="service-pill-label">${label}</span>
-      <span class="service-pill-water" aria-hidden="true">
-        <span class="service-pill-label service-pill-label--dark">${label}</span>
-      </span>
-    </li>
   `.trim();
 }
 
@@ -303,32 +293,9 @@ export function initServicesShowcase(
         box.removeEventListener('pointerleave', resetHover);
       });
     });
-
-    const waterPills = Array.from(
-      container.querySelectorAll<HTMLElement>('.service-water-pill')
-    );
-    waterPills.forEach((pill) => {
-      const water = pill.querySelector<HTMLElement>('.service-pill-water');
-      if (!water) return;
-
-      const onEnter = () => {
-        pill.classList.add('is-water-moving');
-      };
-      const onTransitionEnd = (e: TransitionEvent) => {
-        if (e.target === water && e.propertyName === 'transform' && !pill.matches(':hover')) {
-          pill.classList.remove('is-water-moving');
-        }
-      };
-
-      pill.addEventListener('pointerenter', onEnter);
-      water.addEventListener('transitionend', onTransitionEnd);
-
-      hoverCleanups.push(() => {
-        pill.removeEventListener('pointerenter', onEnter);
-        water.removeEventListener('transitionend', onTransitionEnd);
-      });
-    });
   }
+
+  hoverCleanups.push(initWaterPills(container));
 
   // Modal lightbox state
   let modalBackdrop: HTMLDivElement | null = null;

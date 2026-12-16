@@ -337,68 +337,41 @@
 
 .service-pill-label {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
 }
 
+.service-pill-water-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: rgba(255, 255, 255, 0.35);
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: polygon(0px 100%, 100% 100%, 100% 100%, 0px 100%);
+  will-change: clip-path;
+}
+
 .service-pill-water {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   background-color: #ffffff;
   border-radius: inherit;
   pointer-events: none;
   overflow: hidden;
-  transform: translateY(104%);
-  transition: transform 0.45s ease-in, -webkit-mask-position-y 0.45s ease-in, mask-position-y 0.45s ease-in;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q30 0 60 7 T120 7 L120 200 L0 200 Z' fill='%23fff'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q30 0 60 7 T120 7 L120 200 L0 200 Z' fill='%23fff'/%3E%3C/svg%3E");
-  -webkit-mask-repeat: repeat-x;
-  mask-repeat: repeat-x;
-  -webkit-mask-size: 120px calc(100% + 14px);
-  mask-size: 120px calc(100% + 14px);
-  -webkit-mask-position: 0px 0px;
-  mask-position: 0px 0px;
+  clip-path: polygon(0px 100%, 100% 100%, 100% 100%, 0px 100%);
+  will-change: clip-path;
 }
 
 .service-pill-label--dark {
   position: absolute;
   inset: 0;
+  z-index: 1;
   color: #000000;
-  transform: translateY(-104%);
-  transition: transform 0.45s ease-in;
-}
-
-@keyframes service-pill-wave {
-  from {
-    -webkit-mask-position-x: 0px;
-    mask-position-x: 0px;
-  }
-  to {
-    -webkit-mask-position-x: 120px;
-    mask-position-x: 120px;
-  }
-}
-
-@media (hover: hover) {
-  .service-water-pill.is-water-moving .service-pill-water {
-    animation: service-pill-wave 0.9s linear infinite;
-  }
-
-  .service-water-pill:hover .service-pill-water {
-    transform: translateY(0%);
-    -webkit-mask-position-y: -14px;
-    mask-position-y: -14px;
-    transition: transform 0.7s ease-out, -webkit-mask-position-y 0.7s ease-out, mask-position-y 0.7s ease-out;
-  }
-
-  .service-water-pill:hover .service-pill-label--dark {
-    transform: translateY(0%);
-    transition: transform 0.7s ease-out;
-  }
 }
 
 .service-quote {
@@ -638,30 +611,18 @@
     transform: none;
   }
 
+  .service-pill-water-back {
+    display: none;
+  }
+
   .service-pill-water {
-    -webkit-mask-image: none;
-    mask-image: none;
-    transform: none;
+    clip-path: none;
     opacity: 0;
     transition: opacity 0.2s ease;
-  }
-
-  .service-pill-label--dark {
-    transform: none;
-    transition: none;
-  }
-
-  .service-water-pill.is-water-moving .service-pill-water {
-    animation: none;
+    will-change: auto;
   }
 
   .service-water-pill:hover .service-pill-water {
     opacity: 1;
-    transform: none;
-    transition: opacity 0.2s ease;
-  }
-
-  .service-water-pill:hover .service-pill-label--dark {
-    transform: none;
   }
 }
