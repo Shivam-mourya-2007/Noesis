@@ -9,6 +9,7 @@ import {
   type ServiceAspect,
   type ServiceItem
 } from '../../data/services';
+import { buildWaterPillHtml, initWaterPills } from './water-pill';
 import './services-showcase.css';
 
 export interface ServicesShowcaseOptions {
@@ -111,7 +112,7 @@ function buildMainRowHtml(item: ServiceItem, index: number): string {
   const tagsHtml =
     item.tags.length > 0
       ? `<ul class="service-tags" aria-label="${item.title} deliverables">${item.tags
-          .map((t) => `<li class="service-tag">${t}</li>`)
+          .map((t) => buildWaterPillHtml(t))
           .join('')}</ul>`
       : '';
 
@@ -293,6 +294,8 @@ export function initServicesShowcase(
       });
     });
   }
+
+  hoverCleanups.push(initWaterPills(container));
 
   // Modal lightbox state
   let modalBackdrop: HTMLDivElement | null = null;
@@ -500,6 +503,7 @@ export function initServicesShowcase(
           const box = row.querySelector<HTMLElement>('.service-video-box');
           const thumb = row.querySelector<HTMLElement>('.service-video-thumb');
           const ghostNum = row.querySelector<HTMLElement>('.service-ghost-num');
+          const numEl = row.querySelector<HTMLElement>('.service-row-num');
           const titleEl = row.querySelector<HTMLElement>('.service-row-title');
           const descEl = row.querySelector<HTMLElement>('.service-row-desc');
           const tags = row.querySelectorAll<HTMLElement>('.service-tag');
@@ -616,7 +620,15 @@ export function initServicesShowcase(
             );
           }
 
-          // Details stagger starting at 0.35s
+          // Details stagger starting at 0.3s: number -> title -> description -> pills
+          if (numEl) {
+            tl.fromTo(
+              numEl,
+              { y: 16, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' },
+              0.3
+            );
+          }
           if (titleEl) {
             tl.fromTo(
               titleEl,

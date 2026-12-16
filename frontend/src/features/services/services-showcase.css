@@ -314,6 +314,8 @@
 }
 
 .services-main-rows .service-tag {
+  position: relative;
+  overflow: hidden;
   font-family: var(--font-body);
   font-size: clamp(15px, 0.94vw, 18px);
   font-weight: 500;
@@ -329,6 +331,47 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  cursor: default;
+  user-select: none;
+}
+
+.service-pill-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.service-pill-water-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: rgba(255, 255, 255, 0.35);
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: polygon(0px 100%, 100% 100%, 100% 100%, 0px 100%);
+  will-change: clip-path;
+}
+
+.service-pill-water {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-color: #ffffff;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: polygon(0px 100%, 100% 100%, 100% 100%, 0px 100%);
+  will-change: clip-path;
+}
+
+.service-pill-label--dark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: #000000;
 }
 
 .service-quote {
@@ -566,5 +609,20 @@
 
   .services-main-rows .service-video-box:hover .service-video-thumb-wrap {
     transform: none;
+  }
+
+  .service-pill-water-back {
+    display: none;
+  }
+
+  .service-pill-water {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    will-change: auto;
+  }
+
+  .service-water-pill:hover .service-pill-water {
+    opacity: 1;
   }
 }
