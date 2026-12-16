@@ -135,6 +135,8 @@ export function createMacbookStage(
 
   let modelRoot: THREE.Object3D | null = null;
   let lidNode: THREE.Object3D | null = null;
+  let unionCorners: THREE.Vector3[] = [];
+  let boxCenter = new THREE.Vector3(0, 0.42, 0);
   let targetP = 0;
   let currentP = 0;
   let lastScreenP = -1;
@@ -144,6 +146,72 @@ export function createMacbookStage(
   // Live frame-time monitor for first 40 rendered frames
   let measuredFrames = 0;
   let totalFrameMs = 0;
+
+  const computeUnionCorners = (): void => {
+    if (!modelRoot) return;
+    const unionBox = new THREE.Box3();
+    for (const openT of [0, 1]) {
+      if (lidNode) {
+        lidNode.rotation.set(OPEN_ANGLE_RAD * openT, 0, 0);
+      }
+      modelRoot.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(modelRoot);
+      unionBox.union(b);
+    }
+    if (lidNode) {
+      lidNode.rotation.set(0, 0, 0);
+      modelRoot.updateMatrixWorld(true);
+    }
+    if (unionBox.isEmpty()) return;
+
+    boxCenter = unionBox.getCenter(new THREE.Vector3());
+    const min = unionBox.min;
+    const max = unionBox.max;
+    unionCorners = [
+      new THREE.Vector3(min.x, min.y, min.z),
+      new THREE.Vector3(min.x, min.y, max.z),
+      new THREE.Vector3(min.x, max.y, min.z),
+      new THREE.Vector3(min.x, max.y, max.z),
+      new THREE.Vector3(max.x, min.y, min.z),
+      new THREE.Vector3(max.x, min.y, max.z),
+      new THREE.Vector3(max.x, max.y, min.z),
+      new THREE.Vector3(max.x, max.y, max.z)
+    ];
+  };
+
+  const computeFittedDistance = (
+    yaw: number,
+    pitch: number,
+    lookTarget: THREE.Vector3,
+    fillFraction: number
+  ): number => {
+    const vfovRad = THREE.MathUtils.degToRad(camera.fov);
+    const tanHalfV = Math.tan(vfovRad * 0.5) * fillFraction;
+    const tanHalfH = tanHalfV * Math.max(0.2, camera.aspect);
+
+    const sinY = Math.sin(yaw);
+    const cosY = Math.cos(yaw);
+    const sinP = Math.sin(pitch);
+    const cosP = Math.cos(pitch);
+
+    let minDist = 3.5;
+    for (const c of unionCorners) {
+      const dx = c.x - lookTarget.x;
+      const dy = c.y - lookTarget.y;
+      const dz = c.z - lookTarget.z;
+
+      const xCam = dx * cosY - dz * sinY;
+      const zYaw = dx * sinY + dz * cosY;
+      const yCam = dy * cosP - zYaw * sinP;
+      const zCamOffset = zYaw * cosP + dy * sinP;
+
+      const reqH = Math.abs(xCam) / tanHalfH;
+      const reqV = Math.abs(yCam) / tanHalfV;
+      const req = zCamOffset + Math.max(reqH, reqV);
+      if (req > minDist) minDist = req;
+    }
+    return minDist;
+  };
 
   const updatePoseAndRender = (p: number): void => {
     // 1. Lid angle: 0.00-0.20 opens from 0 to -110.3 deg (ease-in-out)
@@ -156,12 +224,8 @@ export function createMacbookStage(
     shadowMat.opacity = 0.36 + openT * 0.22;
 
     // 2. Camera framing:
-    // 0.00-0.20: higher/farther 3/4 (~70% width) -> near-frontal ~8 deg above (~85% width)
-    // 0.20-1.00: gentle yaw (-6 deg at 02, +6 deg at 03, 0 at 04) + ~4% push-in
-    const baseDist = THREE.MathUtils.lerp(5.15, 4.25, openT);
-    const pushIn = p > 0.2 ? clamp01((p - 0.2) / 0.8) * 0.17 : 0; // ~4% of 4.25
-    const dist = baseDist - pushIn;
-
+    // Fit from model bounding box + canvas aspect ratio with >= 5% padding on every side
+    // and ~12% smaller overall scale, centred in the right column.
     let yawDeg = THREE.MathUtils.lerp(24, 0, openT);
     if (p >= 0.2) {
       const stepT = clamp01((p - 0.2) / 0.8);
@@ -180,14 +244,24 @@ export function createMacbookStage(
     const pitchDeg = THREE.MathUtils.lerp(22, 8, openT);
     const yaw = THREE.MathUtils.degToRad(yawDeg);
     const pitch = THREE.MathUtils.degToRad(pitchDeg);
-    const targetY = THREE.MathUtils.lerp(0.28, 0.56, openT);
+    const lookTarget = new THREE.Vector3(
+      boxCenter.x,
+      THREE.MathUtils.lerp(0.28, boxCenter.y, openT),
+      THREE.MathUtils.lerp(0, boxCenter.z * 0.35, openT)
+    );
+
+    // 0.00-0.20: 70% -> 80% fill (~12% smaller than before, always <= 88% so >= 6% padding on every side)
+    // 0.20-1.00: gentle ~4% push-in while staying within 0.84 fill (>= 8% padding)
+    const openFill = THREE.MathUtils.lerp(0.7, 0.8, openT);
+    const pushFill = p > 0.2 ? clamp01((p - 0.2) / 0.8) * 0.035 : 0;
+    const dist = computeFittedDistance(yaw, pitch, lookTarget, openFill + pushFill);
 
     camera.position.set(
-      Math.sin(yaw) * Math.cos(pitch) * dist,
-      targetY + Math.sin(pitch) * dist,
-      Math.cos(yaw) * Math.cos(pitch) * dist
+      lookTarget.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+      lookTarget.y + Math.sin(pitch) * dist,
+      lookTarget.z + Math.cos(yaw) * Math.cos(pitch) * dist
     );
-    camera.lookAt(0, targetY, -0.15 * openT);
+    camera.lookAt(lookTarget);
 
     // 3. Redraw screen canvas ONLY when p changes (throttled to <=30fps on low tier)
     const now = performance.now();
@@ -278,6 +352,7 @@ export function createMacbookStage(
       screenNode.material = screenMat;
     }
     scene.add(modelRoot);
+    computeUnionCorners();
     resize();
     updatePoseAndRender(currentP);
     onReady?.();

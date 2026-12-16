@@ -95,10 +95,11 @@ function drawThumbnail(
   ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
   ctx.fillRect(x, y + h * 0.68, w, h * 0.32);
   ctx.fillStyle = '#e4e4ec';
-  ctx.font = `600 ${Math.round(h * 0.16)}px Inter, system-ui, sans-serif`;
+  const fontSize = Math.max(12, Math.round(Math.min(h * 0.14, w * 0.065, 42 * (w / 900 + 0.5))));
+  ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, x + w * 0.08, y + h * 0.84);
+  ctx.fillText(label, x + w * 0.08, y + h * 0.84, w * 0.84);
   ctx.restore();
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -267,13 +268,15 @@ export function drawEditorScreen(
     drawThumbnail(ctx, pad + 24 * s, bodyY + 20 * s, previewH * 1.45, previewH - 40 * s, 0, 'PROGRAM');
 
     ctx.fillStyle = '#f8f8f8';
+    const metaX = pad + previewH * 1.45 + 56 * s;
+    const metaMaxW = Math.max(100, pad + bodyW - metaX - 24 * s);
     ctx.font = `600 ${Math.round(28 * s)}px Inter, system-ui, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('TIMELINE ASSEMBLY & SOUND DESIGN', pad + previewH * 1.45 + 56 * s, bodyY + 40 * s);
+    ctx.fillText('TIMELINE ASSEMBLY & SOUND DESIGN', metaX, bodyY + 40 * s, metaMaxW);
     ctx.fillStyle = '#90909e';
     ctx.font = `500 ${Math.round(20 * s)}px Inter, system-ui, sans-serif`;
-    ctx.fillText('24.00 FPS · 48kHz PCM · V1 + V2 + SFX', pad + previewH * 1.45 + 56 * s, bodyY + 88 * s);
+    ctx.fillText('24.00 FPS · 48kHz PCM · V1 + V2 + SFX', metaX, bodyY + 88 * s, metaMaxW);
 
     // Timeline area
     const tlY = bodyY + previewH + 22 * s;
@@ -432,7 +435,7 @@ export function drawEditorScreen(
 
       ctx.fillStyle = '#e4e4ec';
       ctx.font = `500 ${Math.round(19 * s)}px Inter, system-ui, sans-serif`;
-      ctx.fillText(c.text, sideX + 36 * s, cy + 56 * s);
+      ctx.fillText(c.text, sideX + 36 * s, cy + 56 * s, sideW - 72 * s);
       ctx.restore();
     });
     return;
