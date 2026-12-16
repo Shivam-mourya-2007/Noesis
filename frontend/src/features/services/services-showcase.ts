@@ -105,13 +105,24 @@ function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = 
   `.trim();
 }
 
+function buildWaterPillHtml(label: string): string {
+  return `
+    <li class="service-tag service-water-pill">
+      <span class="service-pill-label">${label}</span>
+      <span class="service-pill-water" aria-hidden="true">
+        <span class="service-pill-label service-pill-label--dark">${label}</span>
+      </span>
+    </li>
+  `.trim();
+}
+
 function buildMainRowHtml(item: ServiceItem, index: number): string {
   const reverseClass = index % 2 === 1 ? ' service-row--reverse' : '';
   const rowNum = item.number || String(index + 1).padStart(2, '0');
   const tagsHtml =
     item.tags.length > 0
       ? `<ul class="service-tags" aria-label="${item.title} deliverables">${item.tags
-          .map((t) => `<li class="service-tag">${t}</li>`)
+          .map((t) => buildWaterPillHtml(t))
           .join('')}</ul>`
       : '';
 
@@ -290,6 +301,31 @@ export function initServicesShowcase(
         box.removeEventListener('pointerenter', onEnter);
         box.removeEventListener('pointermove', onMove);
         box.removeEventListener('pointerleave', resetHover);
+      });
+    });
+
+    const waterPills = Array.from(
+      container.querySelectorAll<HTMLElement>('.service-water-pill')
+    );
+    waterPills.forEach((pill) => {
+      const water = pill.querySelector<HTMLElement>('.service-pill-water');
+      if (!water) return;
+
+      const onEnter = () => {
+        pill.classList.add('is-water-moving');
+      };
+      const onTransitionEnd = (e: TransitionEvent) => {
+        if (e.target === water && e.propertyName === 'transform' && !pill.matches(':hover')) {
+          pill.classList.remove('is-water-moving');
+        }
+      };
+
+      pill.addEventListener('pointerenter', onEnter);
+      water.addEventListener('transitionend', onTransitionEnd);
+
+      hoverCleanups.push(() => {
+        pill.removeEventListener('pointerenter', onEnter);
+        water.removeEventListener('transitionend', onTransitionEnd);
       });
     });
   }
@@ -500,6 +536,7 @@ export function initServicesShowcase(
           const box = row.querySelector<HTMLElement>('.service-video-box');
           const thumb = row.querySelector<HTMLElement>('.service-video-thumb');
           const ghostNum = row.querySelector<HTMLElement>('.service-ghost-num');
+          const numEl = row.querySelector<HTMLElement>('.service-row-num');
           const titleEl = row.querySelector<HTMLElement>('.service-row-title');
           const descEl = row.querySelector<HTMLElement>('.service-row-desc');
           const tags = row.querySelectorAll<HTMLElement>('.service-tag');
@@ -616,7 +653,15 @@ export function initServicesShowcase(
             );
           }
 
-          // Details stagger starting at 0.35s
+          // Details stagger starting at 0.3s: number -> title -> description -> pills
+          if (numEl) {
+            tl.fromTo(
+              numEl,
+              { y: 16, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' },
+              0.3
+            );
+          }
           if (titleEl) {
             tl.fromTo(
               titleEl,
