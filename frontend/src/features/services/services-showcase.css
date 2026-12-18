@@ -236,7 +236,8 @@
   letter-spacing: -0.01em;
   text-transform: none;
   color: #F2F2F2;
-  margin: 0;
+  margin: 0 0 -0.2em;
+  padding-bottom: 0.2em;
 }
 
 .service-row-desc {

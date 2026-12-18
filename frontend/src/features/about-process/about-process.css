@@ -98,7 +98,7 @@
   opacity: 1;
 }
 
-/* Mobile (< 768px): Sticky 42vh stage on top, only active step description expanded */
+/* Tablet (900px..1023px): Unpinned stacked layout with 3D MacBook above */
 @media (max-width: 1023px) {
   .about-process {
     min-height: auto;
@@ -116,22 +116,19 @@
   }
 }
 
-@media (max-width: 767px) {
-  .about-stage-wrap {
-    position: sticky;
-    top: 68px;
-    z-index: 5;
-    height: 42vh;
-    aspect-ratio: auto;
-    background-color: var(--bg-page);
+/* Mobile (< 900px): Single-column full-width list, no laptop column, all steps readable */
+@media (max-width: 899px) {
+  .about-process .process-step,
+  .about-process .process-step.is-dimmed {
+    opacity: 1;
   }
 
   .about-process .process-desc {
-    display: none;
+    display: block;
   }
 
-  .about-process .process-step.is-active .process-desc {
-    display: block;
+  .about-process .process-line-fill {
+    transform: scaleY(1);
   }
 }
 

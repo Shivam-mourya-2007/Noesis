@@ -5,14 +5,14 @@ let baseK = 1.0;
 let pressScale = 1.0;
 const pressProxy = { scale: 1.0 };
 
+const CHROME_CURSOR_WIDTH_UNITS = 44;
+const CHROME_CURSOR_DISPLAY_PX = 32;
+
 export function setArt(scaleMultiplier = 1.0): void {
   const cursorArt = document.getElementById('cursor-art');
   if (!cursorArt) return;
   const k = baseK * scaleMultiplier;
-  cursorArt.setAttribute(
-    'transform',
-    `scale(${k}) translate(-${INTRO_CONFIG.CURSOR_HOTSPOT_X} -${INTRO_CONFIG.CURSOR_HOTSPOT_Y})`
-  );
+  cursorArt.setAttribute('transform', `scale(${k})`);
 }
 
 export function updateCursorScale(stage: SVGSVGElement): void {
@@ -20,12 +20,12 @@ export function updateCursorScale(stage: SVGSVGElement): void {
   if (!ctm || !ctm.a) return;
 
   const c = ctm.a; // pixels per viewBox unit
-  const arrowHeightPx =
+  const widthPx =
     window.innerWidth > INTRO_CONFIG.MOBILE_BREAKPOINT
-      ? INTRO_CONFIG.ARROW_PX_DESKTOP
-      : INTRO_CONFIG.ARROW_PX_MOBILE;
+      ? CHROME_CURSOR_DISPLAY_PX
+      : Math.round(CHROME_CURSOR_DISPLAY_PX * 0.85);
 
-  baseK = (arrowHeightPx / INTRO_CONFIG.CURSOR_BODY_HEIGHT) / c;
+  baseK = widthPx / CHROME_CURSOR_WIDTH_UNITS / c;
   setArt(pressScale);
 }
 
