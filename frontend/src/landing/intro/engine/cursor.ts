@@ -1,12 +1,10 @@
 import gsap from 'gsap';
 import { INTRO_CONFIG } from '../config/intro.config';
+import { INTRO_CURSOR_WIDTH } from '../../../features/cursor/cursor.config';
 
 let baseK = 1.0;
 let pressScale = 1.0;
 const pressProxy = { scale: 1.0 };
-
-const CHROME_CURSOR_WIDTH_UNITS = 44;
-const CHROME_CURSOR_DISPLAY_PX = 32;
 
 export function setArt(scaleMultiplier = 1.0): void {
   const cursorArt = document.getElementById('cursor-art');
@@ -22,10 +20,10 @@ export function updateCursorScale(stage: SVGSVGElement): void {
   const c = ctm.a; // pixels per viewBox unit
   const widthPx =
     window.innerWidth > INTRO_CONFIG.MOBILE_BREAKPOINT
-      ? CHROME_CURSOR_DISPLAY_PX
-      : Math.round(CHROME_CURSOR_DISPLAY_PX * 0.85);
+      ? INTRO_CURSOR_WIDTH
+      : Math.round(INTRO_CURSOR_WIDTH * 0.85);
 
-  baseK = widthPx / CHROME_CURSOR_WIDTH_UNITS / c;
+  baseK = widthPx / INTRO_CURSOR_WIDTH / c;
   setArt(pressScale);
 }
 

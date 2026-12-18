@@ -1,5 +1,6 @@
 import type { WordmarkData } from '../types';
 import { INTRO_CONFIG } from '../config/intro.config';
+import { INTRO_CURSOR_WIDTH } from '../../../features/cursor/cursor.config';
 
 export function buildSVG(container: HTMLElement, data: WordmarkData): SVGSVGElement {
   const { viewBox, brushWidth, glyphs, strokes } = data;
@@ -18,6 +19,9 @@ export function buildSVG(container: HTMLElement, data: WordmarkData): SVGSVGElem
         `<path d="${g.outline}" data-glyph-index="${g.index}" data-char="${g.char}" />`
     )
     .join('\n      ');
+
+  const introCursorW = INTRO_CURSOR_WIDTH;
+  const introCursorH = Math.round(INTRO_CURSOR_WIDTH * (96 / 65));
 
   const svgHTML = `
     <svg id="stage" viewBox="${vbStr}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" style="overflow:visible">
@@ -41,8 +45,8 @@ export function buildSVG(container: HTMLElement, data: WordmarkData): SVGSVGElem
             href="/cursor/chrome-cursor-96.png"
             x="0"
             y="0"
-            width="44"
-            height="64"
+            width="${introCursorW}"
+            height="${introCursorH}"
             preserveAspectRatio="xMinYMin meet"
           />
         </g>
