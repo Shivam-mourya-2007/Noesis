@@ -1,4 +1,5 @@
 html.has-custom-cursor,
+html.has-custom-cursor body,
 html.has-custom-cursor * {
   cursor: none !important;
 }
@@ -15,7 +16,6 @@ html.has-custom-cursor * {
   position: fixed;
   top: 0;
   left: 0;
-  width: 32px;
   height: auto;
   pointer-events: none;
   user-select: none;
@@ -26,7 +26,6 @@ html.has-custom-cursor * {
 
 .custom-cursor-img {
   display: block;
-  width: 32px;
   height: auto;
   pointer-events: none;
   user-select: none;

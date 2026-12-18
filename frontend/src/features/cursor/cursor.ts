@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { CURSOR_CONFIG, INTRO_CURSOR_WIDTH, SITE_CURSOR_WIDTH } from './cursor.config';
 import './cursor.css';
 
 export interface CustomCursorOptions {
@@ -24,11 +25,13 @@ export function initCustomCursor(options: CustomCursorOptions = {}): () => void 
 
   const arrow = document.createElement('div');
   arrow.className = 'custom-cursor-arrow';
+  arrow.style.width = `${SITE_CURSOR_WIDTH}px`;
 
   const img = document.createElement('img');
   img.className = 'custom-cursor-img';
   img.src = '/cursor/chrome-cursor-64.png';
   img.srcset = '/cursor/chrome-cursor-64.png 1x, /cursor/chrome-cursor-96.png 2x';
+  img.style.width = `${SITE_CURSOR_WIDTH}px`;
   img.alt = '';
   img.draggable = false;
   img.decoding = 'async';
@@ -61,16 +64,23 @@ export function initCustomCursor(options: CustomCursorOptions = {}): () => void 
     ? null
     : gsap.quickTo(arrow, 'rotation', { duration: 0.22, ease: 'power3.out' });
 
-  const applyScale = (): void => {
+  const getTargetScale = (): number => {
+    if (reducedMotion) return 1;
+    if (isPressed) return CURSOR_CONFIG.PRESS_SCALE;
+    if (isHovered) return CURSOR_CONFIG.HOVER_SCALE;
+    return 1;
+  };
+
+  const applyScale = (duration?: number): void => {
     if (!isVisible) return;
     if (reducedMotion) {
       gsap.set(arrow, { scale: 1 });
       return;
     }
-    const targetScale = isPressed ? 0.92 : isHovered ? 1.15 : 1;
+    const targetScale = getTargetScale();
     gsap.to(arrow, {
       scale: targetScale,
-      duration: isPressed ? 0.12 : 0.25,
+      duration: duration ?? (isPressed ? 0.12 : 0.25),
       ease: 'power2.out',
       overwrite: 'auto'
     });
@@ -88,7 +98,7 @@ export function initCustomCursor(options: CustomCursorOptions = {}): () => void 
   };
 
   const syncNativeCursorClass = (): void => {
-    if (isActive && imageLoaded && !imageFailed) {
+    if (imageLoaded && !imageFailed) {
       document.documentElement.classList.add('has-custom-cursor');
     }
   };
@@ -116,29 +126,35 @@ export function initCustomCursor(options: CustomCursorOptions = {}): () => void 
     }
   };
 
+  const revealWithCrossfade = (): void => {
+    if (!hasMoved || !imageLoaded || isVisible) return;
+    const handoffScale = reducedMotion ? 1 : INTRO_CURSOR_WIDTH / SITE_CURSOR_WIDTH;
+    gsap.set(arrow, { x: lastX, y: lastY, rotation: 0, scale: handoffScale });
+    prevTickX = lastX;
+    isVisible = true;
+    gsap.to(arrow, {
+      opacity: 1,
+      scale: getTargetScale(),
+      duration: reducedMotion ? 0 : 0.3,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  };
+
   const activate = (): void => {
     if (destroyed || isActive || imageFailed) return;
     isActive = true;
     syncNativeCursorClass();
     attachTicker();
-
-    if (hasMoved && imageLoaded) {
-      gsap.set(arrow, { x: lastX, y: lastY, rotation: 0 });
-      prevTickX = lastX;
-      setVisibility(true, 0.3);
-      applyScale();
-    }
+    revealWithCrossfade();
   };
 
   const onImageLoad = (): void => {
     if (destroyed) return;
     imageLoaded = true;
     syncNativeCursorClass();
-    if (isActive && hasMoved && !isVisible) {
-      gsap.set(arrow, { x: lastX, y: lastY, rotation: 0 });
-      prevTickX = lastX;
-      setVisibility(true, 0.3);
-      applyScale();
+    if (isActive) {
+      revealWithCrossfade();
     }
   };
 
@@ -176,10 +192,9 @@ export function initCustomCursor(options: CustomCursorOptions = {}): () => void 
     }
 
     if (!isVisible) {
-      gsap.set(arrow, { x: lastX, y: lastY, rotation: 0 });
+      gsap.set(arrow, { x: lastX, y: lastY, rotation: 0, scale: getTargetScale() });
       prevTickX = lastX;
       setVisibility(true, 0.25);
-      applyScale();
     } else if (reducedMotion) {
       gsap.set(arrow, { x: lastX, y: lastY, rotation: 0 });
     } else {
