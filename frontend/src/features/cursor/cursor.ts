@@ -5,31 +5,8 @@ export interface CustomCursorOptions {
   waitForPortfolioState?: boolean;
 }
 
-const TEXT_INPUT_SELECTOR =
-  'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]), textarea';
 const HOVER_TARGET_SELECTOR =
-  'a, button, .nav-toggle, [role="button"], .client-photo-frame, [data-cursor="photo"]';
-
-const ARROW_SVG = `
-  <svg viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <g transform="translate(-8.2 -4.9)">
-      <path
-        d="M8.2 4.9 L8.2 20.9 L12.6 16.6 L13 16.5 L19.8 16.5 Z"
-        fill="#FFFFFF"
-        stroke="#0A0A0B"
-        stroke-width="1.15"
-        stroke-linejoin="round"
-      />
-      <polygon
-        points="17.3,21.6 13.7,23.1 10.6,15.8 14.2,14.3"
-        fill="#FFFFFF"
-        stroke="#0A0A0B"
-        stroke-width="1.05"
-        stroke-linejoin="round"
-      />
-    </g>
-  </svg>
-`.trim();
+  'a, button, [role="button"], input, label, .service-water-pill, .service-tag, .nav-toggle';
 
 export function initCustomCursor(options: CustomCursorOptions = {}): () => void {
   if (typeof window === 'undefined') return () => {};
@@ -47,99 +24,197 @@ export function initCustomCursor(options: CustomCursorOptions = {}): () => void 
 
   const arrow = document.createElement('div');
   arrow.className = 'custom-cursor-arrow';
-  arrow.innerHTML = ARROW_SVG;
 
+  const img = document.createElement('img');
+  img.className = 'custom-cursor-img';
+  img.src = '/cursor/chrome-cursor-64.png';
+  img.srcset = '/cursor/chrome-cursor-64.png 1x, /cursor/chrome-cursor-96.png 2x';
+  img.alt = '';
+  img.draggable = false;
+  img.decoding = 'async';
+
+  arrow.appendChild(img);
   layer.appendChild(arrow);
   document.body.appendChild(layer);
 
+  let destroyed = false;
+  let imageLoaded = false;
+  let imageFailed = false;
   let isActive = false;
   let isVisible = false;
+  let isHovered = false;
   let isPressed = false;
-  let hoverMode: 'default' | 'hovered' | 'text' = 'default';
+  let hasMoved = false;
+  let lastX = 0;
+  let lastY = 0;
+  let prevTickX = 0;
   let observer: MutationObserver | null = null;
+  let tickerAttached = false;
 
-  function applyScale(): void {
-    if (!isVisible || hoverMode === 'text') return;
+  const xTo = reducedMotion
+    ? null
+    : gsap.quickTo(arrow, 'x', { duration: 0.15, ease: 'power3.out' });
+  const yTo = reducedMotion
+    ? null
+    : gsap.quickTo(arrow, 'y', { duration: 0.15, ease: 'power3.out' });
+  const rotTo = reducedMotion
+    ? null
+    : gsap.quickTo(arrow, 'rotation', { duration: 0.22, ease: 'power3.out' });
+
+  const applyScale = (): void => {
+    if (!isVisible) return;
     if (reducedMotion) {
       gsap.set(arrow, { scale: 1 });
-      arrow.classList.remove('is-hovered');
       return;
     }
-
-    arrow.classList.toggle('is-hovered', hoverMode === 'hovered');
-
-    let targetScale = hoverMode === 'hovered' ? 1.2 : 1;
-    if (isPressed) {
-      targetScale *= 0.9;
-    }
-
+    const targetScale = isPressed ? 0.92 : isHovered ? 1.15 : 1;
     gsap.to(arrow, {
       scale: targetScale,
-      duration: 0.18,
-      ease: 'power3.out',
-      overwrite: 'auto'
-    });
-  }
-
-  function setVisibility(show: boolean): void {
-    isVisible = show;
-    gsap.to(arrow, {
-      opacity: show ? 1 : 0,
-      duration: reducedMotion ? 0 : 0.15,
+      duration: isPressed ? 0.12 : 0.25,
       ease: 'power2.out',
       overwrite: 'auto'
     });
-  }
+  };
 
-  function activate(): void {
-    if (isActive) return;
+  const setVisibility = (show: boolean, duration = 0.2): void => {
+    if (isVisible === show) return;
+    isVisible = show;
+    gsap.to(arrow, {
+      opacity: show ? 1 : 0,
+      duration: reducedMotion ? 0 : duration,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  };
+
+  const syncNativeCursorClass = (): void => {
+    if (isActive && imageLoaded && !imageFailed) {
+      document.documentElement.classList.add('has-custom-cursor');
+    }
+  };
+
+  const onTicker = (): void => {
+    if (destroyed || !isActive || !isVisible || reducedMotion) return;
+    const vx = lastX - prevTickX;
+    prevTickX = lastX;
+    const targetRot = Math.max(-8, Math.min(8, vx * 0.35));
+    rotTo?.(targetRot);
+  };
+
+  const attachTicker = (): void => {
+    if (!tickerAttached && !reducedMotion) {
+      prevTickX = lastX;
+      gsap.ticker.add(onTicker);
+      tickerAttached = true;
+    }
+  };
+
+  const detachTicker = (): void => {
+    if (tickerAttached) {
+      gsap.ticker.remove(onTicker);
+      tickerAttached = false;
+    }
+  };
+
+  const activate = (): void => {
+    if (destroyed || isActive || imageFailed) return;
     isActive = true;
-    document.documentElement.classList.add('has-custom-cursor');
+    syncNativeCursorClass();
+    attachTicker();
+
+    if (hasMoved && imageLoaded) {
+      gsap.set(arrow, { x: lastX, y: lastY, rotation: 0 });
+      prevTickX = lastX;
+      setVisibility(true, 0.3);
+      applyScale();
+    }
+  };
+
+  const onImageLoad = (): void => {
+    if (destroyed) return;
+    imageLoaded = true;
+    syncNativeCursorClass();
+    if (isActive && hasMoved && !isVisible) {
+      gsap.set(arrow, { x: lastX, y: lastY, rotation: 0 });
+      prevTickX = lastX;
+      setVisibility(true, 0.3);
+      applyScale();
+    }
+  };
+
+  const onImageError = (): void => {
+    imageFailed = true;
+    document.documentElement.classList.remove('has-custom-cursor');
+    layer.style.display = 'none';
+    detachTicker();
+  };
+
+  if (img.complete) {
+    if (img.naturalWidth > 0) {
+      onImageLoad();
+    } else {
+      onImageError();
+    }
+  } else {
+    img.addEventListener('load', onImageLoad, { once: true });
+    img.addEventListener('error', onImageError, { once: true });
   }
 
-  function onPointerMove(e: PointerEvent): void {
-    if (!isActive) return;
+  const onPointerMove = (e: PointerEvent): void => {
+    if (destroyed || imageFailed) return;
+    hasMoved = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    if (!isActive || !imageLoaded) return;
 
     const target = e.target as Element | null;
-    if (target?.closest(TEXT_INPUT_SELECTOR)) {
-      if (hoverMode !== 'text') {
-        hoverMode = 'text';
-        arrow.classList.remove('is-hovered');
-        setVisibility(false);
-      }
-      return;
+    const nextHovered = Boolean(target?.closest(HOVER_TARGET_SELECTOR));
+    if (nextHovered !== isHovered) {
+      isHovered = nextHovered;
+      applyScale();
     }
-
-    hoverMode = target?.closest(HOVER_TARGET_SELECTOR) ? 'hovered' : 'default';
-
-    gsap.set(arrow, { x: e.clientX, y: e.clientY });
 
     if (!isVisible) {
-      setVisibility(true);
+      gsap.set(arrow, { x: lastX, y: lastY, rotation: 0 });
+      prevTickX = lastX;
+      setVisibility(true, 0.25);
+      applyScale();
+    } else if (reducedMotion) {
+      gsap.set(arrow, { x: lastX, y: lastY, rotation: 0 });
+    } else {
+      xTo?.(lastX);
+      yTo?.(lastY);
     }
-    applyScale();
-  }
+  };
 
-  function onPointerDown(): void {
-    if (!isActive || hoverMode === 'text') return;
+  const onPointerDown = (): void => {
+    if (!isActive || !imageLoaded || imageFailed) return;
     isPressed = true;
     applyScale();
-  }
+  };
 
-  function onPointerUp(): void {
+  const onPointerUp = (): void => {
     if (!isActive) return;
     isPressed = false;
     applyScale();
-  }
+  };
 
-  function onMouseLeave(): void {
-    setVisibility(false);
-  }
+  const onMouseLeave = (): void => {
+    setVisibility(false, 0.2);
+  };
+
+  const onMouseEnter = (): void => {
+    if (isActive && imageLoaded && !imageFailed && hasMoved) {
+      setVisibility(true, 0.2);
+    }
+  };
 
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerdown', onPointerDown, { passive: true });
   window.addEventListener('pointerup', onPointerUp, { passive: true });
-  document.documentElement.addEventListener('mouseleave', onMouseLeave);
+  document.documentElement.addEventListener('mouseleave', onMouseLeave, { passive: true });
+  document.documentElement.addEventListener('mouseenter', onMouseEnter, { passive: true });
 
   if (options.waitForPortfolioState && document.documentElement.dataset.state !== 'PORTFOLIO') {
     observer = new MutationObserver(() => {
@@ -158,11 +233,18 @@ export function initCustomCursor(options: CustomCursorOptions = {}): () => void 
   }
 
   return () => {
+    destroyed = true;
     observer?.disconnect();
+    observer = null;
+    detachTicker();
+    img.removeEventListener('load', onImageLoad);
+    img.removeEventListener('error', onImageError);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointerup', onPointerUp);
     document.documentElement.removeEventListener('mouseleave', onMouseLeave);
+    document.documentElement.removeEventListener('mouseenter', onMouseEnter);
+    gsap.killTweensOf(arrow);
     document.documentElement.classList.remove('has-custom-cursor');
     layer.remove();
   };
