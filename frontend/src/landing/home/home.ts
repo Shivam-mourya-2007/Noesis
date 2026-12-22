@@ -23,6 +23,8 @@ import {
 import { isIntroSeen, shouldForceReplay } from '../intro/engine/session';
 import { HOME_LAYERS } from '../../home-layers.config';
 import { mountHomeLayers } from './home-markup';
+import { createPreloaderUI, runAssetPreloader } from '../../features/preloader/preloader';
+import type { RibbonController } from '../../features/ribbon';
 import homeContent from '../../../content/home.json';
 import noesisLogoUrl from '../../assets/noesis-logo.png';
 import { TESTIMONIALS, TESTIMONIALS_META } from '../../data/testimonials';
@@ -685,11 +687,11 @@ function initScrollExperience(
   return refreshAll;
 }
 
-async function initEnabledLayers(): Promise<void> {
-  const homePageEl = document.getElementById('homePage');
-  if (homePageEl) {
-    mountHomeLayers(homePageEl, HOME_LAYERS);
-  }
+let layersStarted = false;
+
+async function initEnabledLayers(preloadedRibbon: RibbonController | null = null): Promise<void> {
+  if (layersStarted) return;
+  layersStarted = true;
 
   const hasScrollLayers =
     HOME_LAYERS.hero ||
@@ -725,10 +727,10 @@ async function initEnabledLayers(): Promise<void> {
     initSilkSpotlight();
   }
 
-  let ribbonController: { setPaused: (paused: boolean) => void } | null = null;
+  let ribbonController: RibbonController | null = preloadedRibbon;
   let ribbonFadePaused = false;
 
-  if (HOME_LAYERS.ribbon) {
+  if (HOME_LAYERS.ribbon && !ribbonController) {
     const ribbonContainer = document.getElementById('homeRibbonContainer');
     if (ribbonContainer) {
       void import('../../features/ribbon').then(({ initRibbon }) => {
@@ -738,6 +740,12 @@ async function initEnabledLayers(): Promise<void> {
         }
       });
     }
+  } else if (ribbonController) {
+    onPortfolioReady(() => {
+      if (!ribbonFadePaused) {
+        ribbonController?.setPaused(false);
+      }
+    });
   }
 
   let aura: { setMenuOpen: (open: boolean) => void } | null = null;
@@ -813,17 +821,24 @@ async function initEnabledLayers(): Promise<void> {
   }
 }
 
-function initIntro(): void {
-  void initEnabledLayers();
+async function initIntro(): Promise<void> {
+  const homePageEl = document.getElementById('homePage');
+  if (homePageEl) {
+    mountHomeLayers(homePageEl, HOME_LAYERS);
+  }
 
   const container = document.getElementById('wordmark');
   if (!container) return;
 
   let stage: SVGSVGElement | null = null;
+  const preloader = createPreloaderUI();
 
   try {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     stage = buildSVG(container, wordmarkData);
     updateCursorScale(stage);
+
+    const { ribbonController } = await runAssetPreloader(preloader, prefersReducedMotion);
 
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     window.addEventListener('resize', () => {
@@ -833,13 +848,9 @@ function initIntro(): void {
       }, 100);
     });
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      showFinalState(stage, wordmarkData);
-      return;
-    }
-
-    if (isIntroSeen() && !shouldForceReplay()) {
+    if (prefersReducedMotion || (isIntroSeen() && !shouldForceReplay())) {
+      preloader.finish();
+      void initEnabledLayers(ribbonController);
       showFinalState(stage, wordmarkData);
       return;
     }
@@ -862,6 +873,8 @@ function initIntro(): void {
       }
 
       if (urlParams.has('transition')) {
+        preloader.finish();
+        void initEnabledLayers(ribbonController);
         playTransitionOnly(stage, wordmarkData);
         return;
       }
@@ -887,9 +900,13 @@ function initIntro(): void {
       if (e instanceof KeyboardEvent) {
         if (e.key === 'Escape' || e.key === ' ' || e.code === 'Space') {
           e.preventDefault();
+          preloader.finish();
+          void initEnabledLayers(ribbonController);
           if (stage) showFinalState(stage, wordmarkData);
         }
       } else if (e.type === 'click' || e.type === 'touchstart') {
+        preloader.finish();
+        void initEnabledLayers(ribbonController);
         if (stage) showFinalState(stage, wordmarkData);
       }
     }
@@ -901,14 +918,24 @@ function initIntro(): void {
     setTimeout(() => {
       if (getCurrentState() !== STATE.PORTFOLIO) {
         console.warn('Intro exceeded MAX_INTRO_SECONDS watchdog; forcing final state.');
+        preloader.finish();
+        void initEnabledLayers(ribbonController);
         if (stage) showFinalState(stage, wordmarkData);
       }
     }, INTRO_CONFIG.MAX_INTRO_SECONDS * 1000);
 
-    const tl = createWritingTimeline(stage, wordmarkData, filterGlyphs);
+    const tl = createWritingTimeline(stage, wordmarkData, filterGlyphs, {
+      onWritingProgress: (p) => preloader.setWritingProgress(p),
+      onWritingComplete: () => {
+        preloader.finish();
+        void initEnabledLayers(ribbonController);
+      }
+    });
     tl.play();
   } catch (error) {
     console.error('Failed to initialize intro animation, displaying final state:', error);
+    preloader.finish();
+    void initEnabledLayers(null);
     showFinalState(stage ?? undefined, wordmarkData);
   }
 }
