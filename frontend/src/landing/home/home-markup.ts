@@ -71,10 +71,7 @@ export function mountHomeLayers(
       <!-- 1. SERVICES -->
       <section class="site-section services-section" id="services" aria-labelledby="servicesHeading">
         <div class="section-inner">
-          <div class="section-header reveal-group">
-            <p class="section-eyebrow" id="servicesEyebrow">01 / SERVICES</p>
-            <h2 class="section-heading mask-reveal" id="servicesHeading">WHAT WE EDIT</h2>
-          </div>
+          <div class="services-glance" id="servicesGlance"></div>
           <div class="services-rows" id="servicesRows"></div>
         </div>
       </section>

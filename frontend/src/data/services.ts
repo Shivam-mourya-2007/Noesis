@@ -42,8 +42,23 @@ export const SERVICES_CONFIG = {
 
 export const SERVICES_META = {
   eyebrow: '01 / SERVICES',
-  heading: 'WHAT WE EDIT'
+  heading: 'NOESIS at a glance.',
+  copy: 'Edits built to hold attention, from long-form videos to podcasts and business films.'
 } as const;
+
+export interface ServiceStat {
+  value: number;
+  suffix: string;
+  label: string;
+}
+
+// PLACEHOLDER DATA - replace with client figures before launch
+export const SERVICES_GLANCE_STATS: readonly ServiceStat[] = [
+  { value: 150, suffix: '+', label: 'Videos edited' },
+  { value: 10, suffix: 'M+', label: 'Views' },
+  { value: 40, suffix: '+', label: 'Clients' },
+  { value: 48, suffix: ' hr', label: 'Average turnaround' }
+];
 
 export const SHORTS_REELS_META = {
   label: 'Shorts & Reels',

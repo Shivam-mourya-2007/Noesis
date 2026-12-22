@@ -4,6 +4,8 @@ import type Lenis from 'lenis';
 import {
   SERVICES,
   SERVICES_CONFIG,
+  SERVICES_GLANCE_STATS,
+  SERVICES_META,
   SHORTS_REELS_META,
   extractYouTubeId,
   getYouTubeThumbUrl,
@@ -172,6 +174,102 @@ export function initServicesShowcase(
   const shortsReelsServices = SERVICES_CONFIG.showShortsReels
     ? SERVICES.filter((s) => s.block === 'shortsReels')
     : [];
+
+  // Render "NOESIS at a glance." stats block
+  const glanceEl =
+    container.parentElement?.querySelector<HTMLElement>('#servicesGlance') ??
+    document.getElementById('servicesGlance');
+  let glanceObserver: IntersectionObserver | null = null;
+  let glanceRafId: number | null = null;
+
+  if (glanceEl) {
+    glanceEl.innerHTML = `
+      <div class="services-glance-top">
+        <div class="services-glance-head">
+          <p class="section-eyebrow" id="servicesEyebrow">${SERVICES_META.eyebrow}</p>
+          <h2 class="services-glance-heading" id="servicesHeading">${SERVICES_META.heading}</h2>
+        </div>
+        <p class="services-glance-copy">${SERVICES_META.copy}</p>
+      </div>
+      <div class="services-glance-grid">
+        ${SERVICES_GLANCE_STATS.map(
+          (stat) => `
+            <div class="services-glance-stat">
+              <span class="services-glance-divider" aria-hidden="true"></span>
+              <div class="services-glance-value">
+                <span class="sr-only">${stat.value}${stat.suffix}</span>
+                <span class="services-glance-num" aria-hidden="true">${reducedMotion ? stat.value : 0}</span><span class="services-glance-suffix" aria-hidden="true">${stat.suffix}</span>
+              </div>
+              <p class="services-glance-label">${stat.label}</p>
+            </div>
+          `.trim()
+        ).join('')}
+      </div>
+    `.trim();
+
+    const glanceGrid = glanceEl.querySelector<HTMLElement>('.services-glance-grid');
+    const dividers = Array.from(glanceEl.querySelectorAll<HTMLElement>('.services-glance-divider'));
+    const statCols = Array.from(glanceEl.querySelectorAll<HTMLElement>('.services-glance-stat'));
+    const numEls = Array.from(glanceEl.querySelectorAll<HTMLElement>('.services-glance-num'));
+
+    if (!reducedMotion && glanceGrid) {
+      gsap.set(dividers, { scaleX: 0 });
+      gsap.set(statCols, { y: 18, opacity: 0 });
+
+      const runGlanceAnimation = () => {
+        gsap.to(dividers, {
+          scaleX: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'power3.out'
+        });
+        gsap.to(statCols, {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power2.out'
+        });
+
+        const durationMs = 1600;
+        const startMs = performance.now();
+        const stepCount = (nowMs: number) => {
+          const t = Math.min(1, Math.max(0, (nowMs - startMs) / durationMs));
+          const eased = 1 - Math.pow(1 - t, 3);
+          numEls.forEach((el, idx) => {
+            const targetVal = SERVICES_GLANCE_STATS[idx]?.value ?? 0;
+            el.textContent = String(Math.round(targetVal * eased));
+          });
+          if (t < 1) {
+            glanceRafId = requestAnimationFrame(stepCount);
+          } else {
+            numEls.forEach((el, idx) => {
+              el.textContent = String(SERVICES_GLANCE_STATS[idx]?.value ?? 0);
+            });
+            glanceRafId = null;
+          }
+        };
+        glanceRafId = requestAnimationFrame(stepCount);
+      };
+
+      if ('IntersectionObserver' in window) {
+        glanceObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]?.isIntersecting) {
+              glanceObserver?.unobserve(glanceGrid);
+              glanceObserver?.disconnect();
+              glanceObserver = null;
+              runGlanceAnimation();
+            }
+          },
+          { threshold: 0.4 }
+        );
+        glanceObserver.observe(glanceGrid);
+      } else {
+        runGlanceAnimation();
+      }
+    }
+  }
 
   const mainHtml = `<div class="services-main-rows">${mainServices
     .map((item, i) => buildMainRowHtml(item, i))
@@ -775,8 +873,18 @@ export function initServicesShowcase(
     );
   }, container);
 
+  ScrollTrigger.refresh();
+
   return {
     destroy: () => {
+      if (glanceObserver) {
+        glanceObserver.disconnect();
+        glanceObserver = null;
+      }
+      if (glanceRafId !== null) {
+        cancelAnimationFrame(glanceRafId);
+        glanceRafId = null;
+      }
       if (refreshTimer !== null) {
         window.clearTimeout(refreshTimer);
         refreshTimer = null;

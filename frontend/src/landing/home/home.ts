@@ -25,7 +25,6 @@ import { HOME_LAYERS } from '../../home-layers.config';
 import { mountHomeLayers } from './home-markup';
 import homeContent from '../../../content/home.json';
 import noesisLogoUrl from '../../assets/noesis-logo.png';
-import { SERVICES_META } from '../../data/services';
 import { TESTIMONIALS, TESTIMONIALS_META } from '../../data/testimonials';
 
 interface StatEntry {
@@ -110,13 +109,6 @@ function populateContent(): void {
       )
       .join('');
   }
-
-  // Services
-  const servicesEyebrow = document.getElementById('servicesEyebrow');
-  const servicesHeading = document.getElementById('servicesHeading');
-
-  if (servicesEyebrow) servicesEyebrow.textContent = SERVICES_META.eyebrow;
-  if (servicesHeading) servicesHeading.textContent = SERVICES_META.heading;
 
   // Portfolio
   const portfolioEyebrow = document.getElementById('portfolioEyebrow');
