@@ -88,7 +88,13 @@ function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = 
         </span>
         <span class="service-play-word">REEL</span>
       </span>`
-    : '';
+    : `
+      <span class="service-video-hover-scrim" aria-hidden="true"></span>
+      <span class="service-play-circle" aria-hidden="true">
+        <svg class="service-play-circle-icon" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true">
+          <polygon points="3,1.5 14.5,9 3,16.5" />
+        </svg>
+      </span>`;
 
   return `
     <button
@@ -334,14 +340,69 @@ export function initServicesShowcase(
     }
   });
 
-  // Hover tilt + magnetic play pill (desktop fine pointer only)
+  // Hover tilt + cursor-following play circle (desktop fine pointer only)
   const hoverCleanups: Array<() => void> = [];
   const resetHoverMap = new WeakMap<HTMLElement, () => void>();
+  let activeHoverBox: HTMLButtonElement | null = null;
+  let activeCircle: HTMLElement | null = null;
+  let lastClientX = -9999;
+  let lastClientY = -9999;
+  let curCircleX = 0;
+  let curCircleY = 0;
+  let circleTickerAttached = false;
+  const CIRCLE_RADIUS = 42; // half of 84px play circle
+
+  const clampCirclePos = (box: HTMLElement, clientX: number, clientY: number) => {
+    const rect = box.getBoundingClientRect();
+    const minX = Math.min(CIRCLE_RADIUS, rect.width * 0.5);
+    const maxX = Math.max(minX, rect.width - CIRCLE_RADIUS);
+    const minY = Math.min(CIRCLE_RADIUS, rect.height * 0.5);
+    const maxY = Math.max(minY, rect.height - CIRCLE_RADIUS);
+    return {
+      rect,
+      x: Math.max(minX, Math.min(maxX, clientX - rect.left)),
+      y: Math.max(minY, Math.min(maxY, clientY - rect.top))
+    };
+  };
+
+  const onCircleTick = (): void => {
+    if (!activeHoverBox || !activeCircle) {
+      if (circleTickerAttached) {
+        gsap.ticker.remove(onCircleTick);
+        circleTickerAttached = false;
+      }
+      return;
+    }
+
+    const rect = activeHoverBox.getBoundingClientRect();
+    // If the box scrolled away from under a still pointer, leave hover cleanly
+    if (
+      lastClientX < rect.left ||
+      lastClientX > rect.right ||
+      lastClientY < rect.top ||
+      lastClientY > rect.bottom
+    ) {
+      resetHoverMap.get(activeHoverBox)?.();
+      return;
+    }
+
+    const minX = Math.min(CIRCLE_RADIUS, rect.width * 0.5);
+    const maxX = Math.max(minX, rect.width - CIRCLE_RADIUS);
+    const minY = Math.min(CIRCLE_RADIUS, rect.height * 0.5);
+    const maxY = Math.max(minY, rect.height - CIRCLE_RADIUS);
+    const targetX = Math.max(minX, Math.min(maxX, lastClientX - rect.left));
+    const targetY = Math.max(minY, Math.min(maxY, lastClientY - rect.top));
+
+    curCircleX += (targetX - curCircleX) * 0.2;
+    curCircleY += (targetY - curCircleY) * 0.2;
+    gsap.set(activeCircle, { x: curCircleX, y: curCircleY });
+  };
 
   if (finePointer && !reducedMotion) {
     const boxes = container.querySelectorAll<HTMLButtonElement>('.service-video-box');
     boxes.forEach((box) => {
       const pill = box.querySelector<HTMLElement>('.service-play-pill');
+      const playCircle = box.querySelector<HTMLElement>('.service-play-circle');
       const isShorts = box.classList.contains('shorts-card-box');
 
       const rxTo = gsap.quickTo(box, 'rotationX', { duration: 0.35, ease: 'power3.out' });
@@ -363,16 +424,59 @@ export function initServicesShowcase(
         pillXTo?.(0);
         pillYTo?.(0);
         box.classList.remove('is-hovered');
+        if (activeHoverBox === box) {
+          activeHoverBox = null;
+          activeCircle = null;
+          document.documentElement.classList.remove('service-video-hover');
+          if (circleTickerAttached) {
+            gsap.ticker.remove(onCircleTick);
+            circleTickerAttached = false;
+          }
+        }
+        if (playCircle) {
+          gsap.to(playCircle, {
+            scale: 0,
+            duration: 0.2,
+            ease: 'power2.in',
+            overwrite: 'auto'
+          });
+        }
       };
 
       resetHoverMap.set(box, resetHover);
 
-      const onEnter = (): void => {
+      const onEnter = (e: PointerEvent): void => {
         box.classList.add('is-hovered');
         yTo?.(-12);
+
+        if (playCircle) {
+          lastClientX = e.clientX;
+          lastClientY = e.clientY;
+          const pos = clampCirclePos(box, e.clientX, e.clientY);
+          curCircleX = pos.x;
+          curCircleY = pos.y;
+          activeHoverBox = box;
+          activeCircle = playCircle;
+          document.documentElement.classList.add('service-video-hover');
+
+          gsap.set(playCircle, { x: curCircleX, y: curCircleY });
+          gsap.to(playCircle, {
+            scale: 1,
+            duration: 0.24,
+            ease: 'back.out(1.4)',
+            overwrite: 'auto'
+          });
+
+          if (!circleTickerAttached) {
+            gsap.ticker.add(onCircleTick);
+            circleTickerAttached = true;
+          }
+        }
       };
 
       const onMove = (e: PointerEvent): void => {
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
         const rect = box.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
@@ -393,6 +497,14 @@ export function initServicesShowcase(
         box.removeEventListener('pointermove', onMove);
         box.removeEventListener('pointerleave', resetHover);
       });
+    });
+
+    hoverCleanups.push(() => {
+      document.documentElement.classList.remove('service-video-hover');
+      if (circleTickerAttached) {
+        gsap.ticker.remove(onCircleTick);
+        circleTickerAttached = false;
+      }
     });
   }
 
@@ -464,6 +576,7 @@ export function initServicesShowcase(
   ): void => {
     if (!videoId || modalBackdrop) return;
     resetHoverMap.get(trigger)?.();
+    document.documentElement.classList.remove('service-video-hover');
     gsap.set(trigger, { rotationX: 0, rotationY: 0, y: 0 });
     activeTrigger = trigger;
 
@@ -742,7 +855,7 @@ export function initServicesShowcase(
           if (titleEl) {
             tl.fromTo(
               titleEl,
-              { yPercent: 110 },
+              { yPercent: 135 },
               { yPercent: 0, duration: 0.9, ease: 'power4.out' },
               0.35
             );
