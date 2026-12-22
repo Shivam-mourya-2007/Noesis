@@ -91,9 +91,7 @@ function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = 
     : `
       <span class="service-video-hover-scrim" aria-hidden="true"></span>
       <span class="service-play-circle" aria-hidden="true">
-        <svg class="service-play-circle-icon" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true">
-          <polygon points="3,1.5 14.5,9 3,16.5" />
-        </svg>
+        <span class="service-play-circle-text">PLAY</span>
       </span>`;
 
   return `
@@ -531,7 +529,7 @@ export function initServicesShowcase(
       backdrop.remove();
       modalBackdrop = null;
       isClosing = false;
-      document.documentElement.classList.remove('service-modal-open');
+      document.documentElement.classList.remove('service-modal-open', 'service-modal-iframe-hover');
       document.body.style.overflow = '';
       if (lenis) {
         lenis.start();
@@ -613,23 +611,32 @@ export function initServicesShowcase(
     modalBackdrop = backdrop;
 
     const mountIframe = (): void => {
-      if (!modalBackdrop) return;
+      if (!modalBackdrop || box.querySelector('iframe')) return;
+      box.style.clipPath = 'none';
       const iframe = document.createElement('iframe');
       iframe.className = 'service-modal-iframe';
       iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
       iframe.title = `${title} YouTube video player`;
-      iframe.allow =
-        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
+      iframe.addEventListener('pointerenter', () => {
+        document.documentElement.classList.add('service-modal-iframe-hover');
+      });
+      iframe.addEventListener('pointerleave', () => {
+        document.documentElement.classList.remove('service-modal-iframe-hover');
+      });
       box.appendChild(iframe);
       closeBtn.focus({ preventScroll: true });
     };
+
+    mountIframe();
 
     if (reducedMotion) {
       gsap.fromTo(
         backdrop,
         { opacity: 0 },
-        { opacity: 1, duration: 0.22, ease: 'power1.out', onComplete: mountIframe }
+        { opacity: 1, duration: 0.22, ease: 'power1.out' }
       );
     } else {
       gsap.fromTo(
@@ -646,7 +653,10 @@ export function initServicesShowcase(
           opacity: 1,
           duration: 0.42,
           ease: 'power3.out',
-          onComplete: mountIframe
+          onComplete: () => {
+            gsap.set(box, { clearProps: 'transform,clipPath,opacity' });
+            box.style.willChange = 'auto';
+          }
         }
       );
     }

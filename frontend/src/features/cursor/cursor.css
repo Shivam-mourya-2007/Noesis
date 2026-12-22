@@ -4,17 +4,7 @@ html.has-custom-cursor * {
   cursor: none !important;
 }
 
-html.has-custom-cursor.service-modal-open,
-html.has-custom-cursor.service-modal-open body,
-html.has-custom-cursor.service-modal-open * {
-  cursor: auto !important;
-}
-
-html.has-custom-cursor.service-modal-open .service-modal-close {
-  cursor: pointer !important;
-}
-
-html.has-custom-cursor.service-modal-open .custom-cursor-layer,
+html.has-custom-cursor.service-modal-iframe-hover .custom-cursor-layer,
 html.has-custom-cursor.service-video-hover .custom-cursor-layer {
   opacity: 0 !important;
 }
