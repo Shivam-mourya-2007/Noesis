@@ -849,7 +849,7 @@ async function initIntro(): Promise<void> {
     });
 
     if (prefersReducedMotion || (isIntroSeen() && !shouldForceReplay())) {
-      preloader.finish();
+      await preloader.completeWithoutWriting(prefersReducedMotion);
       void initEnabledLayers(ribbonController);
       showFinalState(stage, wordmarkData);
       return;
@@ -873,7 +873,7 @@ async function initIntro(): Promise<void> {
       }
 
       if (urlParams.has('transition')) {
-        preloader.finish();
+        await preloader.completeWithoutWriting(prefersReducedMotion);
         void initEnabledLayers(ribbonController);
         playTransitionOnly(stage, wordmarkData);
         return;
