@@ -1,10 +1,21 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import macbookUrl from '../../assets/models/macbook.glb?url';
 import { drawEditorScreen } from './screen-ui';
 import type { PerformanceTier } from './tier';
+
+let cachedGltfPromise: Promise<GLTF> | null = null;
+
+export function preloadMacbookAsset(): Promise<GLTF> {
+  if (!cachedGltfPromise) {
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    cachedGltfPromise = loader.loadAsync(macbookUrl);
+  }
+  return cachedGltfPromise;
+}
 
 export interface MacbookStageOptions {
   canvas: HTMLCanvasElement;
@@ -336,11 +347,9 @@ export function createMacbookStage(
   };
   canvas.addEventListener('webglcontextlost', onContextLost);
 
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load(macbookUrl, (gltf) => {
+  void preloadMacbookAsset().then((gltf) => {
     if (destroyed) return;
-    modelRoot = gltf.scene;
+    modelRoot = gltf.scene.clone(true);
     lidNode = modelRoot.getObjectByName('lid') ?? null;
     const screenNode = modelRoot.getObjectByName('screen');
     if (screenNode && screenNode instanceof THREE.Mesh) {
