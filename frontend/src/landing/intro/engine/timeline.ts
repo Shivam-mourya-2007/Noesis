@@ -235,10 +235,16 @@ export function playTransitionOnly(
   return tl;
 }
 
+export interface WritingCallbacks {
+  onWritingProgress?: (progress: number) => void;
+  onWritingComplete?: () => void;
+}
+
 export function createWritingTimeline(
   stage: SVGSVGElement,
   data: WordmarkData,
-  filterGlyphs?: number[]
+  filterGlyphs?: number[],
+  callbacks?: WritingCallbacks
 ): gsap.core.Timeline {
   if (activeTimeline) {
     activeTimeline.kill();
@@ -292,8 +298,17 @@ export function createWritingTimeline(
     tl.add(drawStroke(brush));
   });
 
+  const writingEndTime = Math.max(0.001, tl.duration());
+  if (callbacks?.onWritingProgress) {
+    tl.eventCallback('onUpdate', () => {
+      const p = Math.min(1, Math.max(0, tl.time() / writingEndTime));
+      callbacks.onWritingProgress?.(p);
+    });
+  }
+
   // 4. COMPLETED
   tl.add(() => {
+    callbacks?.onWritingComplete?.();
     setState(STATE.COMPLETED);
     const glyphsEl = stage.querySelector('#glyphs');
     if (glyphsEl) {
