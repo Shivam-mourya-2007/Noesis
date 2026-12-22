@@ -14,7 +14,8 @@ html.has-custom-cursor.service-modal-open .service-modal-close {
   cursor: pointer !important;
 }
 
-html.has-custom-cursor.service-modal-open .custom-cursor-layer {
+html.has-custom-cursor.service-modal-open .custom-cursor-layer,
+html.has-custom-cursor.service-video-hover .custom-cursor-layer {
   opacity: 0 !important;
 }
 

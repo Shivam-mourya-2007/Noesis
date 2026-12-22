@@ -230,6 +230,17 @@ export function initCursorAura(): CursorAuraController {
   function onPointerMove(e: PointerEvent): void {
     if (!isPortfolioReady || isMenuOpen || isTabHidden) return;
 
+    if (
+      document.documentElement.classList.contains('service-video-hover') ||
+      document.documentElement.classList.contains('service-modal-open')
+    ) {
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      hasLastPointer = true;
+      if (activeCount > 0) clearParticles();
+      return;
+    }
+
     if (!hasLastPointer) {
       hasLastPointer = true;
       lastPointerX = e.clientX;

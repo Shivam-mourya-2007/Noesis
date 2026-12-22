@@ -177,6 +177,72 @@
   transform: scale(1.03);
 }
 
+.service-video-hover-scrim {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.services-main-rows .service-video-box:hover .service-video-hover-scrim,
+.services-main-rows .service-video-box:focus-visible .service-video-hover-scrim {
+  opacity: 1;
+}
+
+.service-play-circle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  margin-top: -42px;
+  border-radius: 50%;
+  background-color: rgba(255, 107, 107, 0.9);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform: scale(0);
+  transform-origin: center center;
+  will-change: transform;
+  z-index: 3;
+}
+
+.service-play-circle-icon {
+  width: 22px;
+  height: 24px;
+  margin-left: 3px;
+  display: block;
+}
+
+.services-main-rows .service-video-box:focus-visible .service-play-circle {
+  left: 50%;
+  top: 50%;
+  transform: scale(1);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .service-play-circle {
+    left: 50%;
+    top: 50%;
+    width: 56px;
+    height: 56px;
+    margin-left: -28px;
+    margin-top: -28px;
+    transform: scale(1);
+  }
+
+  .service-play-circle-icon {
+    width: 16px;
+    height: 18px;
+    margin-left: 2px;
+  }
+}
+
 .service-video-thumb {
   position: absolute;
   inset: 0;
@@ -297,7 +363,8 @@
 
 .service-title-mask {
   overflow: hidden;
-  padding-bottom: 0.06em;
+  padding-bottom: clamp(12px, 1vw, 20px);
+  margin-bottom: calc(-1 * clamp(12px, 1vw, 20px));
 }
 
 .service-row-title {
@@ -309,8 +376,7 @@
   letter-spacing: -0.01em;
   text-transform: none;
   color: #F2F2F2;
-  margin: 0 0 -0.2em;
-  padding-bottom: 0.2em;
+  margin: 0;
 }
 
 .service-row-desc {
@@ -697,6 +763,24 @@
 
   .services-main-rows .service-video-box:hover .service-video-thumb-wrap {
     transform: none;
+  }
+
+  .service-video-hover-scrim {
+    transition: none;
+  }
+
+  .service-play-circle {
+    left: 50%;
+    top: 50%;
+    transform: scale(1);
+    opacity: 0;
+    transition: none;
+    will-change: auto;
+  }
+
+  .services-main-rows .service-video-box:hover .service-play-circle,
+  .services-main-rows .service-video-box:focus-visible .service-play-circle {
+    opacity: 1;
   }
 
   .service-pill-water-back {
