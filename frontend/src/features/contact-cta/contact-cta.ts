@@ -47,7 +47,6 @@ export function initContactCta(
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Populate Contact copy
-  const eyebrowText = document.getElementById('contactEyebrowText');
   const headlinePrefix = document.getElementById('contactHeadlinePrefix');
   const headlineUnderline = document.getElementById('contactHeadlineUnderline');
   const subtitle = document.getElementById('contactSubtitle');
@@ -56,7 +55,6 @@ export function initContactCta(
   const secondaryBtn = document.getElementById('contactSecondaryBtn') as HTMLAnchorElement | null;
   const secondaryLabel = document.getElementById('contactSecondaryLabel');
 
-  if (eyebrowText) eyebrowText.textContent = contactConfig.eyebrow;
   if (headlinePrefix) headlinePrefix.textContent = contactConfig.headlinePrefix;
   if (headlineUnderline) headlineUnderline.textContent = contactConfig.headlineUnderline;
   if (subtitle) subtitle.textContent = contactConfig.subtitle;
@@ -109,7 +107,7 @@ export function initContactCta(
     if (underlinePath) underlinePath.style.strokeDashoffset = '0';
   } else {
     const items = gsap.utils.toArray<HTMLElement>(
-      '#contactEyebrow, #contactHeadline, #contactSubtitle, #contactCtaRow'
+      '#contactHeadline, #contactSubtitle, #contactCtaRow'
     );
     const tl = gsap.timeline({
       scrollTrigger: {
