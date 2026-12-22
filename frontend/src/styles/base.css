@@ -1,3 +1,23 @@
+html.is-preloading,
+html.is-preloading body {
+  overflow: hidden !important;
+  height: 100dvh !important;
+}
+
+.preloader.is-writing {
+  background-color: transparent !important;
+  pointer-events: none !important;
+}
+
+.preloader.is-writing .preloader-track {
+  opacity: 0;
+}
+
+.preloader.is-done {
+  opacity: 0;
+  pointer-events: none !important;
+}
+
 :root {
   --page-bg: #121212;
 }
