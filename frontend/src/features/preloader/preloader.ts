@@ -6,8 +6,10 @@ export interface PreloadResult {
 }
 
 export interface PreloaderHandle {
-  /** Updates the counter & bar during the 80..100 writing phase (p in 0..1) */
+  /** Updates the counter during the 80..100 writing phase (p in 0..1) */
   setWritingProgress: (p: number) => void;
+  /** Completes 80..100 while preloader stays opaque (for reloads / reduced motion), then finishes */
+  completeWithoutWriting: (reducedMotion: boolean) => Promise<void>;
   /** Fades out and removes the loader elements at 100 and unlocks preloading scroll */
   finish: () => void;
   /** Cleans up timers and rAF */
@@ -37,34 +39,26 @@ function preloadImage(src: string): Promise<void> {
   });
 }
 
-async function preloadFonts(): Promise<void> {
-  if (!('fonts' in document)) return;
-  const families = [
-    '400 1em "Black Ops One"',
-    '400 1em "Inter"',
-    '900 1em "Inter"',
-    'italic 400 1em "Instrument Serif"',
-    'italic 400 1em "DM Serif Display"'
-  ];
-  await Promise.allSettled(families.map((f) => document.fonts.load(f)));
-  await document.fonts.ready;
-}
+const FONT_FAMILIES = [
+  { name: 'font-black-ops', descriptor: '400 1em "Black Ops One"' },
+  { name: 'font-inter-400', descriptor: '400 1em "Inter"' },
+  { name: 'font-inter-900', descriptor: '900 1em "Inter"' },
+  { name: 'font-instrument-serif', descriptor: 'italic 400 1em "Instrument Serif"' },
+  { name: 'font-dm-serif', descriptor: 'italic 400 1em "DM Serif Display"' }
+];
 
 export function createPreloaderUI(): PreloaderHandle {
   const root = document.getElementById('preloader');
-  const bar = document.getElementById('preloaderBar');
   const counter = document.getElementById('preloaderCounter');
 
   let currentValue = 0;
   let finished = false;
   let finishTimer: number | null = null;
+  let completeRafId: number | null = null;
 
   const renderValue = (val: number) => {
     const clamped = Math.min(100, Math.max(currentValue, val));
     currentValue = clamped;
-    if (bar) {
-      bar.style.transform = `scaleX(${clamped / 100})`;
-    }
     if (counter) {
       counter.textContent = formatCounter(clamped);
     }
@@ -87,6 +81,10 @@ export function createPreloaderUI(): PreloaderHandle {
   const finish = () => {
     if (finished) return;
     finished = true;
+    if (completeRafId !== null) {
+      cancelAnimationFrame(completeRafId);
+      completeRafId = null;
+    }
     renderValue(100);
     root?.classList.add('is-done');
     document.documentElement.classList.remove('is-preloading');
@@ -96,7 +94,46 @@ export function createPreloaderUI(): PreloaderHandle {
     }, 320);
   };
 
+  const completeWithoutWriting = async (reducedMotion: boolean): Promise<void> => {
+    if (finished) return;
+    if (reducedMotion || currentValue >= 100) {
+      renderValue(100);
+      finish();
+      return;
+    }
+
+    const startVal = currentValue;
+    const startTime = performance.now();
+    const durationMs = 280;
+
+    await new Promise<void>((resolve) => {
+      const step = () => {
+        if (finished) {
+          completeRafId = null;
+          resolve();
+          return;
+        }
+        const t = Math.min(1, (performance.now() - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 2);
+        renderValue(startVal + (100 - startVal) * eased);
+        if (t >= 1) {
+          completeRafId = null;
+          resolve();
+          return;
+        }
+        completeRafId = requestAnimationFrame(step);
+      };
+      completeRafId = requestAnimationFrame(step);
+    });
+
+    finish();
+  };
+
   const destroy = () => {
+    if (completeRafId !== null) {
+      cancelAnimationFrame(completeRafId);
+      completeRafId = null;
+    }
     if (finishTimer !== null) {
       window.clearTimeout(finishTimer);
       finishTimer = null;
@@ -107,9 +144,10 @@ export function createPreloaderUI(): PreloaderHandle {
 
   return {
     setWritingProgress,
+    completeWithoutWriting,
     finish,
     destroy,
-    ...( { _renderValue: renderValue, _enterWritingPhase: enterWritingPhase } as Record<string, unknown> )
+    ...( { _renderValue: renderValue } as Record<string, unknown> )
   };
 }
 
@@ -119,10 +157,8 @@ export async function runAssetPreloader(
 ): Promise<PreloadResult> {
   const internal = ui as PreloaderHandle & {
     _renderValue?: (v: number) => void;
-    _enterWritingPhase?: () => void;
   };
   const renderValue = internal._renderValue ?? (() => {});
-  const enterWritingPhase = internal._enterWritingPhase ?? (() => {});
 
   const startMs = performance.now();
   let targetProgress = 0;
@@ -136,49 +172,53 @@ export async function runAssetPreloader(
     run: () => Promise<void>;
   }
 
-  const tasks: TrackedTask[] = [
-    {
-      name: 'fonts',
-      weight: 15,
-      run: preloadFonts
-    }
-  ];
+  const tasks: TrackedTask[] = [];
 
-  // Key UI & cursor images
+  if ('fonts' in document) {
+    for (const font of FONT_FAMILIES) {
+      tasks.push({
+        name: font.name,
+        weight: 3,
+        run: async () => {
+          await document.fonts.load(font.descriptor);
+        }
+      });
+    }
+  }
+
+  // Key UI & cursor images (tracked individually)
   const imageUrls: Array<{ name: string; src: string }> = [
     { name: 'chrome-cursor-64', src: '/cursor/chrome-cursor-64.png' },
     { name: 'chrome-cursor-96', src: '/cursor/chrome-cursor-96.png' }
   ];
 
-  if (HOME_LAYERS.hero) {
-    const logoMod = await import('../../assets/noesis-logo.png');
-    imageUrls.push({ name: 'noesis-logo', src: logoMod.default });
-  }
-  if (HOME_LAYERS.startProject) {
-    const crowdMod = await import('../../assets/crowd/crowd-sheet.png');
-    imageUrls.push({ name: 'crowd-sheet', src: crowdMod.default });
-  }
+  const [logoMod, crowdMod, ribbonImgMod] = await Promise.all([
+    HOME_LAYERS.hero ? import('../../assets/noesis-logo.png') : Promise.resolve(null),
+    HOME_LAYERS.startProject ? import('../../assets/crowd/crowd-sheet.png') : Promise.resolve(null),
+    HOME_LAYERS.ribbon ? import('../../assets/ribbon-silver.webp') : Promise.resolve(null)
+  ]);
 
-  tasks.push({
-    name: 'images',
-    weight: 15,
-    run: async () => {
-      await Promise.all(
-        imageUrls.map((item) =>
-          preloadImage(item.src).catch((err) => {
-            console.warn(`[preloader] Asset failed (${item.name}):`, err);
-          })
-        )
-      );
-    }
-  });
+  if (logoMod) imageUrls.push({ name: 'noesis-logo', src: logoMod.default });
+  if (crowdMod) imageUrls.push({ name: 'crowd-sheet', src: crowdMod.default });
+  if (ribbonImgMod) imageUrls.push({ name: 'ribbon-silver', src: ribbonImgMod.default });
+
+  for (const item of imageUrls) {
+    tasks.push({
+      name: item.name,
+      weight: 4,
+      run: () =>
+        preloadImage(item.src).catch((err) => {
+          console.warn(`[preloader] Asset failed (${item.name}):`, err);
+        })
+    });
+  }
 
   if (HOME_LAYERS.ribbon) {
     const ribbonContainer = document.getElementById('homeRibbonContainer');
     if (ribbonContainer) {
       tasks.push({
         name: 'ribbon-webgl',
-        weight: 40,
+        weight: 35,
         run: async () => {
           const { initRibbon } = await import('../ribbon');
           ribbonController = initRibbon(ribbonContainer, { startPaused: true });
@@ -193,19 +233,22 @@ export async function runAssetPreloader(
     const { getTier } = await import('../about-process/tier');
     const tier = getTier();
     if (tier === 'static') {
-      tasks.push({
-        name: 'macbook-posters',
-        weight: 30,
-        run: async () => {
-          const mods = await Promise.all([
-            import('../../assets/about/posters/poster-0.webp?url'),
-            import('../../assets/about/posters/poster-1.webp?url'),
-            import('../../assets/about/posters/poster-2.webp?url'),
-            import('../../assets/about/posters/poster-3.webp?url'),
-            import('../../assets/about/posters/poster-4.webp?url')
-          ]);
-          await Promise.all(mods.map((m) => preloadImage(m.default)));
-        }
+      const posterImports = [
+        () => import('../../assets/about/posters/poster-0.webp?url'),
+        () => import('../../assets/about/posters/poster-1.webp?url'),
+        () => import('../../assets/about/posters/poster-2.webp?url'),
+        () => import('../../assets/about/posters/poster-3.webp?url'),
+        () => import('../../assets/about/posters/poster-4.webp?url')
+      ];
+      posterImports.forEach((loadPoster, idx) => {
+        tasks.push({
+          name: `macbook-poster-${idx}`,
+          weight: 6,
+          run: async () => {
+            const mod = await loadPoster();
+            await preloadImage(mod.default);
+          }
+        });
       });
     } else {
       tasks.push({
@@ -234,6 +277,10 @@ export async function runAssetPreloader(
           pendingNames.delete(task.name);
           completedWeight += task.weight;
           targetProgress = Math.min(80, (completedWeight / totalWeight) * 80);
+          if (reducedMotion) {
+            displayedProgress = Math.max(displayedProgress, targetProgress);
+            renderValue(displayedProgress);
+          }
         })
     )
   );
@@ -265,13 +312,11 @@ export async function runAssetPreloader(
 
     const tick = () => {
       const elapsed = performance.now() - startMs;
-      const minTimeCap = Math.min(80, (elapsed / MIN_PRELOAD_MS) * 80);
-      const effectiveTarget = Math.min(targetProgress, minTimeCap);
 
       if (reducedMotion) {
-        displayedProgress = Math.max(displayedProgress, effectiveTarget);
+        displayedProgress = Math.max(displayedProgress, targetProgress);
       } else {
-        const next = displayedProgress + (effectiveTarget - displayedProgress) * 0.14;
+        const next = displayedProgress + (targetProgress - displayedProgress) * 0.16;
         displayedProgress = Math.max(displayedProgress, next);
       }
 
@@ -295,6 +340,5 @@ export async function runAssetPreloader(
     rafId = null;
   }
 
-  enterWritingPhase();
   return { ribbonController };
 }
