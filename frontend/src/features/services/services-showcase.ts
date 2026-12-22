@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type Lenis from 'lenis';
 import {
   SERVICES,
+  SERVICES_CONFIG,
   SHORTS_REELS_META,
   extractYouTubeId,
   getYouTubeThumbUrl,
@@ -67,7 +68,7 @@ function buildMetaHtml(item: ServiceItem): string {
 }
 
 function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = false): string {
-  const videoId = extractYouTubeId(item.youtubeUrl);
+  const videoId = item.youtubeId || extractYouTubeId(item.youtubeUrl);
   const thumbUrl =
     item.thumbnailUrl?.trim() || (videoId ? getYouTubeThumbUrl(videoId, 'maxresdefault') : '');
   const cls = extraClass ? `service-video-box ${extraClass}` : 'service-video-box';
@@ -168,7 +169,9 @@ export function initServicesShowcase(
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   const mainServices = SERVICES.filter((s) => s.block === 'main');
-  const shortsReelsServices = SERVICES.filter((s) => s.block === 'shortsReels');
+  const shortsReelsServices = SERVICES_CONFIG.showShortsReels
+    ? SERVICES.filter((s) => s.block === 'shortsReels')
+    : [];
 
   const mainHtml = `<div class="services-main-rows">${mainServices
     .map((item, i) => buildMainRowHtml(item, i))
@@ -301,6 +304,7 @@ export function initServicesShowcase(
   let modalBackdrop: HTMLDivElement | null = null;
   let activeTrigger: HTMLButtonElement | null = null;
   let isClosing = false;
+  let savedScrollY = 0;
 
   const closeModal = (): void => {
     if (!modalBackdrop || isClosing) return;
@@ -317,8 +321,14 @@ export function initServicesShowcase(
       backdrop.remove();
       modalBackdrop = null;
       isClosing = false;
+      document.documentElement.classList.remove('service-modal-open');
       document.body.style.overflow = '';
-      lenis?.start();
+      if (lenis) {
+        lenis.start();
+        lenis.scrollTo(savedScrollY, { immediate: true });
+      } else {
+        window.scrollTo(0, savedScrollY);
+      }
       activeTrigger?.focus({ preventScroll: true });
       activeTrigger = null;
     };
@@ -359,8 +369,10 @@ export function initServicesShowcase(
     gsap.set(trigger, { rotationX: 0, rotationY: 0, y: 0 });
     activeTrigger = trigger;
 
+    savedScrollY = lenis ? lenis.scroll : window.scrollY;
     lenis?.stop();
     document.body.style.overflow = 'hidden';
+    document.documentElement.classList.add('service-modal-open');
 
     const backdrop = document.createElement('div');
     backdrop.className = 'service-modal-backdrop';
