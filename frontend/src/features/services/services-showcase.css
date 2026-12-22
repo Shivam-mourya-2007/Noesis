@@ -482,7 +482,7 @@
 .service-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 200;
   background-color: rgba(0, 0, 0, 0.84);
   backdrop-filter: blur(8px);
   display: flex;
@@ -522,7 +522,7 @@
   position: fixed;
   top: 20px;
   right: 20px;
-  z-index: 125;
+  z-index: 205;
   width: 44px;
   height: 44px;
   border-radius: 9999px;

@@ -24,6 +24,7 @@ export interface ServiceItem {
   block: ServiceBlock;
   title: string;
   description: string;
+  youtubeId: string;
   youtubeUrl: string;
   thumbnailUrl?: string;
   aspect: ServiceAspect;
@@ -34,6 +35,10 @@ export interface ServiceItem {
   quote?: string;
   metrics?: ServiceMetrics;
 }
+
+export const SERVICES_CONFIG = {
+  showShortsReels: false
+} as const;
 
 export const SERVICES_META = {
   eyebrow: '01 / SERVICES',
@@ -88,8 +93,8 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Long form',
     description:
       'Long videos rarely lose people at the start. They lose them in the slow middle. We go through every minute of yours, cut the drag, and add visuals wherever attention starts to slip, so people stay till the end.',
-    // PLACEHOLDER: mapped in order from provided YouTube URL list
-    youtubeUrl: 'https://www.youtube.com/watch?v=1flCTwGxd20',
+    youtubeId: 'Op0W5cyIklY',
+    youtubeUrl: 'https://www.youtube.com/watch?v=Op0W5cyIklY',
     thumbnailUrl: '',
     aspect: '16:9',
     creatorName: '',
@@ -106,8 +111,8 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Podcasts',
     description:
       'You recorded a great conversation. We make sure it looks and sounds like one: cameras that switch with the conversation, voices balanced, long pauses tightened, and the best moments pulled out as clips.',
-    // PLACEHOLDER: mapped in order from provided YouTube URL list
-    youtubeUrl: 'https://www.youtube.com/watch?v=1grNjZGguGY',
+    youtubeId: 'iKaMnHV94R0',
+    youtubeUrl: 'https://www.youtube.com/watch?v=iKaMnHV94R0',
     thumbnailUrl: '',
     aspect: '16:9',
     creatorName: '',
@@ -124,8 +129,8 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Business',
     description:
       "Your product makes sense to you. Your viewer needs to get it in seconds. We cut your story down to what matters and add callouts where words aren't enough, so people see why it's worth their time.",
-    // PLACEHOLDER: mapped in order from provided YouTube URL list
-    youtubeUrl: 'https://www.youtube.com/watch?v=QeGBy0F0amQ',
+    youtubeId: 'C-9y62kpPGY',
+    youtubeUrl: 'https://www.youtube.com/watch?v=C-9y62kpPGY',
     thumbnailUrl: '',
     aspect: '16:9',
     creatorName: '',
@@ -136,36 +141,16 @@ export const SERVICES: readonly ServiceItem[] = [
     metrics: {}
   },
   {
-    id: 'launch-films',
-    number: '04',
-    block: 'main',
-    title: 'Launch Films',
-    description:
-      'You only launch once. We build the film around that moment, with a hook that grabs, pacing that builds and sound that lands the reveal, so people remember what you announced.',
-    // PLACEHOLDER: mapped in order from provided YouTube URL list
-    youtubeUrl: 'https://www.youtube.com/watch?v=y81-bOLquXo',
-    thumbnailUrl: '',
-    aspect: '16:9',
-    creatorName: '',
-    creatorUrl: '',
-    tags: ['Trailer pacing', 'Title design', 'Sound & SFX'],
-    turnaround: '5–7 days',
-    quote: '',
-    metrics: {}
-  },
-  {
     id: 'shorts',
-    number: '05',
+    number: '04',
     block: 'shortsReels',
     title: 'SHORTS',
     description: 'Tight vertical edits built around clear visual hooks and brisk pacing.',
-    // PLACEHOLDER: demo link is horizontal
+    youtubeId: '5ncJkEgBT1g',
     youtubeUrl: 'https://www.youtube.com/watch?v=5ncJkEgBT1g',
-    // TODO: switch to '9:16' when replaced with a real vertical clip
     aspect: '16:9',
     creatorName: '',
     creatorUrl: '',
-    // PLACEHOLDER tags & turnaround
     tags: ['Hook Framing', 'Captions', 'Rhythm Cuts'],
     turnaround: '24–48 hours',
     quote: '',
@@ -173,17 +158,15 @@ export const SERVICES: readonly ServiceItem[] = [
   },
   {
     id: 'reels',
-    number: '06',
+    number: '05',
     block: 'shortsReels',
     title: 'REELS',
     description: 'Rhythm-driven short cuts tailored for social feeds and creator storytelling.',
-    // PLACEHOLDER: demo link is horizontal
+    youtubeId: 'O3SN1oLY9jw',
     youtubeUrl: 'https://www.youtube.com/watch?v=O3SN1oLY9jw',
-    // TODO: switch to '9:16' when replaced with a real vertical clip
     aspect: '16:9',
     creatorName: '',
     creatorUrl: '',
-    // PLACEHOLDER tags & turnaround
     tags: ['Cuts', 'Captions', 'Sound Design'],
     turnaround: '24–48 hours',
     quote: '',
