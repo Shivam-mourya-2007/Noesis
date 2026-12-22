@@ -9,7 +9,7 @@ html.is-preloading body {
   pointer-events: none !important;
 }
 
-.preloader.is-writing .preloader-track {
+.preloader.is-writing .preloader-row {
   opacity: 0;
 }
 
