@@ -15,7 +15,12 @@ import {
 import { computePlacement, FiberRenderer } from './render';
 import { FiberSimulation, type CursorSimState } from './sim';
 
+export interface RibbonOptions {
+  startPaused?: boolean;
+}
+
 export interface RibbonController {
+  ready: Promise<void>;
   destroy: () => void;
   setPaused: (paused: boolean) => void;
 }
@@ -66,9 +71,9 @@ function detectRenderableFloatType(gl: WebGL2RenderingContext): THREE.TextureDat
   return null;
 }
 
-export function initRibbon(container: HTMLElement): RibbonController {
+export function initRibbon(container: HTMLElement, options?: RibbonOptions): RibbonController {
   let disposed = false;
-  let externalPaused = false;
+  let externalPaused = Boolean(options?.startPaused);
   let pauseController: ((paused: boolean) => void) | null = null;
   let cleanupFn: (() => void) | null = null;
 
@@ -141,6 +146,11 @@ export function initRibbon(container: HTMLElement): RibbonController {
       },
       'all'
     );
+
+    if (typeof renderer.compileAsync === 'function') {
+      await renderer.compileAsync(fiberRenderer.scene, fiberRenderer.camera);
+      if (disposed) return;
+    }
 
     // Cursor state in image space
     const cursor: CursorSimState = {
@@ -429,14 +439,17 @@ export function initRibbon(container: HTMLElement): RibbonController {
       renderStaticFrame();
     } else if (!externalPaused) {
       wake();
+    } else {
+      renderStaticFrame();
     }
   };
 
-  void start().catch(() => {
+  const ready = start().catch(() => {
     // Fail quietly without breaking the rest of the page
   });
 
   return {
+    ready,
     setPaused: (paused: boolean) => {
       if (disposed || externalPaused === paused) return;
       externalPaused = paused;
