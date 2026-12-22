@@ -165,10 +165,6 @@ export function mountHomeLayers(
       <section class="site-section contact-section" id="contact" aria-labelledby="contactHeadline">
         <div class="contact-orb" aria-hidden="true"></div>
         <div class="contact-content">
-          <p class="contact-eyebrow" id="contactEyebrow">
-            <span class="contact-eyebrow-dot" aria-hidden="true"></span>
-            <span id="contactEyebrowText">05 / START A PROJECT</span>
-          </p>
           <h2 class="contact-headline" id="contactHeadline">
             <span id="contactHeadlinePrefix">READY TO TURN YOUR CONTENT INTO VIDEOS</span>
             <span class="contact-underline-wrap">
