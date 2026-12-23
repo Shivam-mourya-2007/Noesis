@@ -5,7 +5,7 @@ import {
   CROWD_BUBBLE_TIMING,
   type BubbleLinkItem,
   type CrowdBubbleItem
-} from '../../data/crowd-bubbles';
+} from '../../data/crowd-bubbles.data';
 import type { FrontWalkerPosition } from './crowd-canvas';
 
 export interface CrowdBubblesOptions {

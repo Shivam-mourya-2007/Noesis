@@ -3,20 +3,13 @@ import homeContent from '../../../content/home.json';
 import {
   initNavMenu,
   NAV_LINKS,
-  type NavLink,
   type NavMenuOptions,
   type NavMenuController
 } from '../../features/nav/nav-menu';
 
-export { NAV_LINKS, type NavLink, type NavMenuOptions, type NavMenuController };
-
 const DIAGONAL_ARROW_SVG = `<svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg>`;
 
 let activeNavMenu: NavMenuController | null = null;
-
-export function getNavMenu(): NavMenuController | null {
-  return activeNavMenu;
-}
 
 export function setActiveNavSection(sectionHash: string): void {
   const links = document.querySelectorAll<HTMLAnchorElement>('.header-pill-link');
