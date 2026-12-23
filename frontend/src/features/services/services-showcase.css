@@ -401,15 +401,19 @@
 
 .service-row-desc {
   font-family: var(--font-body);
-  font-size: clamp(16px, 1.05vw, 20px);
+  font-size: clamp(17px, calc(1.05vw + 1px), 21px);
   line-height: 1.55;
-  color: #A3A3A3;
+  color: #CFCAC6;
   max-width: 100%;
   margin: 0;
 }
 
 .service-tw-char {
   opacity: 0;
+}
+
+.service-tw-char.is-highlight {
+  color: #FF6B6B;
 }
 
 .service-tw-char.is-revealed {
