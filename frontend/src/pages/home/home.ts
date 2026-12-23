@@ -390,7 +390,13 @@ function initScrollExperience(
   };
 
   const getScrollOffset = (hash: string): number => {
-    if (hash === '#home' || hash === '#about' || hash === '#services' || hash === '#portfolio') {
+    if (hash === '#home') {
+      return 0;
+    }
+    if (window.innerWidth < 1140 && siteHeader) {
+      return -(Math.ceil(siteHeader.getBoundingClientRect().height) + 8);
+    }
+    if (hash === '#about' || hash === '#services' || hash === '#portfolio') {
       return 0;
     }
     return -72;
@@ -762,14 +768,13 @@ async function initEnabledLayers(preloadedRibbon: RibbonController | null = null
     });
   }
 
-  let aura: { setMenuOpen: (open: boolean) => void } | null = null;
   if (HOME_LAYERS.cursorAura) {
     const [{ initCustomCursor }, { initCursorAura }] = await Promise.all([
       import('../../features/cursor/cursor'),
       import('../../features/cursor/aura')
     ]);
     initCustomCursor({ waitForPortfolioState: true });
-    aura = initCursorAura();
+    initCursorAura();
   }
 
   let setActiveNavSectionFn: ((hash: string) => void) | undefined;
@@ -778,9 +783,7 @@ async function initEnabledLayers(preloadedRibbon: RibbonController | null = null
     setActiveNavSectionFn = headerMod.setActiveNavSection;
     headerMod.renderHeader('site-header', '/', {
       showHeader: HOME_LAYERS.header,
-      showScrollProgress: HOME_LAYERS.scrollProgress,
-      onOpen: () => aura?.setMenuOpen(true),
-      onClose: () => aura?.setMenuOpen(false)
+      showScrollProgress: HOME_LAYERS.scrollProgress
     });
   }
 
