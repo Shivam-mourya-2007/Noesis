@@ -127,19 +127,17 @@ function populateContent(): void {
         const hasPoster = Boolean(proj.poster);
         const hasVideo = Boolean(proj.video);
         const mediaHtml = hasPoster
-          ? `<img src="${proj.poster}" alt="${proj.title} — ${proj.category}" loading="lazy" />${
-              hasVideo
-                ? `<video src="${proj.video}" muted loop playsinline preload="none"></video>`
-                : ''
-            }`
+          ? `<img src="${proj.poster}" alt="${proj.title} — ${proj.category}" loading="lazy" />${hasVideo
+            ? `<video src="${proj.video}" muted loop playsinline preload="none"></video>`
+            : ''
+          }`
           : `<div class="project-placeholder">
               ${PLAY_ICON_SVG}
               <span>${homeContent.portfolio.placeholderLabel}</span>
-            </div>${
-              hasVideo
-                ? `<video src="${proj.video}" muted loop playsinline preload="none"></video>`
-                : ''
-            }`;
+            </div>${hasVideo
+            ? `<video src="${proj.video}" muted loop playsinline preload="none"></video>`
+            : ''
+          }`;
 
         return `
           <a class="project-card" href="${proj.href || '#contact'}">
@@ -199,7 +197,7 @@ function initPortfolioHoverVideo(): void {
     const video = card.querySelector<HTMLVideoElement>('video');
     if (!video) return;
     card.addEventListener('mouseenter', () => {
-      video.play().catch(() => {});
+      video.play().catch(() => { });
     });
     card.addEventListener('mouseleave', () => {
       video.pause();
@@ -791,7 +789,7 @@ async function initEnabledLayers(preloadedRibbon: RibbonController | null = null
     }
   }
 
-  let refreshScroll = () => {};
+  let refreshScroll = () => { };
   if (hasScrollLayers && ScrollTriggerPlugin) {
     const { default: LenisCtor } = await import('lenis');
     refreshScroll = initScrollExperience(

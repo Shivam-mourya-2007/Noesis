@@ -12,8 +12,6 @@
   height: 100dvh;
   z-index: 90;
   background: var(--nav-panel-bg);
-  clip-path: circle(0px at 100% 0%);
-  -webkit-clip-path: circle(0px at 100% 0%);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -54,15 +52,11 @@
   pointer-events: auto;
 }
 
-/* GSAP entrance target - initial hidden state in CSS (y = +30px) to prevent flash */
 .nav-menu-item {
   width: 100%;
   margin: 0;
   padding: 0;
   text-align: left;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(30px);
 }
 
 .nav-link {

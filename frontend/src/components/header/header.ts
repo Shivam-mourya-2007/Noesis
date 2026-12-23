@@ -2,15 +2,12 @@ import './header.css';
 import noesisLogoUrl from '../../assets/noesis-logo.png';
 import { WHATSAPP_URL } from '../../data/crowd-bubbles.data';
 import {
-  initNavMenu,
   NAV_LINKS,
-  type NavMenuOptions,
-  type NavMenuController
+  type NavLink,
+  type NavMenuOptions
 } from '../../features/nav/nav-menu';
 
 const DIAGONAL_ARROW_SVG = `<svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg>`;
-
-let activeNavMenu: NavMenuController | null = null;
 
 export function setActiveNavSection(sectionHash: string): void {
   const links = document.querySelectorAll<HTMLAnchorElement>('.header-pill-link');
@@ -34,20 +31,16 @@ function isLinkActive(href: string, currentPath: string): boolean {
 export interface RenderHeaderOptions extends NavMenuOptions {
   showHeader?: boolean;
   showScrollProgress?: boolean;
+  links?: NavLink[];
 }
 
 export function renderHeader(
   containerId = 'site-header',
   activePath?: string,
   options?: RenderHeaderOptions
-): NavMenuController | null {
+): null {
   const container = document.getElementById(containerId);
   if (!container) return null;
-
-  if (activeNavMenu) {
-    activeNavMenu.destroy();
-    activeNavMenu = null;
-  }
 
   const showHeader = options?.showHeader ?? true;
   const showScrollProgress = options?.showScrollProgress ?? true;
@@ -95,26 +88,10 @@ export function renderHeader(
           <span>CONTACT US</span>
           ${DIAGONAL_ARROW_SVG}
         </a>
-        <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-menu-panel">
-          <span class="nav-toggle-icon" aria-hidden="true">
-            <span class="nav-toggle-line line-top"></span>
-            <span class="nav-toggle-line line-bottom"></span>
-          </span>
-        </button>
       </div>
     </header>`
     : '';
 
   container.innerHTML = `${progressHtml}\n${headerHtml}`.trim();
-
-  if (!showHeader) {
-    return null;
-  }
-
-  activeNavMenu = initNavMenu(container, {
-    activePath: resolvedPath,
-    ...options
-  });
-
-  return activeNavMenu;
+  return null;
 }

@@ -1,4 +1,3 @@
-import gsap from 'gsap';
 import './nav-menu.css';
 import homeContent from '../../../content/home.json';
 
@@ -8,16 +7,6 @@ export interface NavLink {
 }
 
 export const NAV_LINKS: NavLink[] = homeContent.navLinks;
-
-export const NAV_ANIM = {
-  circleDuration: 1.1,
-  circleEase: "power3.inOut",
-  linkDuration: 0.9,
-  linkEase: "power3.out",
-  linkStagger: 0.15,
-  linkOffsetY: 30,
-  closeTimeScale: 1.2
-};
 
 export interface NavMenuOptions {
   onOpen?: () => void;
@@ -131,232 +120,96 @@ export function initNavMenu(
   const lineTop = btn.querySelector<HTMLElement>('.line-top');
   const lineBottom = btn.querySelector<HTMLElement>('.line-bottom');
   const navList = p.querySelector<HTMLElement>('.nav-list');
-  const linkItems = Array.from(p.querySelectorAll<HTMLElement>('.nav-menu-item'));
   const linkElements = Array.from(p.querySelectorAll<HTMLAnchorElement>('.nav-link'));
 
-  // Initial panel state: fully positioned at inset: 0, clipped to 0px at top-right corner
-  p.style.clipPath = 'circle(0px at 100% 0%)';
-  (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = 'circle(0px at 100% 0%)';
-  gsap.set(p, { visibility: 'hidden' });
-
-  // Initial link state: starting at y = +30px, autoAlpha = 0
-  gsap.set(linkItems, { y: NAV_ANIM.linkOffsetY, autoAlpha: 0, force3D: true });
-
-  if (lineTop && lineBottom) {
-    gsap.set(lineTop, { y: -4, rotate: 0 });
-    gsap.set(lineBottom, { y: 4, rotate: 0 });
-  }
+  p.style.visibility = 'hidden';
+  p.style.pointerEvents = 'none';
 
   let isOpen = false;
   let pendingNavigation: string | null = null;
-  let tl: gsap.core.Timeline | null = null;
 
-  function computeRadius(): number {
-    if (typeof window === 'undefined') return 2000;
-    return Math.hypot(window.innerWidth, window.innerHeight) + 2;
+  function setToggleIcon(open: boolean): void {
+    if (lineTop) {
+      lineTop.style.transform = open ? 'translateY(0) rotate(45deg)' : 'translateY(-4px)';
+    }
+    if (lineBottom) {
+      lineBottom.style.transform = open ? 'translateY(0) rotate(-45deg)' : 'translateY(4px)';
+    }
   }
 
-  function getElementDistance(el: HTMLElement): number {
-    const rect = el.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = window.innerWidth - cx;
-    const dy = cy;
-    return Math.hypot(dx, dy);
-  }
-
-  let logoDist = 0;
-  let btnDist = 0;
-
-  function updateDistances(): void {
-    if (siteLogo) logoDist = getElementDistance(siteLogo);
-    if (btn) btnDist = getElementDistance(btn);
-  }
-
-  function updateHeaderColors(currentRadius: number): void {
+  function updateHeaderColors(covered: boolean): void {
     if (siteLogo) {
-      const isCovered = currentRadius >= logoDist;
-      siteLogo.classList.toggle('is-inverted', isCovered);
-      siteLogo.setAttribute('data-nav-covered', isCovered ? 'true' : 'false');
+      siteLogo.classList.toggle('is-inverted', covered);
+      siteLogo.setAttribute('data-nav-covered', covered ? 'true' : 'false');
     }
     if (btn) {
-      const isCovered = currentRadius >= btnDist;
-      btn.classList.toggle('is-inverted', isCovered);
-      btn.setAttribute('data-nav-covered', isCovered ? 'true' : 'false');
+      btn.classList.toggle('is-inverted', covered);
+      btn.setAttribute('data-nav-covered', covered ? 'true' : 'false');
     }
   }
 
-  function buildTimeline(): gsap.core.Timeline {
-    updateDistances();
-    const maxR = computeRadius();
-    const circleState = { radius: 0 };
+  setToggleIcon(false);
 
-    const timeline = gsap.timeline({
-      paused: true,
-      onStart: () => {
-        navList?.classList.remove('is-ready');
-        p.style.willChange = 'clip-path';
-        p.style.visibility = 'visible';
-        p.style.pointerEvents = 'auto';
-        p.setAttribute('aria-hidden', 'false');
-        btn.setAttribute('aria-expanded', 'true');
-        btn.setAttribute('aria-label', 'Close navigation menu');
-        document.body.style.overflow = 'hidden';
-        onOpenHook?.();
-      },
-      onComplete: () => {
-        p.style.willChange = 'auto';
-        navList?.classList.add('is-ready');
-        // Set initial focus to first link for accessibility if keyboard focused
-        const firstLink = linkElements[0];
-        if (firstLink && document.activeElement === btn) {
-          firstLink.focus();
-        }
-      },
-      onReverseComplete: () => {
-        navList?.classList.remove('is-ready');
-        p.style.willChange = 'auto';
-        p.style.visibility = 'hidden';
-        p.style.pointerEvents = 'none';
-        p.setAttribute('aria-hidden', 'true');
-        btn.setAttribute('aria-expanded', 'false');
-        btn.setAttribute('aria-label', 'Open navigation menu');
-        document.body.style.overflow = '';
-        p.style.clipPath = 'circle(0px at 100% 0%)';
-        (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = 'circle(0px at 100% 0%)';
-        updateHeaderColors(0);
-        onCloseHook?.();
-
-        if (pendingNavigation) {
-          const dest = pendingNavigation;
-          pendingNavigation = null;
-          if (dest.startsWith('#')) {
-            if (document.querySelector(dest)) {
-              window.dispatchEvent(new CustomEvent('noesis:navigate-anchor', { detail: { href: dest } }));
-            } else {
-              window.location.href = `/${dest}`;
-            }
-          } else {
-            window.location.href = dest;
-          }
-        }
-      }
-    });
-
-    // Hamburger icon transforms to close "X"
-    if (lineTop && lineBottom) {
-      timeline.to(lineTop, { y: 0, rotate: 45, duration: 0.45, ease: 'power3.inOut' }, 0);
-      timeline.to(lineBottom, { y: 0, rotate: -45, duration: 0.45, ease: 'power3.inOut' }, 0);
-    }
-
-    // Stage 1: Circular clip-path reveal from top-right corner (0 to R px)
-    timeline.to(
-      circleState,
-      {
-        radius: maxR,
-        duration: NAV_ANIM.circleDuration,
-        ease: NAV_ANIM.circleEase,
-        onUpdate: () => {
-          const path = `circle(${circleState.radius}px at 100% 0%)`;
-          p.style.clipPath = path;
-          (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = path;
-          updateHeaderColors(circleState.radius);
-        }
-      },
-      0
-    );
-
-    // Stage 2: Links stagger in top to bottom from y = +30px to y = 0
-    // Starts ONLY after Stage 1 has completely finished (zero overlap)
-    timeline.to(
-      linkItems,
-      {
-        y: 0,
-        autoAlpha: 1,
-        duration: NAV_ANIM.linkDuration,
-        stagger: NAV_ANIM.linkStagger,
-        ease: NAV_ANIM.linkEase,
-        force3D: true
-      },
-      ">"
-    );
-
-    return timeline;
-  }
-
-  function getTimeline(): gsap.core.Timeline {
-    if (!tl) {
-      tl = buildTimeline();
-    }
-    return tl;
-  }
-
-  // Smoothness requirement: wait for document.fonts.ready so font metrics are stable before building
-  if (typeof document !== 'undefined' && 'fonts' in document) {
-    document.fonts.ready.then(() => {
-      if (!tl) {
-        tl = buildTimeline();
-      }
-    });
-  } else {
-    tl = buildTimeline();
-  }
-
-  // Handle window resize: recompute radius R and header element distances
   const handleResize = () => {
-    updateDistances();
-    if (!isOpen && !tl?.isActive()) {
-      if (tl) {
-        tl.kill();
-        tl = buildTimeline();
-      }
-    } else if (isOpen) {
-      const currentR = computeRadius();
-      const path = `circle(${currentR}px at 100% 0%)`;
-      p.style.clipPath = path;
-      (p.style as unknown as { webkitClipPath?: string }).webkitClipPath = path;
-      updateHeaderColors(currentR);
+    if (isOpen && window.innerWidth >= 1140) {
+      closeMenu();
     }
   };
   window.addEventListener('resize', handleResize, { signal });
 
   function openMenu() {
     if (isOpen) return;
-    const timeline = getTimeline();
-    if (timeline.isActive()) return;
 
     isOpen = true;
     pendingNavigation = null;
-    navList?.classList.remove('is-ready');
-    p.style.willChange = 'clip-path';
     p.style.visibility = 'visible';
     p.style.pointerEvents = 'auto';
     p.setAttribute('aria-hidden', 'false');
+    navList?.classList.add('is-ready');
     btn.setAttribute('aria-expanded', 'true');
     btn.setAttribute('aria-label', 'Close navigation menu');
     document.body.style.overflow = 'hidden';
+    setToggleIcon(true);
+    updateHeaderColors(true);
     onOpenHook?.();
 
-    timeline.timeScale(1);
-    timeline.play();
+    const firstLink = linkElements[0];
+    if (firstLink && document.activeElement === btn) {
+      firstLink.focus();
+    }
   }
 
   function closeMenu() {
     if (!isOpen) return;
-    const timeline = getTimeline();
 
     isOpen = false;
     navList?.classList.remove('is-ready');
-    p.style.willChange = 'clip-path';
+    p.style.visibility = 'hidden';
+    p.style.pointerEvents = 'none';
+    p.setAttribute('aria-hidden', 'true');
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'Open navigation menu');
+    document.body.style.overflow = '';
+    setToggleIcon(false);
+    updateHeaderColors(false);
+    onCloseHook?.();
 
-    timeline.timeScale(NAV_ANIM.closeTimeScale);
-    timeline.reverse();
+    if (pendingNavigation) {
+      const dest = pendingNavigation;
+      pendingNavigation = null;
+      if (dest.startsWith('#')) {
+        if (document.querySelector(dest)) {
+          window.dispatchEvent(new CustomEvent('noesis:navigate-anchor', { detail: { href: dest } }));
+        } else {
+          window.location.href = `/${dest}`;
+        }
+      } else {
+        window.location.href = dest;
+      }
+    }
   }
 
   function toggle() {
-    if (getTimeline().isActive()) return;
     if (isOpen) {
       closeMenu();
     } else {
@@ -366,12 +219,7 @@ export function initNavMenu(
 
   const handleToggleClick = (e: MouseEvent) => {
     e.preventDefault();
-    if (getTimeline().isActive()) return;
-    if (isOpen) {
-      closeMenu();
-    } else {
-      openMenu();
-    }
+    toggle();
   };
   btn.addEventListener('click', handleToggleClick, { signal });
 
@@ -463,10 +311,6 @@ export function initNavMenu(
       abortController.abort();
       if (activeAbortController === abortController) {
         activeAbortController = null;
-      }
-      if (tl) {
-        tl.kill();
-        tl = null;
       }
       if (p && p.parentElement) {
         p.parentElement.removeChild(p);
