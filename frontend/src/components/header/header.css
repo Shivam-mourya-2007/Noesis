@@ -181,7 +181,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 36px;
+  height: 44px;
   padding: 0 12px;
   border-radius: 9999px;
   background: var(--nav-bg-fallback);
@@ -290,8 +290,10 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 8px;
-  margin: -8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+  margin: -10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -301,6 +303,7 @@
   border-radius: 4px;
   outline: none;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: color 0.25s ease, opacity 0.2s ease;
 }
 

@@ -118,6 +118,10 @@
 
 /* Mobile (< 900px): Single-column full-width list, no laptop column, all steps readable */
 @media (max-width: 899px) {
+  .about-process {
+    padding: 56px 0;
+  }
+
   .about-process .process-step,
   .about-process .process-step.is-dimmed {
     opacity: 1;

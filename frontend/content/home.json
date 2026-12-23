@@ -1,12 +1,33 @@
 {
   "navLinks": [
-    { "label": "HOME", "href": "#home" },
-    { "label": "SERVICES", "href": "#services" },
-    { "label": "PORTFOLIO", "href": "#portfolio" },
-    { "label": "ABOUT", "href": "#about" },
-    { "label": "TESTIMONIALS", "href": "#testimonials" },
-    { "label": "FAQ", "href": "#faq" },
-    { "label": "CONTACT", "href": "#contact" }
+    {
+      "label": "HOME",
+      "href": "#home"
+    },
+    {
+      "label": "SERVICES",
+      "href": "#services"
+    },
+    {
+      "label": "PORTFOLIO",
+      "href": "#portfolio"
+    },
+    {
+      "label": "ABOUT",
+      "href": "#about"
+    },
+    {
+      "label": "TESTIMONIALS",
+      "href": "#testimonials"
+    },
+    {
+      "label": "FAQ",
+      "href": "#faq"
+    },
+    {
+      "label": "CONTACT",
+      "href": "#contact"
+    }
   ],
   "headerCta": {
     "label": "GET IN TOUCH",
@@ -26,9 +47,21 @@
   },
   "scrollLabel": "SCROLL",
   "stats": [
-    { "value": 180, "suffix": "+", "label": "VIDEOS EDITED" },
-    { "value": 98, "suffix": "%", "label": "CLIENT SATISFACTION" },
-    { "value": 2, "suffix": "+", "label": "YEARS EXPERIENCE" }
+    {
+      "value": 180,
+      "suffix": "+",
+      "label": "VIDEOS EDITED"
+    },
+    {
+      "value": 98,
+      "suffix": "%",
+      "label": "CLIENT SATISFACTION"
+    },
+    {
+      "value": 2,
+      "suffix": "+",
+      "label": "YEARS EXPERIENCE"
+    }
   ],
   "about": {
     "eyebrow": "03 / ABOUT",
@@ -201,8 +234,16 @@
     "navLabel": "NAVIGATION",
     "legalLabel": "LEGAL",
     "legalLinks": [
-      { "label": "Terms & Conditions", "href": "#", "todo": "TODO: create terms page" },
-      { "label": "Privacy Policy", "href": "#", "todo": "TODO: create privacy page" }
+      {
+        "label": "Terms & Conditions",
+        "href": "#",
+        "todo": "TODO: create terms page"
+      },
+      {
+        "label": "Privacy Policy",
+        "href": "#",
+        "todo": "TODO: create privacy page"
+      }
     ]
   }
 }

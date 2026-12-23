@@ -4,6 +4,7 @@ import { WHATSAPP_URL } from '../../data/crowd-bubbles.data';
 import {
   initNavMenu,
   NAV_LINKS,
+  type NavLink,
   type NavMenuOptions,
   type NavMenuController
 } from '../../features/nav/nav-menu';
@@ -34,6 +35,7 @@ function isLinkActive(href: string, currentPath: string): boolean {
 export interface RenderHeaderOptions extends NavMenuOptions {
   showHeader?: boolean;
   showScrollProgress?: boolean;
+  links?: NavLink[];
 }
 
 export function renderHeader(
