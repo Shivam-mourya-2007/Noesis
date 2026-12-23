@@ -39,49 +39,62 @@ All non-home pages bypass the intro animation and immediately render the light l
 
 ```
 noesis/
-├── index.html                   # Home entry point (loads intro)
-├── work/index.html              # Multi-page via Vite MPA
-├── about/index.html
-├── services/index.html
-├── faq/index.html
-├── contact/index.html
-├── public/                      # Static assets: favicon.svg, media/, models/
-├── content/                     # Agency-editable data
-│   ├── site.json                # Global site metadata (agency name)
-│   └── work/                    # Project items
-├── scripts/
-│   └── build-wordmark.ts        # CLI tool extracting font outlines & generating brush masks
-├── docs/                        # Architecture and agency documentation
-├── src/
-│   ├── pages/
-│   │   ├── home/                # home.ts, home.css
-│   │   ├── work/                # work.ts, work.css
-│   │   ├── about/               # about.ts, about.css
-│   │   └── contact/             # contact.ts, contact.css
-│   ├── features/
-│   │   └── intro/               # config/, data/, engine/, types.ts, intro.css
-│   ├── components/
-│   │   └── header/              # header.ts, header.css (shared site navigation)
-│   ├── lib/                     # Shared utilities and helpers
-│   ├── styles/
-│   │   ├── tokens.css           # Design tokens (colors, fluid typography, spacing)
-│   │   ├── fonts.css            # @font-face definitions for Black Ops One and Inter
-│   │   └── base.css             # CSS reset, shared buttons, and .sr-only utility
-│   ├── assets/
-│   │   └── fonts/               # BlackOpsOne-Regular.ttf, Inter-Variable.woff2, and OFL.txt
-│   └── vite-env.d.ts            # Client environment type definitions
-├── vite.config.ts               # Vite configuration with MPA rollup inputs
-├── tsconfig.json                # Strict TypeScript configuration
-└── package.json                 # Scripts and dependencies
+└── frontend/
+    ├── index.html                   # Home entry point (preloader + intro + home)
+    ├── work/index.html              # Multi-page via Vite MPA
+    ├── about/index.html
+    ├── services/index.html
+    ├── faq/index.html
+    ├── contact/index.html
+    ├── dev/macbook/index.html       # Dev-only MacBook 3D viewer
+    ├── public/                      # Static assets: favicon.png, apple-touch-icon.png, cursor/
+    ├── content/
+    │   └── home.json                # Home copy, navigation links, CTA labels, and stats
+    ├── scripts/
+    │   ├── build-wordmark.ts        # CLI tool extracting font outlines & generating brush masks
+    │   ├── optimize-model.ts        # Optimizes MacBook GLB into src/assets/models/macbook.glb
+    │   └── capture-posters.mjs      # Captures static MacBook poster WebPs
+    ├── src/
+    │   ├── pages/
+    │   │   ├── home/                # home.ts, home-markup.ts, home.css, layers.config.ts
+    │   │   ├── subpage.ts           # Shared entry for /work/, /about/, /services/, /faq/, /contact/
+    │   │   └── subpage.css          # Shared sub-page layout styles
+    │   ├── features/
+    │   │   ├── intro/               # config/, data/, engine/, types.ts, intro.css
+    │   │   ├── preloader/           # Preloader UI and asset loader
+    │   │   ├── ribbon/              # Interactive WebGL particle ribbon
+    │   │   ├── services/            # Services showcase and water-fill pills
+    │   │   ├── about-process/       # Scroll-driven 3D MacBook process section
+    │   │   ├── faq/                 # Category-tabbed FAQ accordion
+    │   │   ├── contact-cta/         # Start a Project crowd canvas and speech bubbles
+    │   │   ├── cursor/              # Custom chrome cursor and aura trail
+    │   │   └── nav/                 # Responsive navigation menu
+    │   ├── components/
+    │   │   └── header/              # header.ts, header.css (shared site navigation)
+    │   ├── data/
+    │   │   ├── services.data.ts     # Services copy, YouTube IDs, and stats
+    │   │   ├── testimonials.data.ts # Testimonials data
+    │   │   ├── faq.data.ts          # FAQ categories and items
+    │   │   └── crowd-bubbles.data.ts# Crowd speech bubble Q&A data
+    │   ├── styles/
+    │   │   ├── tokens.css           # Design tokens
+    │   │   ├── fonts.css            # @font-face definitions
+    │   │   └── base.css             # Reset, preloader states, shared buttons, and .sr-only
+    │   ├── assets/                  # Fonts, logos, ribbon, crowd sheet, models, and posters
+    │   └── vite-env.d.ts            # Client environment type definitions
+    ├── vite.config.ts               # Vite configuration with MPA rollup inputs
+    ├── tsconfig.json                # Strict TypeScript configuration
+    └── package.json                 # Scripts and dependencies
 ```
 
 ## Content & Editable Data
 
-- `content/site.json`: Global site configuration (e.g. `{ "name": "NOESIS" }`).
-- `content/home.json`: Home navigation links, hero badge/headline/subtitle, CTA labels/links, and stats (`value`, `suffix`, `label`).
-- `content/clients.json`: Client logo strip list (`name`, `logo`, optional `href`). **Important:** The 8 placeholder wordmark SVGs (`client-01.svg`–`client-08.svg` in `public/media/clients/`) must be replaced with real client logos (white or monochrome SVG or PNG), and you must have each client's permission before displaying their logo. To add or replace a logo, place the file in `public/media/clients/` and update its `logo` path (e.g. `/media/clients/your-logo.svg`) in `content/clients.json`.
-- `content/work/`: Project data JSON files for reels, podcasts, education, and short video cuts.
-- `public/`: Unbundled static assets served directly at root path (`/favicon.svg`, `/media/`, `/models/`).
+- `frontend/content/home.json`: Home navigation links, hero headline/subtitle, CTA labels/links, and stats.
+- `frontend/src/data/services.data.ts`: Services rows, YouTube IDs, tags, and at-a-glance stats.
+- `frontend/src/data/testimonials.data.ts`: Client testimonials.
+- `frontend/src/data/faq.data.ts`: FAQ categories and question/answer items.
+- `frontend/src/data/crowd-bubbles.data.ts`: Interactive crowd speech bubble questions and answers.
+- `frontend/public/`: Unbundled static assets served directly at root path (`/favicon.png`, `/apple-touch-icon.png`, `/cursor/`).
 
 ## Wordmark Generation Tooling
 
