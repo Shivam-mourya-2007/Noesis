@@ -1,6 +1,6 @@
 import './header.css';
 import noesisLogoUrl from '../../assets/noesis-logo.png';
-import { CROWD_BUBBLE_WHATSAPP } from '../../data/crowd-bubbles.data';
+import { WHATSAPP_URL } from '../../data/crowd-bubbles.data';
 import {
   initNavMenu,
   NAV_LINKS,
@@ -9,7 +9,6 @@ import {
 } from '../../features/nav/nav-menu';
 
 const DIAGONAL_ARROW_SVG = `<svg class="btn-arrow-diag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg>`;
-const WHATSAPP_PREFILL_MESSAGE = "Hi NOESIS, I'd like to talk about a video project.";
 
 let activeNavMenu: NavMenuController | null = null;
 
@@ -75,9 +74,6 @@ export function renderHeader(
     })
     .join('');
 
-  const waDigits = `${CROWD_BUBBLE_WHATSAPP.countryCode}${CROWD_BUBBLE_WHATSAPP.number}`;
-  const ctaHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(WHATSAPP_PREFILL_MESSAGE)}`;
-
   const progressHtml = showScrollProgress
     ? `<div class="scroll-progress-bar" aria-hidden="true">
       <span class="scroll-progress-fill" id="scrollProgressFill"></span>
@@ -95,7 +91,7 @@ export function renderHeader(
         </ul>
       </nav>
       <div class="header-actions">
-        <a class="header-cta" href="${ctaHref}" target="_blank" rel="noopener noreferrer">
+        <a class="header-cta" href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">
           <span>CONTACT US</span>
           ${DIAGONAL_ARROW_SVG}
         </a>
