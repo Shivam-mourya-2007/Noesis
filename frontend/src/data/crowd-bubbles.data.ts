@@ -55,8 +55,14 @@ export interface CrowdBubbleItem {
 export const CROWD_BUBBLE_WHATSAPP = {
   countryCode: '91',
   number: '9307596221',
-  display: '+91 93075 96221'
+  display: '+91 93075 96221',
+  defaultMessage:
+    'Hi Hariom, I came across NOESIS and liked your editing work. I have a video project in mind and would love to discuss it. When would be a good time to chat?'
 } as const;
+
+export const WHATSAPP_URL = `https://wa.me/${CROWD_BUBBLE_WHATSAPP.countryCode}${CROWD_BUBBLE_WHATSAPP.number}?text=${encodeURIComponent(
+  CROWD_BUBBLE_WHATSAPP.defaultMessage
+)}`;
 
 export const CROWD_BUBBLE_TIMING: BubbleTimingConfig = {
   visibleDurationMs: 4000,
@@ -91,7 +97,7 @@ export const CROWD_BUBBLES: readonly CrowdBubbleItem[] = [
         {
           label: 'WhatsApp',
           text: CROWD_BUBBLE_WHATSAPP.display,
-          href: `https://wa.me/${CROWD_BUBBLE_WHATSAPP.countryCode}${CROWD_BUBBLE_WHATSAPP.number}`,
+          href: WHATSAPP_URL,
           external: true
         },
         {
