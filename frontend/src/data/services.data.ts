@@ -23,6 +23,7 @@ export interface ServiceItem {
   block: ServiceBlock;
   title: string;
   description: string;
+  highlight?: string;
   youtubeId: string;
   youtubeUrl: string;
   thumbnailUrl?: string;
@@ -106,6 +107,7 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Long form',
     description:
       'Long videos rarely lose people at the start. They lose them in the slow middle. We go through every minute of yours, cut the drag, and add visuals wherever attention starts to slip, so people stay till the end.',
+    highlight: 'so people stay till the end',
     youtubeId: 'Op0W5cyIklY',
     youtubeUrl: 'https://www.youtube.com/watch?v=Op0W5cyIklY',
     thumbnailUrl: '',
@@ -123,6 +125,7 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Podcasts',
     description:
       'You recorded a great conversation. We make sure it looks and sounds like one: cameras that switch with the conversation, voices balanced, long pauses tightened, and the best moments pulled out as clips.',
+    highlight: 'the best moments pulled out as clips',
     youtubeId: 'iKaMnHV94R0',
     youtubeUrl: 'https://www.youtube.com/watch?v=iKaMnHV94R0',
     thumbnailUrl: '',
@@ -140,6 +143,7 @@ export const SERVICES: readonly ServiceItem[] = [
     title: 'Business',
     description:
       "Your product makes sense to you. Your viewer needs to get it in seconds. We cut your story down to what matters and add callouts where words aren't enough, so people see why it's worth their time.",
+    highlight: "why it's worth their time",
     youtubeId: 'C-9y62kpPGY',
     youtubeUrl: 'https://www.youtube.com/watch?v=C-9y62kpPGY',
     thumbnailUrl: '',

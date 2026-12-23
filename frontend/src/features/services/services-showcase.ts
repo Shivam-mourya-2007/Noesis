@@ -160,8 +160,20 @@ function buildMainRowHtml(item: ServiceItem, index: number): string {
           .join('')}</ul>`
       : '';
 
+  const highlightStart =
+    item.highlight && item.highlight.length > 0
+      ? item.description.indexOf(item.highlight)
+      : -1;
+  const highlightEnd =
+    highlightStart !== -1 && item.highlight
+      ? highlightStart + item.highlight.length
+      : -1;
+
   const charSpans = Array.from(item.description)
-    .map((ch) => `<span class="service-tw-char">${ch}</span>`)
+    .map((ch, idx) => {
+      const isHighlight = idx >= highlightStart && idx < highlightEnd;
+      return `<span class="service-tw-char${isHighlight ? ' is-highlight' : ''}">${ch}</span>`;
+    })
     .join('');
 
   return `
