@@ -115,6 +115,9 @@ function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = 
 
 const TYPEWRITER_DURATION_MS = 2500;
 const TYPEWRITER_STORAGE_PREFIX = 'noesis:service-desc-typed:';
+const TITLE_ROLL_STORAGE_PREFIX = 'noesis:service-title-rolled:';
+const TITLE_ROLL_TOTAL_S = 1.0;
+const TITLE_ROLL_CHAR_S = 0.45;
 
 function isDescTyped(id: string): boolean {
   try {
@@ -127,6 +130,22 @@ function isDescTyped(id: string): boolean {
 function markDescTyped(id: string): void {
   try {
     window.sessionStorage.setItem(`${TYPEWRITER_STORAGE_PREFIX}${id}`, '1');
+  } catch {
+    // Ignore storage quota/privacy errors
+  }
+}
+
+function isTitleRolled(id: string): boolean {
+  try {
+    return window.sessionStorage.getItem(`${TITLE_ROLL_STORAGE_PREFIX}${id}`) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markTitleRolled(id: string): void {
+  try {
+    window.sessionStorage.setItem(`${TITLE_ROLL_STORAGE_PREFIX}${id}`, '1');
   } catch {
     // Ignore storage quota/privacy errors
   }
@@ -153,9 +172,7 @@ function buildMainRowHtml(item: ServiceItem, index: number): string {
         </div>
       </div>
       <div class="service-details">
-        <div class="service-title-mask">
-          <h3 class="service-row-title">${item.title}</h3>
-        </div>
+        <h3 class="service-row-title" data-service-id="${item.id}">${item.title}</h3>
         <p class="service-row-desc" data-service-id="${item.id}">
           <span class="sr-only">${item.description}</span>
           <span class="service-tw-visual" aria-hidden="true">${charSpans}</span>
@@ -760,7 +777,6 @@ export function initServicesShowcase(
           const box = row.querySelector<HTMLElement>('.service-video-box');
           const thumb = row.querySelector<HTMLElement>('.service-video-thumb');
           const ghostNum = row.querySelector<HTMLElement>('.service-ghost-num');
-          const titleEl = row.querySelector<HTMLElement>('.service-row-title');
           const tags = row.querySelectorAll<HTMLElement>('.service-tag');
           const metaList = row.querySelector<HTMLElement>('.service-meta-list');
           const quoteEl = row.querySelector<HTMLElement>('.service-quote');
@@ -875,15 +891,7 @@ export function initServicesShowcase(
             );
           }
 
-          // Details stagger starting at 0.35s: title -> pills (description uses typewriter)
-          if (titleEl) {
-            tl.fromTo(
-              titleEl,
-              { yPercent: 135 },
-              { yPercent: 0, duration: 0.9, ease: 'power4.out' },
-              0.35
-            );
-          }
+          // Details stagger starting at 0.45s: pills (title uses Text Roll, description uses typewriter)
           if (tags.length > 0) {
             tl.fromTo(
               tags,
@@ -1004,10 +1012,19 @@ export function initServicesShowcase(
 
   ScrollTrigger.refresh();
 
-  // Typewriter effect on row descriptions (60% visible, ~2.5s, first visit only)
+  // Title Text Roll (60% visible, ~1s total, first visit only + desktop hover) + Typewriter
   const descRafIds = new Set<number>();
-  let descObserver: IntersectionObserver | null = null;
-  const descEls = Array.from(container.querySelectorAll<HTMLElement>('.service-row-desc'));
+  const activeRollTimelines = new Set<gsap.core.Timeline>();
+  const rollingIds = new Set<string>();
+  const titleHoverCleanups: Array<() => void> = [];
+  let titleObserver: IntersectionObserver | null = null;
+
+  const titleEls = Array.from(container.querySelectorAll<HTMLElement>('.service-row-title'));
+  const descById = new Map<string, HTMLElement>();
+  container.querySelectorAll<HTMLElement>('.service-row-desc').forEach((el) => {
+    const id = el.dataset.serviceId ?? '';
+    if (id) descById.set(id, el);
+  });
 
   const revealAllChars = (descEl: HTMLElement) => {
     descEl.querySelectorAll<HTMLElement>('.service-tw-char').forEach((ch) => {
@@ -1016,6 +1033,11 @@ export function initServicesShowcase(
   };
 
   const startTypewriter = (descEl: HTMLElement, id: string) => {
+    if (isDescTyped(id)) {
+      revealAllChars(descEl);
+      return;
+    }
+
     const chars = Array.from(descEl.querySelectorAll<HTMLElement>('.service-tw-char'));
     if (chars.length === 0) {
       markDescTyped(id);
@@ -1068,48 +1090,166 @@ export function initServicesShowcase(
     descRafIds.add(initialRaf);
   };
 
-  const pendingDescs: HTMLElement[] = [];
-  descEls.forEach((descEl) => {
-    const id = descEl.dataset.serviceId ?? '';
-    if (reducedMotion || !id || isDescTyped(id)) {
-      revealAllChars(descEl);
+  const rollTitle = (titleEl: HTMLElement, id: string, onDone?: () => void) => {
+    if (rollingIds.has(id)) return;
+    const titleText = titleEl.dataset.titleText ?? titleEl.textContent ?? '';
+    titleEl.dataset.titleText = titleText;
+    if (!titleText) {
+      onDone?.();
+      return;
+    }
+
+    rollingIds.add(id);
+
+    const srSpan = document.createElement('span');
+    srSpan.className = 'sr-only';
+    srSpan.textContent = titleText;
+
+    const visualSpan = document.createElement('span');
+    visualSpan.className = 'service-roll-visual';
+    visualSpan.setAttribute('aria-hidden', 'true');
+
+    const outFaces: HTMLElement[] = [];
+    const inFaces: HTMLElement[] = [];
+
+    for (const ch of Array.from(titleText)) {
+      if (ch === ' ') {
+        const space = document.createElement('span');
+        space.className = 'service-roll-space';
+        space.textContent = ' ';
+        visualSpan.appendChild(space);
+        continue;
+      }
+
+      const charWrap = document.createElement('span');
+      charWrap.className = 'service-roll-char';
+
+      const outFace = document.createElement('span');
+      outFace.className = 'service-roll-face service-roll-face--out';
+      outFace.textContent = ch;
+
+      const inFace = document.createElement('span');
+      inFace.className = 'service-roll-face service-roll-face--in';
+      inFace.textContent = ch;
+
+      charWrap.append(outFace, inFace);
+      visualSpan.appendChild(charWrap);
+      outFaces.push(outFace);
+      inFaces.push(inFace);
+    }
+
+    titleEl.replaceChildren(srSpan, visualSpan);
+
+    const count = outFaces.length;
+    const stagger = count > 1 ? Math.max(0, (TITLE_ROLL_TOTAL_S - TITLE_ROLL_CHAR_S) / (count - 1)) : 0;
+
+    const rollTl = gsap.timeline({
+      onComplete: () => {
+        activeRollTimelines.delete(rollTl);
+        rollingIds.delete(id);
+        titleEl.textContent = titleText;
+        onDone?.();
+      }
+    });
+
+    activeRollTimelines.add(rollTl);
+
+    rollTl.fromTo(
+      outFaces,
+      { rotateX: 0 },
+      {
+        rotateX: 90,
+        duration: TITLE_ROLL_CHAR_S,
+        stagger,
+        ease: 'power2.inOut'
+      },
+      0
+    );
+
+    rollTl.fromTo(
+      inFaces,
+      { rotateX: -90 },
+      {
+        rotateX: 0,
+        duration: TITLE_ROLL_CHAR_S,
+        stagger,
+        ease: 'power2.inOut'
+      },
+      0
+    );
+  };
+
+  const pendingTitles: HTMLElement[] = [];
+
+  titleEls.forEach((titleEl) => {
+    const id = titleEl.dataset.serviceId ?? '';
+    const descEl = id ? descById.get(id) : undefined;
+    titleEl.dataset.titleText = titleEl.textContent ?? '';
+
+    if (reducedMotion || !id || isTitleRolled(id)) {
+      if (descEl) {
+        revealAllChars(descEl);
+        if (!reducedMotion && id) markDescTyped(id);
+      }
     } else {
-      pendingDescs.push(descEl);
+      pendingTitles.push(titleEl);
+    }
+
+    if (finePointer && !reducedMotion && id) {
+      const onEnter = () => {
+        rollTitle(titleEl, id);
+      };
+      titleEl.addEventListener('mouseenter', onEnter);
+      titleHoverCleanups.push(() => titleEl.removeEventListener('mouseenter', onEnter));
     }
   });
 
-  if (pendingDescs.length > 0) {
+  if (pendingTitles.length > 0) {
     if ('IntersectionObserver' in window) {
-      descObserver = new IntersectionObserver(
+      titleObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             const target = entry.target as HTMLElement;
             const id = target.dataset.serviceId ?? '';
-            descObserver?.unobserve(target);
+            titleObserver?.unobserve(target);
             if (id) {
-              startTypewriter(target, id);
+              rollTitle(target, id, () => {
+                markTitleRolled(id);
+                const descEl = descById.get(id);
+                if (descEl) {
+                  startTypewriter(descEl, id);
+                }
+              });
             }
           });
         },
         { threshold: 0.6 }
       );
-      pendingDescs.forEach((el) => descObserver?.observe(el));
+      pendingTitles.forEach((el) => titleObserver?.observe(el));
     } else {
-      pendingDescs.forEach((el) => {
+      pendingTitles.forEach((el) => {
         const id = el.dataset.serviceId ?? '';
-        revealAllChars(el);
-        if (id) markDescTyped(id);
+        if (id) markTitleRolled(id);
+        const descEl = id ? descById.get(id) : undefined;
+        if (descEl) {
+          revealAllChars(descEl);
+          if (id) markDescTyped(id);
+        }
       });
     }
   }
 
   return {
     destroy: () => {
-      if (descObserver) {
-        descObserver.disconnect();
-        descObserver = null;
+      if (titleObserver) {
+        titleObserver.disconnect();
+        titleObserver = null;
       }
+      titleHoverCleanups.forEach((fn) => fn());
+      activeRollTimelines.forEach((t) => t.kill());
+      activeRollTimelines.clear();
+      rollingIds.clear();
       descRafIds.forEach((id) => cancelAnimationFrame(id));
       descRafIds.clear();
       if (glanceObserver) {
