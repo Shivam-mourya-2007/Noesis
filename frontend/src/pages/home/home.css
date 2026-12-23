@@ -800,7 +800,7 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
   .home-hero {
     min-height: 100svh;
     justify-content: space-between;
-    padding: 76px 16px 28px;
+    padding: 128px 16px 28px;
     gap: 20px;
   }
 
