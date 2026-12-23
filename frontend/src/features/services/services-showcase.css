@@ -147,6 +147,7 @@
   background-color: var(--surface-1);
   overflow: hidden;
   cursor: pointer;
+  text-decoration: none;
   transform-style: preserve-3d;
 }
 
@@ -228,7 +229,7 @@
   transform: scale(1);
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
   .service-play-circle {
     left: 50%;
     top: 50%;

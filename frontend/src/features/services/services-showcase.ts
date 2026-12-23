@@ -69,7 +69,12 @@ function buildMetaHtml(item: ServiceItem): string {
   return parts.length > 0 ? `<div class="service-meta-list">${parts.join('')}</div>` : '';
 }
 
-function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = false): string {
+function buildVideoButtonHtml(
+  item: ServiceItem,
+  extraClass = '',
+  showOverlay = false,
+  isPhone = false
+): string {
   const videoId = item.youtubeId || extractYouTubeId(item.youtubeUrl);
   const thumbUrl =
     item.thumbnailUrl?.trim() || (videoId ? getYouTubeThumbUrl(videoId, 'maxresdefault') : '');
@@ -94,6 +99,32 @@ function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = 
         <span class="service-play-circle-text">PLAY</span>
       </span>`;
 
+  const innerHtml = `
+    ${
+      thumbUrl
+        ? `<span class="service-video-thumb-wrap"><img class="service-video-thumb" src="${thumbUrl}" alt="${item.title} preview thumbnail" loading="lazy" decoding="async" /></span>`
+        : ''
+    }
+    ${overlayHtml}
+  `;
+
+  if (isPhone && videoId) {
+    return `
+      <a
+        href="https://www.youtube.com/watch?v=${videoId}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="${cls}"
+        data-aspect="${item.aspect}"
+        data-video-id="${videoId}"
+        data-title="${item.title}"
+        aria-label="Watch ${item.title} video on YouTube"
+      >
+        ${innerHtml}
+      </a>
+    `.trim();
+  }
+
   return `
     <button
       type="button"
@@ -103,12 +134,7 @@ function buildVideoButtonHtml(item: ServiceItem, extraClass = '', showOverlay = 
       data-title="${item.title}"
       aria-label="Play ${item.title} video"
     >
-      ${
-        thumbUrl
-          ? `<span class="service-video-thumb-wrap"><img class="service-video-thumb" src="${thumbUrl}" alt="${item.title} preview thumbnail" loading="lazy" decoding="async" /></span>`
-          : ''
-      }
-      ${overlayHtml}
+      ${innerHtml}
     </button>
   `.trim();
 }
@@ -151,7 +177,7 @@ function markTitleRolled(id: string): void {
   }
 }
 
-function buildMainRowHtml(item: ServiceItem, index: number): string {
+function buildMainRowHtml(item: ServiceItem, index: number, isPhone: boolean): string {
   const reverseClass = index % 2 === 1 ? ' service-row--reverse' : '';
   const tagsHtml =
     item.tags.length > 0
@@ -180,7 +206,7 @@ function buildMainRowHtml(item: ServiceItem, index: number): string {
     <article class="service-row${reverseClass}" data-service-id="${item.id}" data-index="${index}">
       <div class="service-video-slot">
         <div class="service-video-parallax">
-          ${buildVideoButtonHtml(item)}
+          ${buildVideoButtonHtml(item, '', false, isPhone)}
         </div>
       </div>
       <div class="service-details">
@@ -195,7 +221,7 @@ function buildMainRowHtml(item: ServiceItem, index: number): string {
   `.trim();
 }
 
-function buildShortsCardHtml(item: ServiceItem, index: number): string {
+function buildShortsCardHtml(item: ServiceItem, index: number, isPhone: boolean): string {
   const tagsHtml =
     item.tags.length > 0
       ? `<ul class="service-tags shorts-card-tags" aria-label="${item.title} deliverables">${item.tags
@@ -206,7 +232,7 @@ function buildShortsCardHtml(item: ServiceItem, index: number): string {
   return `
     <article class="shorts-card" data-aspect="${item.aspect}" data-index="${index}">
       <div class="shorts-card-media">
-        ${buildVideoButtonHtml(item, 'shorts-card-box', true)}
+        ${buildVideoButtonHtml(item, 'shorts-card-box', true, isPhone)}
       </div>
       <div class="shorts-card-info">
         <div class="shorts-card-head">
@@ -226,6 +252,9 @@ export function initServicesShowcase(
   const { container, lenis } = options;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const phoneQuery = window.matchMedia(
+    '(max-width: 767px), (pointer: coarse) and (max-height: 500px)'
+  );
 
   const mainServices = SERVICES.filter((s) => s.block === 'main');
   const shortsReelsServices = SERVICES_CONFIG.showShortsReels
@@ -329,7 +358,7 @@ export function initServicesShowcase(
   }
 
   const mainHtml = `<div class="services-main-rows">${mainServices
-    .map((item, i) => buildMainRowHtml(item, i))
+    .map((item, i) => buildMainRowHtml(item, i, phoneQuery.matches))
     .join('')}</div>`;
 
   const shortsHtml =
@@ -341,7 +370,7 @@ export function initServicesShowcase(
           <p class="shorts-reels-desc">${SHORTS_REELS_META.description}</p>
         </div>
         <div class="shorts-reels-track">
-          ${shortsReelsServices.map((item, i) => buildShortsCardHtml(item, i)).join('')}
+          ${shortsReelsServices.map((item, i) => buildShortsCardHtml(item, i, phoneQuery.matches)).join('')}
         </div>
       </div>
     `.trim()
@@ -563,7 +592,7 @@ export function initServicesShowcase(
 
   // Modal lightbox state
   let modalBackdrop: HTMLDivElement | null = null;
-  let activeTrigger: HTMLButtonElement | null = null;
+  let activeTrigger: HTMLElement | null = null;
   let isClosing = false;
   let savedScrollY = 0;
 
@@ -620,7 +649,7 @@ export function initServicesShowcase(
   };
 
   const openModal = (
-    trigger: HTMLButtonElement,
+    trigger: HTMLElement,
     videoId: string,
     title: string,
     aspect: ServiceAspect
@@ -716,15 +745,63 @@ export function initServicesShowcase(
   };
 
   const onContainerClick = (e: Event): void => {
-    const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+    const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(
       '.service-video-box'
     );
     if (!target) return;
+    if (phoneQuery.matches) {
+      return;
+    }
+    e.preventDefault();
     const videoId = target.dataset.videoId ?? '';
     const title = target.dataset.title ?? 'Service';
     const aspect: ServiceAspect = target.dataset.aspect === '9:16' ? '9:16' : '16:9';
     openModal(target, videoId, title, aspect);
   };
+
+  const syncVideoBoxElements = (isPhone: boolean): void => {
+    const boxes = Array.from(container.querySelectorAll<HTMLElement>('.service-video-box'));
+    boxes.forEach((box) => {
+      const videoId = box.dataset.videoId ?? '';
+      const title = box.dataset.title ?? 'Service';
+      const wantsLink = isPhone && Boolean(videoId);
+      const isLink = box.tagName === 'A';
+      if (wantsLink === isLink) return;
+
+      const replacement = document.createElement(wantsLink ? 'a' : 'button');
+      replacement.className = box.className;
+      replacement.style.cssText = box.style.cssText;
+      replacement.dataset.aspect = box.dataset.aspect ?? '16:9';
+      replacement.dataset.videoId = videoId;
+      replacement.dataset.title = title;
+
+      if (wantsLink && replacement instanceof HTMLAnchorElement) {
+        replacement.href = `https://www.youtube.com/watch?v=${videoId}`;
+        replacement.target = '_blank';
+        replacement.rel = 'noopener noreferrer';
+        replacement.setAttribute('aria-label', `Watch ${title} video on YouTube`);
+      } else if (replacement instanceof HTMLButtonElement) {
+        replacement.type = 'button';
+        replacement.setAttribute('aria-label', `Play ${title} video`);
+      }
+
+      replacement.append(...Array.from(box.childNodes));
+      box.replaceWith(replacement);
+    });
+  };
+
+  const onPhoneModeChange = (): void => {
+    if (phoneQuery.matches && modalBackdrop) {
+      closeModal();
+    }
+    syncVideoBoxElements(phoneQuery.matches);
+  };
+
+  if (typeof phoneQuery.addEventListener === 'function') {
+    phoneQuery.addEventListener('change', onPhoneModeChange);
+  } else {
+    phoneQuery.addListener(onPhoneModeChange);
+  }
 
   const onKeyDown = (e: KeyboardEvent): void => {
     if (e.key === 'Escape' && modalBackdrop) {
@@ -1285,6 +1362,11 @@ export function initServicesShowcase(
       }
       container.removeEventListener('click', onContainerClick);
       document.removeEventListener('keydown', onKeyDown);
+      if (typeof phoneQuery.removeEventListener === 'function') {
+        phoneQuery.removeEventListener('change', onPhoneModeChange);
+      } else {
+        phoneQuery.removeListener(onPhoneModeChange);
+      }
       ctx.revert();
     }
   };
