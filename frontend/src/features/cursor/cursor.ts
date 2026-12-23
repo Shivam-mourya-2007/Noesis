@@ -7,7 +7,7 @@ export interface CustomCursorOptions {
 }
 
 const HOVER_TARGET_SELECTOR =
-  'a, button, [role="button"], input, label, .service-water-pill, .service-tag';
+  'a, button, [role="button"], input, label, .service-water-pill, .service-tag, .nav-toggle';
 
 export function initCustomCursor(options: CustomCursorOptions = {}): () => void {
   if (typeof window === 'undefined') return () => {};

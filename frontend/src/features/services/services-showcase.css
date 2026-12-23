@@ -768,8 +768,45 @@
   }
 }
 
-/* Mobile (< 768px): snap-scroll Shorts & Reels */
+/* Mobile (< 768px): compact spacing, smaller wrapping pills, snap-scroll Shorts & Reels */
 @media (max-width: 767px) {
+  .services-section {
+    padding: 56px 0;
+  }
+
+  .services-rows {
+    margin-top: 40px;
+  }
+
+  .services-main-rows {
+    gap: 56px;
+  }
+
+  .service-row,
+  .service-row--reverse {
+    gap: 16px;
+  }
+
+  .services-main-rows .service-details {
+    gap: 14px;
+  }
+
+  .service-row-desc {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .services-main-rows .service-tags {
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .services-main-rows .service-tag {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
   .service-video-box[data-aspect='9:16'] {
     max-width: min(300px, 78vw);
   }

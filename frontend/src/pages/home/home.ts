@@ -37,6 +37,22 @@ interface StatEntry {
 
 const wordmarkData = wordmarkDataRaw as WordmarkData;
 
+const navEntry =
+  typeof performance !== 'undefined'
+    ? (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
+    : undefined;
+const isPageReload = navEntry?.type === 'reload';
+
+if (isPageReload && typeof window !== 'undefined') {
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  if (window.location.hash) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  window.scrollTo(0, 0);
+}
+
 const PLAY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5"/></svg>`;
 
 function populateContent(): void {
@@ -669,7 +685,9 @@ function initScrollExperience(
   onPortfolioReady(() => {
     const afterReveal = () => {
       refreshAll();
-      if (window.location.hash) {
+      if (isPageReload) {
+        lenis.scrollTo(0, { immediate: true });
+      } else if (window.location.hash) {
         scrollToHash(window.location.hash, false, true);
       }
     };

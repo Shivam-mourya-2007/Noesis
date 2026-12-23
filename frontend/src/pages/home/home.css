@@ -792,10 +792,16 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 @media (max-width: 767px) {
+  .home-ribbon-container {
+    height: 52svh;
+    bottom: auto;
+  }
+
   .home-hero {
-    justify-content: flex-start;
-    padding: 88px 20px 40px;
-    gap: 24px;
+    min-height: 100svh;
+    justify-content: space-between;
+    padding: 76px 16px 28px;
+    gap: 20px;
   }
 
   .hero-center-emblem {
@@ -803,14 +809,14 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
     left: auto;
     top: auto;
     transform: none;
-    margin: clamp(28px, 8vh, 64px) auto clamp(12px, 4vh, 32px);
-    width: clamp(140px, 42vw, 220px);
+    margin: clamp(32px, 10vh, 72px) auto auto;
+    width: clamp(140px, 42vw, 210px);
   }
 
   .hero-main {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
 
   .hero-bottom-left {
@@ -829,6 +835,11 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
     max-width: 100%;
   }
 
+  .hero-subtitle {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
   .hero-cta-group {
     flex-direction: column;
     width: 100%;
@@ -837,7 +848,43 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 
   .hero-cta-group .pill-btn {
     width: 100%;
+    min-height: 44px;
     justify-content: center;
+  }
+
+  .portfolio-pin {
+    min-height: auto;
+    padding: 56px 0;
+  }
+
+  .about-manifesto-pin {
+    min-height: auto;
+    padding: 56px 0;
+  }
+
+  .testimonials-section {
+    padding: 56px 0;
+  }
+
+  .testimonial-card {
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .testimonial-meta {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .testimonial-role {
+    font-size: 0.9375rem;
+  }
+
+  .testimonial-video-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px;
   }
 
   .process-step {

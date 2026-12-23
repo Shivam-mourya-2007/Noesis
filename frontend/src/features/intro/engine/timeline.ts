@@ -61,7 +61,7 @@ export function showFinalState(stage?: SVGSVGElement, data?: WordmarkData): void
     opacity: 1,
     y: 0
   });
-  gsap.set('.site-logo', { opacity: 1, y: 0 });
+  gsap.set('.site-logo, .nav-toggle', { opacity: 1, y: 0 });
   window.dispatchEvent(new CustomEvent('noesis:stats-reveal'));
 
   setState(STATE.PORTFOLIO);
