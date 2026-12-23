@@ -354,12 +354,6 @@
   gap: 18px;
 }
 
-.service-title-mask {
-  overflow: hidden;
-  padding-bottom: clamp(12px, 1vw, 20px);
-  margin-bottom: calc(-1 * clamp(12px, 1vw, 20px));
-}
-
 .service-row-title {
   font-family: 'DM Serif Display', Georgia, serif;
   font-style: italic;
@@ -370,6 +364,39 @@
   text-transform: none;
   color: #F2F2F2;
   margin: 0;
+}
+
+.service-roll-visual {
+  display: inline;
+}
+
+.service-roll-char {
+  position: relative;
+  display: inline-block;
+  perspective: 800px;
+  transform-style: preserve-3d;
+}
+
+.service-roll-space {
+  display: inline-block;
+  white-space: pre;
+}
+
+.service-roll-face {
+  display: inline-block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.service-roll-face--out {
+  transform-origin: 50% 25%;
+}
+
+.service-roll-face--in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 75%;
 }
 
 .service-row-desc {
