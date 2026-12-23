@@ -20,7 +20,6 @@ export interface ServiceMetrics {
 
 export interface ServiceItem {
   id: string;
-  number: string;
   block: ServiceBlock;
   title: string;
   description: string;
@@ -103,7 +102,6 @@ export function getYouTubeThumbUrl(
 export const SERVICES: readonly ServiceItem[] = [
   {
     id: 'long-form',
-    number: '01',
     block: 'main',
     title: 'Long form',
     description:
@@ -121,7 +119,6 @@ export const SERVICES: readonly ServiceItem[] = [
   },
   {
     id: 'podcasts',
-    number: '02',
     block: 'main',
     title: 'Podcasts',
     description:
@@ -139,7 +136,6 @@ export const SERVICES: readonly ServiceItem[] = [
   },
   {
     id: 'business',
-    number: '03',
     block: 'main',
     title: 'Business',
     description:
@@ -157,7 +153,6 @@ export const SERVICES: readonly ServiceItem[] = [
   },
   {
     id: 'shorts',
-    number: '04',
     block: 'shortsReels',
     title: 'SHORTS',
     description: 'Tight vertical edits built around clear visual hooks and brisk pacing.',
@@ -173,7 +168,6 @@ export const SERVICES: readonly ServiceItem[] = [
   },
   {
     id: 'reels',
-    number: '05',
     block: 'shortsReels',
     title: 'REELS',
     description: 'Rhythm-driven short cuts tailored for social feeds and creator storytelling.',
