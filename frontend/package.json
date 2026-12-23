@@ -15,11 +15,9 @@
   "dependencies": {
     "gsap": "^3.12.5",
     "lenis": "^1.3.30",
-    "shaders": "^5.0.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@gltf-transform/cli": "^4.5.1",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",

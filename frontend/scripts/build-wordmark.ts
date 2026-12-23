@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import opentype from 'opentype.js';
-import brushesData from '../src/landing/intro/config/brushes.json';
-import type { WordmarkData, GlyphData, StrokeData, BrushesConfig } from '../src/landing/intro/types';
+import brushesData from '../src/features/intro/config/brushes.json';
+import type { WordmarkData, GlyphData, StrokeData, BrushesConfig } from '../src/features/intro/types';
 
 const DEFAULT_WORD = 'NOESIS';
 
@@ -153,7 +153,7 @@ async function main() {
     strokes
   };
 
-  const outDir = path.resolve(process.cwd(), 'src/landing/intro/data');
+  const outDir = path.resolve(process.cwd(), 'src/features/intro/data');
   if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });
   }
