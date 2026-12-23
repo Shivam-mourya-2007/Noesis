@@ -32,9 +32,9 @@ export function computePlacement(
   const safeH = Math.max(1, viewportHeight);
   const viewAspect = safeW / safeH;
 
-  const isPortraitPhone = viewAspect < 1.0 || safeW < 700;
-  const widthFrac = isPortraitPhone && viewAspect < 1.0 ? 0.98 : 0.82;
-  const heightCap = 0.70;
+  const isMobile = window.innerWidth < 768;
+  const widthFrac = isMobile ? 1.42 : 0.82;
+  const heightCap = isMobile ? 0.92 : 0.70;
 
   const visHFromWidth = 1.0 / (widthFrac * viewAspect);
   const visHFromHeight = 1.0 / (heightCap * imageAspect);

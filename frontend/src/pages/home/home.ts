@@ -27,6 +27,7 @@ import { createPreloaderUI, runAssetPreloader } from '../../features/preloader/p
 import type { RibbonController } from '../../features/ribbon';
 import homeContent from '../../../content/home.json';
 import noesisLogoUrl from '../../assets/noesis-logo.png';
+import { WHATSAPP_URL } from '../../data/crowd-bubbles.data';
 import { TESTIMONIALS, TESTIMONIALS_META } from '../../data/testimonials.data';
 
 interface StatEntry {
@@ -74,7 +75,11 @@ function populateContent(): void {
   if (line1) line1.textContent = homeContent.headlineLine1;
   if (line2) line2.textContent = homeContent.headlineLine2;
   if (subtitle) subtitle.textContent = homeContent.subtitle;
-  if (primaryCta) primaryCta.href = homeContent.primaryCta.href;
+  if (primaryCta) {
+    primaryCta.href = WHATSAPP_URL;
+    primaryCta.target = '_blank';
+    primaryCta.rel = 'noopener noreferrer';
+  }
   if (primaryCtaLabel) primaryCtaLabel.textContent = homeContent.primaryCta.label;
   if (secondaryCta) secondaryCta.href = homeContent.secondaryCta.href;
   if (secondaryCtaLabel) secondaryCtaLabel.textContent = homeContent.secondaryCta.label;
@@ -393,7 +398,7 @@ function initScrollExperience(
     if (hash === '#home') {
       return 0;
     }
-    if (window.innerWidth < 1140 && siteHeader) {
+    if (window.innerWidth >= 768 && window.innerWidth < 1140 && siteHeader) {
       return -(Math.ceil(siteHeader.getBoundingClientRect().height) + 8);
     }
     if (hash === '#about' || hash === '#services' || hash === '#portfolio') {
