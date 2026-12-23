@@ -1,4 +1,4 @@
-import { HOME_LAYERS } from '../../home-layers.config';
+import { HOME_LAYERS } from '../../pages/home/layers.config';
 import type { RibbonController } from '../ribbon';
 
 export interface PreloadResult {
