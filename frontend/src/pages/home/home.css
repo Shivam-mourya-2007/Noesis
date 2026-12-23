@@ -793,15 +793,20 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 
 @media (max-width: 767px) {
   .home-ribbon-container {
-    height: 52svh;
+    top: 76px;
+    left: 0;
+    right: 0;
     bottom: auto;
+    height: calc(100svh - 76px - 350px);
+    min-height: 220px;
+    overflow: hidden;
   }
 
   .home-hero {
     min-height: 100svh;
     justify-content: space-between;
-    padding: 128px 16px 28px;
-    gap: 20px;
+    padding: 76px 16px 24px;
+    gap: 16px;
   }
 
   .hero-center-emblem {
@@ -809,8 +814,27 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
     left: auto;
     top: auto;
     transform: none;
-    margin: clamp(32px, 10vh, 72px) auto auto;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .hero-emblem-glow {
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    width: clamp(180px, 52vw, 260px);
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+  }
+
+  .hero-emblem-logo {
     width: clamp(140px, 42vw, 210px);
+    height: auto;
   }
 
   .hero-main {

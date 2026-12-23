@@ -115,6 +115,12 @@ export function initRibbon(container: HTMLElement, options?: RibbonOptions): Rib
     const analysis: ImageAnalysis = analyzeImage(img);
     let dataTex: FiberDataTextures = buildFiberTextures(analysis, tier, config);
 
+    const getContainerSize = () => ({
+      w: Math.max(1, container.clientWidth || window.innerWidth),
+      h: Math.max(1, container.clientHeight || window.innerHeight),
+    });
+    const initialSize = getContainerSize();
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       context: gl,
@@ -123,7 +129,7 @@ export function initRibbon(container: HTMLElement, options?: RibbonOptions): Rib
       powerPreference: 'high-performance',
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setSize(initialSize.w, initialSize.h, false);
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x000000, 0);
 
@@ -132,8 +138,8 @@ export function initRibbon(container: HTMLElement, options?: RibbonOptions): Rib
       dataTex,
       analysis.aspect,
       config,
-      window.innerWidth,
-      window.innerHeight
+      initialSize.w,
+      initialSize.h
     );
 
     fiberRenderer.setLayerVisibility(
@@ -323,8 +329,9 @@ export function initRibbon(container: HTMLElement, options?: RibbonOptions): Rib
     const onPointerMove = (e: PointerEvent) => {
       if (reducedMotion) return;
       const placement = fiberRenderer.getPlacement();
-      const ndcX = (e.clientX / placement.viewportWidth) * 2 - 1;
-      const ndcY = 1 - (e.clientY / placement.viewportHeight) * 2;
+      const rect = container.getBoundingClientRect();
+      const ndcX = ((e.clientX - rect.left) / placement.viewportWidth) * 2 - 1;
+      const ndcY = 1 - ((e.clientY - rect.top) / placement.viewportHeight) * 2;
 
       pointerTargetX = ndcX * (placement.visW * 0.5);
       pointerTargetY = ndcY * (placement.visH * 0.5);
@@ -358,9 +365,10 @@ export function initRibbon(container: HTMLElement, options?: RibbonOptions): Rib
       resizeTimer = window.setTimeout(() => {
         resizeTimer = null;
         if (disposed || contextLost) return;
+        const size = getContainerSize();
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        renderer.setSize(window.innerWidth, window.innerHeight, false);
-        fiberRenderer.resize(window.innerWidth, window.innerHeight, analysis.aspect);
+        renderer.setSize(size.w, size.h, false);
+        fiberRenderer.resize(size.w, size.h, analysis.aspect);
         wake(true);
       }, 150);
     };

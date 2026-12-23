@@ -46,8 +46,8 @@ export function mountHomeLayers(
           <div class="hero-bottom-right">
             <p class="hero-subtitle" id="heroSubtitle">We edit ads, podcasts, reels and documentaries for brands and creators who care how their work feels. Fast turnarounds, no shortcuts. Send us the footage. We'll find the story.</p>
             <div class="hero-cta-group" id="heroCtaGroup">
-              <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="#contact">
-                <span id="heroPrimaryCtaLabel">Connect with us</span>
+              <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="#contact" target="_blank" rel="noopener noreferrer">
+                <span id="heroPrimaryCtaLabel">Contact us</span>
               </a>
               <a class="pill-btn pill-btn--outlined hero-cta-projects" id="heroSecondaryCta" href="#portfolio">
                 <span id="heroSecondaryCtaLabel">View our projects</span>
