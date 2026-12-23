@@ -11,7 +11,7 @@ import {
   getYouTubeThumbUrl,
   type ServiceAspect,
   type ServiceItem
-} from '../../data/services';
+} from '../../data/services.data';
 import { buildWaterPillHtml, initWaterPills } from './water-pill';
 import './services-showcase.css';
 
