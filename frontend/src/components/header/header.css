@@ -70,13 +70,14 @@
   color: #ffffff;
 }
 
-.home .header-pill-link[aria-current="page"] {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.12);
+.home .header-pill-link[aria-current="page"],
+.home .header-pill-link[aria-current="page"]:hover {
+  color: #06131C;
+  background-color: #9ED8FF;
 }
 
 .home .header-pill-link[aria-current="page"]::before {
-  background-color: #ffffff;
+  background-color: #06131C;
 }
 
 .home .header-cta {
@@ -144,17 +145,18 @@
   color: var(--c-muted);
   text-decoration: none;
   transition:
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    color 0.25s var(--ease-out),
+    background-color 0.25s var(--ease-out);
 }
 
 .header-pill-link:hover {
   color: var(--c-text);
 }
 
-.header-pill-link[aria-current="page"] {
-  color: var(--c-text);
-  background-color: var(--c-maroon);
+.header-pill-link[aria-current="page"],
+.header-pill-link[aria-current="page"]:hover {
+  color: #06131C;
+  background-color: #9ED8FF;
 }
 
 .header-pill-link[aria-current="page"]::before {
@@ -162,7 +164,8 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background-color: var(--c-red);
+  background-color: #06131C;
+  transition: background-color 0.25s var(--ease-out);
 }
 
 .header-pill-link:focus-visible {
