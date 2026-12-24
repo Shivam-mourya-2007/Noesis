@@ -25,11 +25,11 @@
 }
 
 .services-glance-heading {
-  font-family: var(--font-display);
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-weight: 900;
   font-size: clamp(2rem, 4.1vw, 4rem);
   line-height: 1.04;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.025em;
   color: var(--color-home-headline);
   margin: 0;
 }
@@ -68,9 +68,10 @@
 }
 
 .services-glance-value {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(2rem, 3.2vw, 3.25rem);
-  font-weight: 400;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.05;
   color: var(--color-home-headline);
   font-variant-numeric: tabular-nums;
@@ -341,8 +342,10 @@
   position: absolute;
   top: -0.24em;
   right: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
+  font-weight: 900;
   font-size: clamp(6rem, 13vw, 11rem);
+  letter-spacing: -0.03em;
   line-height: 0.85;
   color: transparent;
   -webkit-text-stroke: 1px var(--c-border);
@@ -356,12 +359,12 @@
 }
 
 .service-row-title {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(48px, 4.2vw, 80px);
+  font-size: clamp(54px, 4.8vw, 90px);
   line-height: 1.05;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   text-transform: none;
   color: #F2F2F2;
   margin: 0;
@@ -585,11 +588,11 @@
 }
 
 .shorts-reels-label {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(1.4rem, 2.4vw, 2rem);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
   color: var(--heading);
   margin: 0 0 8px;
 }
@@ -647,11 +650,11 @@
 }
 
 .shorts-card-title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.25rem;
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-transform: none;
   color: var(--heading);
   margin: 0;
 }

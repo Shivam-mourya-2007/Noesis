@@ -16,9 +16,10 @@ body.page-centered main {
 }
 
 .page-title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
+  font-weight: 900;
   font-size: clamp(32px, 5vw, 64px);
-  letter-spacing: 0.02em;
+  letter-spacing: -0.025em;
   margin: 0 0 var(--space-sm) 0;
 }
 

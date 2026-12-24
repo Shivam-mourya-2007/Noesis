@@ -55,12 +55,12 @@
   position: relative;
   z-index: 1;
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-weight: 900;
   font-size: clamp(2rem, 5vw, 3.4rem);
   line-height: 1.02;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  text-transform: none;
   color: var(--heading);
 }
 

@@ -54,12 +54,19 @@ export function initFaqSection(
   let tabTransitionTl: gsap.core.Timeline | null = null;
   let refreshTimer: number | null = null;
 
+  const faqHeadingRaw = FAQ_HEADER.heading.trim();
+  const faqLastSpace = faqHeadingRaw.lastIndexOf(' ');
+  const faqHeadingHtml =
+    faqLastSpace > 0
+      ? `${faqHeadingRaw.slice(0, faqLastSpace + 1)}<span class="heading-serif">${faqHeadingRaw.slice(faqLastSpace + 1)}</span>`
+      : faqHeadingRaw;
+
   root.innerHTML = `
     <div class="faq-container">
       <div class="faq-heading-wrap">
         <div class="faq-heading-glow" aria-hidden="true"></div>
         <p class="faq-subtitle">${FAQ_HEADER.subtitle}</p>
-        <h2 class="faq-heading" id="faqHeading">${FAQ_HEADER.heading}</h2>
+        <h2 class="faq-heading" id="faqHeading">${faqHeadingHtml}</h2>
       </div>
       <div class="faq-tabs" role="tablist" aria-label="FAQ categories">
         ${FAQ_CATEGORIES.map(

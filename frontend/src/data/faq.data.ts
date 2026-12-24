@@ -21,7 +21,7 @@ export interface FaqCategory {
 
 export const FAQ_HEADER = {
   subtitle: "Let's answer some questions",
-  heading: 'Frequently Asked Questions'
+  heading: 'Frequently asked questions'
 } as const;
 
 export const FAQ_CATEGORIES: readonly FaqCategory[] = [

@@ -8,7 +8,7 @@ export interface TestimonialItem {
 
 export const TESTIMONIALS_META = {
   eyebrow: '04 / TESTIMONIALS',
-  heading: 'CLIENT VOICES'
+  heading: 'Client voices'
 } as const;
 
 /**
