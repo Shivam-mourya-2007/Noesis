@@ -269,11 +269,18 @@ export function initServicesShowcase(
   let glanceRafId: number | null = null;
 
   if (glanceEl) {
+    const headingParts = SERVICES_META.heading.trim();
+    const lastSpace = headingParts.lastIndexOf(' ');
+    const headingHtml =
+      lastSpace > 0
+        ? `${headingParts.slice(0, lastSpace + 1)}<span class="heading-serif">${headingParts.slice(lastSpace + 1)}</span>`
+        : headingParts;
+
     glanceEl.innerHTML = `
       <div class="services-glance-top">
         <div class="services-glance-head">
           <p class="section-eyebrow" id="servicesEyebrow">${SERVICES_META.eyebrow}</p>
-          <h2 class="services-glance-heading" id="servicesHeading">${SERVICES_META.heading}</h2>
+          <h2 class="services-glance-heading" id="servicesHeading">${headingHtml}</h2>
         </div>
         <p class="services-glance-copy">${SERVICES_META.copy}</p>
       </div>

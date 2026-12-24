@@ -56,6 +56,24 @@ if (isPageReload && typeof window !== 'undefined') {
 
 const PLAY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5"/></svg>`;
 
+function setSplitHeading(el: HTMLElement | null, text: string): void {
+  if (!el) return;
+  const trimmed = text.trim();
+  const lastSpace = trimmed.lastIndexOf(' ');
+  if (lastSpace <= 0) {
+    el.textContent = trimmed;
+    return;
+  }
+  const lead = trimmed.slice(0, lastSpace + 1);
+  const lastWord = trimmed.slice(lastSpace + 1);
+  el.textContent = '';
+  el.appendChild(document.createTextNode(lead));
+  const serif = document.createElement('span');
+  serif.className = 'heading-serif';
+  serif.textContent = lastWord;
+  el.appendChild(serif);
+}
+
 function populateContent(): void {
   // Hero
   const badgeText = document.getElementById('heroBadgeText');
@@ -130,7 +148,7 @@ function populateContent(): void {
   const processList = document.getElementById('processList');
 
   if (aboutEyebrow) aboutEyebrow.textContent = homeContent.about.eyebrow;
-  if (aboutHeading) aboutHeading.textContent = homeContent.about.heading;
+  setSplitHeading(aboutHeading, homeContent.about.heading);
   if (manifestoSr) manifestoSr.textContent = homeContent.about.manifesto;
   if (manifestoVisual) {
     const words = homeContent.about.manifesto.split(/\s+/);
@@ -161,7 +179,7 @@ function populateContent(): void {
   const portfolioTrack = document.getElementById('portfolioTrack');
 
   if (portfolioEyebrow) portfolioEyebrow.textContent = homeContent.portfolio.eyebrow;
-  if (portfolioHeading) portfolioHeading.textContent = homeContent.portfolio.heading;
+  setSplitHeading(portfolioHeading, homeContent.portfolio.heading);
   if (portfolioCounter) {
     portfolioCounter.textContent = `01 / ${String(homeContent.portfolio.items.length).padStart(2, '0')}`;
   }
@@ -204,7 +222,7 @@ function populateContent(): void {
   const testimonialsGrid = document.getElementById('testimonialsGrid');
 
   if (testimonialsEyebrow) testimonialsEyebrow.textContent = TESTIMONIALS_META.eyebrow;
-  if (testimonialsHeading) testimonialsHeading.textContent = TESTIMONIALS_META.heading;
+  setSplitHeading(testimonialsHeading, TESTIMONIALS_META.heading);
   if (testimonialsGrid) {
     testimonialsGrid.innerHTML = TESTIMONIALS.map((item) => {
       const avatarHtml = item.avatar

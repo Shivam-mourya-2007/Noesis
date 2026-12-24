@@ -575,9 +575,10 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .hero-stat-value {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(1.375rem, 2.4vw, 2.125rem);
-  font-weight: 400;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--color-home-headline);
 }
@@ -634,14 +635,21 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .section-heading {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(2rem, 4.4vw, 4.25rem);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-transform: none;
   color: var(--color-home-headline);
   margin: 0;
+}
+
+.heading-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 
 /* 2. ABOUT */
@@ -722,8 +730,10 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .process-num {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--c-muted);
   transition: color 0.35s ease;
 }
@@ -739,10 +749,10 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .process-title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(1.35rem, 2.2vw, 2rem);
-  font-weight: 400;
-  letter-spacing: 0.03em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--color-home-headline);
   margin: 0;
 }
@@ -783,9 +793,10 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .portfolio-counter {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 1rem;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--color-home-accent);
 }
 
@@ -904,9 +915,10 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .project-title {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(1rem, 1.4vw, 1.25rem);
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--color-home-headline);
 }
 
@@ -994,9 +1006,10 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .testimonial-name {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.95rem;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--heading);
 }
 

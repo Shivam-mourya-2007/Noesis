@@ -131,7 +131,8 @@
   --color-home-solid-bg: var(--c-text);
   --color-home-solid-ink: var(--c-bg);
 
-  --font-display: 'Black Ops One', cursive, sans-serif;
+  --font-display: var(--font-body);
+  --font-serif: 'Instrument Serif', Georgia, serif;
   --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   --space-xs: 0.25rem;

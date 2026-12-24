@@ -138,7 +138,7 @@ export function mountHomeLayers(
           <div class="section-inner portfolio-header-row">
             <div class="section-header reveal-group">
               <p class="section-eyebrow" id="portfolioEyebrow">02 / PORTFOLIO</p>
-              <h2 class="section-heading mask-reveal" id="portfolioHeading">SELECTED WORK</h2>
+              <h2 class="section-heading mask-reveal" id="portfolioHeading">Selected <span class="heading-serif">work</span></h2>
             </div>
             <div class="portfolio-meta">
               <span class="portfolio-counter" id="portfolioCounter" aria-live="polite">01 / 06</span>
@@ -163,7 +163,7 @@ export function mountHomeLayers(
           <div class="section-inner">
             <div class="section-header reveal-group">
               <p class="section-eyebrow" id="aboutEyebrow">03 / ABOUT</p>
-              <h2 class="section-heading mask-reveal" id="aboutHeading">THE CRAFT</h2>
+              <h2 class="section-heading mask-reveal" id="aboutHeading">The <span class="heading-serif">craft</span></h2>
             </div>
             <div class="manifesto-wrap">
               <p class="sr-only" id="manifestoSrText"></p>
@@ -194,7 +194,7 @@ export function mountHomeLayers(
         <div class="section-inner">
           <div class="section-header reveal-group">
             <p class="section-eyebrow" id="testimonialsEyebrow">04 / TESTIMONIALS</p>
-            <h2 class="section-heading mask-reveal" id="testimonialsHeading">CLIENT VOICES</h2>
+            <h2 class="section-heading mask-reveal" id="testimonialsHeading">Client <span class="heading-serif">voices</span></h2>
           </div>
           <div class="testimonials-grid" id="testimonialsGrid"></div>
         </div>
@@ -218,9 +218,9 @@ export function mountHomeLayers(
         <div class="contact-orb" aria-hidden="true"></div>
         <div class="contact-content">
           <h2 class="contact-headline" id="contactHeadline">
-            <span id="contactHeadlinePrefix">READY TO TURN YOUR CONTENT INTO VIDEOS</span>
+            <span id="contactHeadlinePrefix">Ready to turn your content into videos</span>
             <span class="contact-underline-wrap">
-              <span id="contactHeadlineUnderline">THAT STAND OUT?</span>
+              <span id="contactHeadlineUnderline">that stand <span class="heading-serif">out?</span></span>
               <svg class="contact-underline-svg" viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="contactUnderlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">

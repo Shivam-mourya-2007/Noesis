@@ -57,7 +57,20 @@ export function initContactCta(
   const secondaryLabel = document.getElementById('contactSecondaryLabel');
 
   if (headlinePrefix) headlinePrefix.textContent = contactConfig.headlinePrefix;
-  if (headlineUnderline) headlineUnderline.textContent = contactConfig.headlineUnderline;
+  if (headlineUnderline) {
+    const raw = contactConfig.headlineUnderline.trim();
+    const lastSpace = raw.lastIndexOf(' ');
+    if (lastSpace > 0) {
+      headlineUnderline.textContent = '';
+      headlineUnderline.appendChild(document.createTextNode(raw.slice(0, lastSpace + 1)));
+      const serif = document.createElement('span');
+      serif.className = 'heading-serif';
+      serif.textContent = raw.slice(lastSpace + 1);
+      headlineUnderline.appendChild(serif);
+    } else {
+      headlineUnderline.textContent = raw;
+    }
+  }
   if (subtitle) subtitle.textContent = contactConfig.subtitle;
 
   if (primaryBtn) primaryBtn.href = NOESIS_CONTACT.emailEnquiryHref;

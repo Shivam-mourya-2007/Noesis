@@ -66,7 +66,7 @@
   ],
   "about": {
     "eyebrow": "03 / ABOUT",
-    "heading": "THE CRAFT",
+    "heading": "The craft",
     "manifesto": "NOESIS is a video editing agency. We turn raw footage into content people actually watch. Strong hooks, sharp pacing, clean finishes.",
     "process": [
       {
@@ -129,7 +129,7 @@
   },
   "portfolio": {
     "eyebrow": "02 / PORTFOLIO",
-    "heading": "SELECTED WORK",
+    "heading": "Selected work",
     "placeholderLabel": "Add video",
     "items": [
       {
@@ -214,8 +214,8 @@
   },
   "contact": {
     "eyebrow": "05 / START A PROJECT",
-    "headlinePrefix": "READY TO TURN YOUR CONTENT INTO VIDEOS",
-    "headlineUnderline": "THAT STAND OUT?",
+    "headlinePrefix": "Ready to turn your content into videos",
+    "headlineUnderline": "that stand out?",
     "subtitle": "Drop your raw footage and references. Our editors shape the pacing, motion, sound, and color so every upload lands harder.",
     "primaryCta": {
       "label": "CONTACT US",

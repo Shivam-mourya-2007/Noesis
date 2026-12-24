@@ -40,11 +40,9 @@ function preloadImage(src: string): Promise<void> {
 }
 
 const FONT_FAMILIES = [
-  { name: 'font-black-ops', descriptor: '400 1em "Black Ops One"' },
   { name: 'font-inter-400', descriptor: '400 1em "Inter"' },
   { name: 'font-inter-900', descriptor: '900 1em "Inter"' },
-  { name: 'font-instrument-serif', descriptor: 'italic 400 1em "Instrument Serif"' },
-  { name: 'font-dm-serif', descriptor: 'italic 400 1em "DM Serif Display"' }
+  { name: 'font-instrument-serif', descriptor: 'italic 400 1em "Instrument Serif"' }
 ];
 
 export function createPreloaderUI(): PreloaderHandle {
