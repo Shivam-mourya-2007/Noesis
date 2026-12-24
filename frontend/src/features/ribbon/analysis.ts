@@ -562,7 +562,7 @@ export function buildFiberTextures(
     analysis,
     targets.fill,
     rand,
-    (idx) => (lum[idx] > 0.05 ? lum[idx] : 0),
+    (idx) => (lum[idx] > 0.02 ? lum[idx] : 0),
     (px, py, idx, pool, i) => {
       const bl = blurredLum[idx];
       const q = idx * 3;
@@ -590,8 +590,8 @@ export function buildFiberTextures(
     rand,
     (idx) => {
       const l = lum[idx];
-      if (l <= 0.04) return 0;
-      return Math.min(1, 0.14 + 0.86 * Math.pow((l - 0.04) / 0.96, 0.65));
+      if (l <= 0.015) return 0;
+      return Math.min(1, 0.14 + 0.86 * Math.pow((l - 0.015) / 0.985, 0.65));
     },
     (px, py, idx, pool, i) => {
       const coh = coherence[idx];
@@ -621,7 +621,7 @@ export function buildFiberTextures(
     targets.hair,
     rand,
     (idx) => {
-      if (lum[idx] <= 0.08) return 0;
+      if (lum[idx] <= 0.035) return 0;
       if (sharpCoherence[idx] <= 0.6) return 0;
       const r = ridgeMap[idx];
       return r > 0.012 ? Math.min(1, r * 12) : 0;
@@ -678,7 +678,7 @@ export function buildFiberTextures(
     rand,
     (idx) => {
       const l = lum[idx];
-      if (l <= 0.04) return 0;
+      if (l <= 0.015) return 0;
       if (coherence[idx] >= 0.35 && !(l > 0.22 && blurredLum[idx] < 0.11)) return 0;
       return l;
     },

@@ -14,9 +14,9 @@ export const LAYER_TYPE_ID: Record<LayerName, number> = {
 };
 
 export const TIER_LAYER_TARGETS: Record<QualityTier, Record<LayerName, number>> = {
-  high: { fill: 25_000, silk: 90_000, hair: 8_000, bead: 220, dust: 55_000 },
-  mid: { fill: 15_000, silk: 55_000, hair: 5_000, bead: 160, dust: 32_000 },
-  low: { fill: 8_000, silk: 28_000, hair: 2_500, bead: 90, dust: 16_000 },
+  high: { fill: 30_000, silk: 105_000, hair: 9_000, bead: 260, dust: 55_000 },
+  mid: { fill: 18_000, silk: 65_000, hair: 5_500, bead: 180, dust: 32_000 },
+  low: { fill: 10_000, silk: 34_000, hair: 3_000, bead: 100, dust: 16_000 },
 };
 
 export interface RibbonConfig {
@@ -136,22 +136,22 @@ export const DEFAULT_CONFIG: RibbonConfig = {
   MAX_DISP: 0.35,
   MAX_DISP_Z: 0.2,
 
-  BRIGHTNESS: 0.95,
-  EXPOSURE: 1.0,
-  GAMMA: 1.0,
-  CONTRAST: 1.0,
-  SPARKLE: 0.08,
+  BRIGHTNESS: 1.28,
+  EXPOSURE: 1.15,
+  GAMMA: 0.92,
+  CONTRAST: 1.08,
+  SPARKLE: 0.16,
 
   FIBER_LENGTH_SCALE: 0.65,
-  FIBER_WIDTH: 1.5,
+  FIBER_WIDTH: 1.6,
   HAIR_LENGTH_SCALE: 1.0,
-  BEAD_SIZE_SCALE: 1.0,
+  BEAD_SIZE_SCALE: 1.15,
   DUST_SIZE_SCALE: 1.0,
 
-  OPACITY_FILL: 0.7,
-  OPACITY_SILK: 0.85,
+  OPACITY_FILL: 0.78,
+  OPACITY_SILK: 0.9,
   OPACITY_HAIR: 0.7,
-  OPACITY_BEAD: 0.85,
+  OPACITY_BEAD: 0.9,
   OPACITY_DUST: 0.25,
 
   DEPTH: 0.15,

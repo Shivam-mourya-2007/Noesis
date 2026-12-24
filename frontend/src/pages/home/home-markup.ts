@@ -1,4 +1,4 @@
-import type { HomeLayerKey } from './layers.config';
+  import type { HomeLayerKey } from './layers.config';
 
 export function mountHomeLayers(
   homePageEl: HTMLElement,
@@ -11,6 +11,31 @@ export function mountHomeLayers(
       <div class="home-bg-layer home-bg-image" id="homeBgImage" aria-hidden="true"></div>
       <div class="home-bg-layer home-bg-spotlight" id="homeBgSpotlight" aria-hidden="true"></div>
       <div class="home-bg-layer home-bg-readability" aria-hidden="true"></div>
+    `);
+  }
+
+  if (layers.hero) {
+    parts.push(`
+      <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true">
+        <div class="hero-backdrop-grid"></div>
+        <div class="hero-backdrop-rays"></div>
+        <div class="hero-backdrop-glow"></div>
+        <div class="hero-sparks">
+          <span class="hero-spark hero-spark--cool" style="--sx:14%;--sy:22%;--sd:7s;--sdel:-1s;"></span>
+          <span class="hero-spark hero-spark--cool" style="--sx:28%;--sy:38%;--sd:9s;--sdel:-4s;"></span>
+          <span class="hero-spark hero-spark--warm" style="--sx:42%;--sy:18%;--sd:8s;--sdel:-2.5s;"></span>
+          <span class="hero-spark hero-spark--cool" style="--sx:64%;--sy:28%;--sd:10s;--sdel:-6s;"></span>
+          <span class="hero-spark hero-spark--cool" style="--sx:78%;--sy:44%;--sd:7.5s;--sdel:-3s;"></span>
+          <span class="hero-spark hero-spark--warm" style="--sx:86%;--sy:24%;--sd:9.5s;--sdel:-5s;"></span>
+          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:19%;--sy:62%;--sd:8.5s;--sdel:-2s;"></span>
+          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:35%;--sy:56%;--sd:11s;--sdel:-7s;"></span>
+          <span class="hero-spark hero-spark--warm hero-spark--desktop" style="--sx:52%;--sy:34%;--sd:8s;--sdel:-1.5s;"></span>
+          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:71%;--sy:64%;--sd:9s;--sdel:-4.5s;"></span>
+          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:46%;--sy:72%;--sd:10.5s;--sdel:-3.5s;"></span>
+          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:89%;--sy:58%;--sd:8.2s;--sdel:-6.2s;"></span>
+        </div>
+        <div class="hero-backdrop-fade"></div>
+      </div>
     `);
   }
 
