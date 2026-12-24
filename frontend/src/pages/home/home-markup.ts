@@ -72,11 +72,37 @@ export function mountHomeLayers(
           <div class="hero-bottom-right">
             <p class="hero-subtitle" id="heroSubtitle">We edit ads, podcasts, reels and documentaries for brands and creators who care how their work feels. Fast turnarounds, no shortcuts. Send us the footage. <span class="hero-subtitle-highlight">We'll find the story.</span></p>
             <div class="hero-cta-group" id="heroCtaGroup">
-              <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="mailto:noesisedits@gmail.com?subject=Video%20project%20enquiry">
-                <span id="heroPrimaryCtaLabel">Email us</span>
+              <a class="pill-btn pill-btn--solid hero-cta-email" id="heroPrimaryCta" href="mailto:noesisedits@gmail.com?subject=Video%20project%20enquiry">
+                <span class="hero-btn-ripple" aria-hidden="true"></span>
+                <span class="hero-btn-content">
+                  <svg class="hero-btn-icon hero-envelope-icon" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="1.2" y="1.5" width="17.6" height="13" rx="2.2" />
+                    <path class="hero-envelope-flap" d="M2 3l8 5.8L18 3" />
+                  </svg>
+                  <span id="heroPrimaryCtaLabel">Email us</span>
+                </span>
               </a>
               <a class="pill-btn pill-btn--outlined hero-cta-projects" id="heroSecondaryCta" href="https://www.instagram.com/noesisedits/" target="_blank" rel="noopener noreferrer">
-                <span id="heroSecondaryCtaLabel">Follow on Instagram</span>
+                <span class="hero-cta-water-back" aria-hidden="true"></span>
+                <span class="hero-btn-ripple hero-btn-ripple--soft" aria-hidden="true"></span>
+                <span class="hero-btn-content">
+                  <svg class="hero-btn-icon hero-ig-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="16" height="16" rx="4.5" />
+                    <circle cx="10" cy="10" r="3.6" />
+                    <circle cx="14.5" cy="5.5" r="0.8" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span id="heroSecondaryCtaLabel">Follow on Instagram</span>
+                </span>
+                <span class="hero-cta-water" aria-hidden="true">
+                  <span class="hero-btn-content hero-btn-content--dark">
+                    <svg class="hero-btn-icon hero-ig-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="2" width="16" height="16" rx="4.5" />
+                      <circle cx="10" cy="10" r="3.6" />
+                      <circle cx="14.5" cy="5.5" r="0.8" fill="currentColor" stroke="none" />
+                    </svg>
+                    <span id="heroSecondaryCtaLabelDark">Follow on Instagram</span>
+                  </span>
+                </span>
               </a>
             </div>
           </div>

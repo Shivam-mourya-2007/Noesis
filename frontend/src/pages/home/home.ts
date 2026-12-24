@@ -66,6 +66,7 @@ function populateContent(): void {
   const primaryCtaLabel = document.getElementById('heroPrimaryCtaLabel');
   const secondaryCta = document.getElementById('heroSecondaryCta') as HTMLAnchorElement | null;
   const secondaryCtaLabel = document.getElementById('heroSecondaryCtaLabel');
+  const secondaryCtaLabelDark = document.getElementById('heroSecondaryCtaLabelDark');
   const scrollLabel = document.getElementById('heroScrollLabel');
   const statsContainer = document.getElementById('heroStats');
 
@@ -104,6 +105,7 @@ function populateContent(): void {
     secondaryCta.rel = 'noopener noreferrer';
   }
   if (secondaryCtaLabel) secondaryCtaLabel.textContent = homeContent.secondaryCta.label;
+  if (secondaryCtaLabelDark) secondaryCtaLabelDark.textContent = homeContent.secondaryCta.label;
   if (scrollLabel) scrollLabel.textContent = homeContent.scrollLabel;
 
   if (statsContainer) {
@@ -270,6 +272,142 @@ function onPortfolioReady(callback: () => void): void {
     attributes: true,
     attributeFilter: ['data-state']
   });
+}
+
+async function initHeroCtaEffects(): Promise<() => void> {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hoverCapable = window.matchMedia('(hover: hover)').matches;
+  if (reducedMotion) return () => {};
+
+  const heroEl = document.getElementById('home');
+  const emailBtn = document.getElementById('heroPrimaryCta');
+  const igBtn = document.getElementById('heroSecondaryCta');
+  const cleanups: Array<() => void> = [];
+
+  const getRippleScale = (btn: HTMLElement, x: number, y: number): number => {
+    const rect = btn.getBoundingClientRect();
+    const maxDist = Math.hypot(
+      Math.max(x, rect.width - x),
+      Math.max(y, rect.height - y)
+    );
+    return (maxDist * 2) / 20 + 0.5;
+  };
+
+  if (emailBtn) {
+    const ripple = emailBtn.querySelector<HTMLElement>('.hero-btn-ripple');
+    if (ripple) {
+      const spreadFrom = (x: number, y: number) => {
+        const scale = getRippleScale(emailBtn, x, y);
+        gsap.set(ripple, { left: x, top: y, opacity: 1 });
+        gsap.to(ripple, {
+          scale,
+          duration: 0.42,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        });
+      };
+
+      const retreatTo = (x: number, y: number) => {
+        gsap.set(ripple, { left: x, top: y });
+        gsap.to(ripple, {
+          scale: 0,
+          opacity: 0,
+          duration: 0.34,
+          ease: 'power2.in',
+          overwrite: 'auto'
+        });
+      };
+
+      const onEnter = (e: PointerEvent) => {
+        if (!hoverCapable || e.pointerType !== 'mouse') return;
+        const rect = emailBtn.getBoundingClientRect();
+        spreadFrom(e.clientX - rect.left, e.clientY - rect.top);
+      };
+
+      const onLeave = (e: PointerEvent) => {
+        if (!hoverCapable || e.pointerType !== 'mouse') return;
+        if (document.activeElement === emailBtn) return;
+        const rect = emailBtn.getBoundingClientRect();
+        retreatTo(e.clientX - rect.left, e.clientY - rect.top);
+      };
+
+      const onFocus = () => {
+        const rect = emailBtn.getBoundingClientRect();
+        spreadFrom(rect.width * 0.5, rect.height * 0.5);
+      };
+
+      const onBlur = () => {
+        if (emailBtn.matches(':hover')) return;
+        const rect = emailBtn.getBoundingClientRect();
+        retreatTo(rect.width * 0.5, rect.height * 0.5);
+      };
+
+      const onPointerDown = (e: PointerEvent) => {
+        if (e.pointerType === 'mouse' && hoverCapable) return;
+        const rect = emailBtn.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const scale = getRippleScale(emailBtn, x, y);
+        gsap.fromTo(
+          ripple,
+          { left: x, top: y, scale: 0, opacity: 0.9 },
+          { scale, opacity: 0, duration: 0.38, ease: 'power2.out', overwrite: 'auto' }
+        );
+      };
+
+      emailBtn.addEventListener('pointerenter', onEnter);
+      emailBtn.addEventListener('pointerleave', onLeave);
+      emailBtn.addEventListener('focus', onFocus);
+      emailBtn.addEventListener('blur', onBlur);
+      emailBtn.addEventListener('pointerdown', onPointerDown, { passive: true });
+      cleanups.push(() => {
+        emailBtn.removeEventListener('pointerenter', onEnter);
+        emailBtn.removeEventListener('pointerleave', onLeave);
+        emailBtn.removeEventListener('focus', onFocus);
+        emailBtn.removeEventListener('blur', onBlur);
+        emailBtn.removeEventListener('pointerdown', onPointerDown);
+        gsap.killTweensOf(ripple);
+      });
+    }
+  }
+
+  if (heroEl && igBtn) {
+    const { initWaterPills } = await import('../../features/services/water-pill');
+    const cleanupWave = initWaterPills(heroEl, {
+      selector: '#heroSecondaryCta',
+      frontSelector: '.hero-cta-water',
+      backSelector: '.hero-cta-water-back',
+      triggerOnFocus: true
+    });
+    cleanups.push(cleanupWave);
+
+    const igRipple = igBtn.querySelector<HTMLElement>('.hero-btn-ripple');
+    if (igRipple) {
+      const onIgDown = (e: PointerEvent) => {
+        if (e.pointerType === 'mouse' && hoverCapable) return;
+        const rect = igBtn.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const scale = getRippleScale(igBtn, x, y);
+        gsap.fromTo(
+          igRipple,
+          { left: x, top: y, scale: 0, opacity: 0.85 },
+          { scale, opacity: 0, duration: 0.38, ease: 'power2.out', overwrite: 'auto' }
+        );
+      };
+      igBtn.addEventListener('pointerdown', onIgDown, { passive: true });
+      cleanups.push(() => {
+        igBtn.removeEventListener('pointerdown', onIgDown);
+        gsap.killTweensOf(igRipple);
+      });
+    }
+  }
+
+  const cleanup = () => {
+    cleanups.forEach((fn) => fn());
+  };
+  window.addEventListener('pagehide', cleanup, { once: true });
+  return cleanup;
 }
 
 function initStatsCountUp(): void {
@@ -784,6 +922,7 @@ async function initEnabledLayers(preloadedRibbon: RibbonController | null = null
 
   if (HOME_LAYERS.hero) {
     initStatsCountUp();
+    void initHeroCtaEffects();
   }
 
   if (HOME_LAYERS.background) {

@@ -362,8 +362,99 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .hero-cta-group .pill-btn {
+  position: relative;
+  overflow: hidden;
   text-transform: none;
   letter-spacing: 0.01em;
+}
+
+.hero-cta-group .pill-btn:focus-visible {
+  outline: 2px solid #9ED8FF;
+  outline-offset: 3px;
+}
+
+.hero-btn-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.hero-btn-content--dark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: #06131C;
+}
+
+.hero-btn-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.hero-envelope-flap {
+  transform-origin: 10px 3px;
+  transition: transform 0.28s var(--ease-out);
+}
+
+.hero-cta-email:hover .hero-envelope-flap,
+.hero-cta-email:focus-visible .hero-envelope-flap {
+  transform: scaleY(-0.55) translateY(-1.2px);
+}
+
+.hero-ig-icon {
+  transition: transform 0.28s var(--ease-out);
+}
+
+.hero-cta-projects:hover .hero-ig-icon,
+.hero-cta-projects:focus-visible .hero-ig-icon {
+  transform: rotate(-10deg) scale(1.06);
+}
+
+.hero-btn-ripple {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #9ED8FF;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+  will-change: transform, opacity;
+}
+
+.hero-btn-ripple--soft {
+  background-color: rgba(158, 216, 255, 0.32);
+}
+
+.hero-cta-water-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: rgba(158, 216, 255, 0.35);
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: polygon(0px 100%, 100% 100%, 100% 100%, 0px 100%);
+  will-change: clip-path;
+}
+
+.hero-cta-water {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-color: #9ED8FF;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: polygon(0px 100%, 100% 100%, 100% 100%, 0px 100%);
+  will-change: clip-path;
 }
 
 .hero-cta-projects {
@@ -378,6 +469,41 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
   border-color: rgba(160, 210, 255, 0.65);
   box-shadow: 0 0 28px rgba(70, 145, 220, 0.38);
   color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-envelope-flap,
+  .hero-ig-icon {
+    transition: none;
+  }
+
+  .hero-cta-email:hover .hero-envelope-flap,
+  .hero-cta-email:focus-visible .hero-envelope-flap,
+  .hero-cta-projects:hover .hero-ig-icon,
+  .hero-cta-projects:focus-visible .hero-ig-icon {
+    transform: none;
+  }
+
+  .hero-cta-email:hover,
+  .hero-cta-email:focus-visible {
+    background-color: #9ED8FF;
+  }
+
+  .hero-cta-water-back {
+    display: none;
+  }
+
+  .hero-cta-water {
+    clip-path: none;
+    opacity: 0;
+    transition: none;
+    will-change: auto;
+  }
+
+  .hero-cta-projects:hover .hero-cta-water,
+  .hero-cta-projects:focus-visible .hero-cta-water {
+    opacity: 1;
+  }
 }
 
 .hero-bottom {
