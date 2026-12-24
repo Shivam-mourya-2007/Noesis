@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import ribbonUrl from '../../assets/ribbon-silver.webp';
+import ribbonUrl from '../../assets/ribbon-water.webp';
 import {
   analyzeImage,
   buildFiberTextures,

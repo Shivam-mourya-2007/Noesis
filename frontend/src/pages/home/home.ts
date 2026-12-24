@@ -625,6 +625,19 @@ function initScrollExperience(
       heroTl.to('#homeBgImage, #homeBgSpotlight', { y: -45, ease: 'none', immediateRender: false }, 0);
     }
 
+    const heroEl = document.getElementById('home');
+    const heroBackdrop = document.getElementById('heroBackdrop');
+    if (heroEl && heroBackdrop && 'IntersectionObserver' in window) {
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          const visible = entries[0]?.isIntersecting ?? true;
+          heroBackdrop.classList.toggle('is-offscreen', !visible);
+        },
+        { threshold: 0.01 }
+      );
+      heroObs.observe(heroEl);
+    }
+
     if (HOME_LAYERS.ribbon && document.getElementById('homeRibbonContainer')) {
       gsap.to('#homeRibbonContainer', {
         autoAlpha: 0,

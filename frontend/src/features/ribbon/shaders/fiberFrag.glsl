@@ -21,6 +21,7 @@ void main() {
   vec3 c = vColor * uBrightness * uExposure;
   c = pow(max(c, vec3(0.0)), vec3(uGamma));
   c = (c - 0.5) * uContrast + 0.5;
+  c *= vec3(0.90, 0.96, 1.06);
   c = clamp(c, 0.0, 1.0);
 
   float alpha = 0.0;

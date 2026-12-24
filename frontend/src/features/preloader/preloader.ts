@@ -195,12 +195,12 @@ export async function runAssetPreloader(
   const [logoMod, crowdMod, ribbonImgMod] = await Promise.all([
     HOME_LAYERS.hero ? import('../../assets/noesis-logo.png') : Promise.resolve(null),
     HOME_LAYERS.startProject ? import('../../assets/crowd/crowd-sheet.png') : Promise.resolve(null),
-    HOME_LAYERS.ribbon ? import('../../assets/ribbon-silver.webp') : Promise.resolve(null)
+    HOME_LAYERS.ribbon ? import('../../assets/ribbon-water.webp') : Promise.resolve(null)
   ]);
 
   if (logoMod) imageUrls.push({ name: 'noesis-logo', src: logoMod.default });
   if (crowdMod) imageUrls.push({ name: 'crowd-sheet', src: crowdMod.default });
-  if (ribbonImgMod) imageUrls.push({ name: 'ribbon-silver', src: ribbonImgMod.default });
+  if (ribbonImgMod) imageUrls.push({ name: 'ribbon-water', src: ribbonImgMod.default });
 
   for (const item of imageUrls) {
     tasks.push({

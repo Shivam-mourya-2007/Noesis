@@ -45,7 +45,153 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
   z-index: 1;
   pointer-events: none;
   background: transparent;
-  filter: brightness(0.55);
+  filter: brightness(0.85);
+}
+
+.hero-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #070B0E;
+  overflow: hidden;
+}
+
+.hero-backdrop-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 110px 110px;
+  mask-image: radial-gradient(ellipse 80% 74% at 50% 44%, #000000 32%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 74% at 50% 44%, #000000 32%, transparent 92%);
+}
+
+.hero-backdrop-rays {
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  width: 140vw;
+  height: 95vh;
+  transform: translateX(-50%);
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 0deg,
+    rgba(165, 212, 245, 0.07) 10deg,
+    transparent 20deg,
+    rgba(140, 195, 235, 0.05) 32deg,
+    transparent 44deg,
+    rgba(165, 212, 245, 0.06) 56deg,
+    transparent 70deg,
+    transparent 290deg,
+    rgba(165, 212, 245, 0.06) 304deg,
+    transparent 318deg,
+    rgba(140, 195, 235, 0.05) 330deg,
+    transparent 344deg,
+    rgba(165, 212, 245, 0.07) 352deg,
+    transparent 360deg
+  );
+  mask-image: linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  opacity: 0.85;
+}
+
+.hero-backdrop-glow {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(72vw, 760px);
+  height: min(44vh, 420px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(80, 155, 215, 0.22) 0%,
+    rgba(40, 100, 155, 0.1) 45%,
+    transparent 75%
+  );
+  animation: heroBackdropGlowPulse 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes heroBackdropGlowPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+.hero-sparks {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-spark {
+  position: absolute;
+  left: var(--sx);
+  top: var(--sy);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  animation: heroSparkFloat var(--sd, 8s) ease-in-out var(--sdel, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.hero-spark--cool {
+  background-color: #d8eeff;
+  box-shadow: 0 0 8px rgba(175, 222, 255, 0.75);
+}
+
+.hero-spark--warm {
+  background-color: #ffd9b3;
+  box-shadow: 0 0 8px rgba(255, 210, 160, 0.7);
+}
+
+@keyframes heroSparkFloat {
+  0%, 100% {
+    opacity: 0.18;
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  50% {
+    opacity: 0.82;
+    transform: translate3d(4px, -14px, 0) scale(1.15);
+  }
+}
+
+.hero-backdrop-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24vh;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%);
+}
+
+.hero-backdrop.is-offscreen .hero-backdrop-glow,
+.hero-backdrop.is-offscreen .hero-spark {
+  animation-play-state: paused;
+}
+
+@media (max-width: 767px) {
+  .hero-backdrop-rays {
+    opacity: 0.55;
+  }
+
+  .hero-spark--desktop {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-backdrop-glow,
+  .hero-spark {
+    animation: none;
+  }
 }
 
 .home-bg-image,
