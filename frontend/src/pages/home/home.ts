@@ -27,7 +27,7 @@ import { createPreloaderUI, runAssetPreloader } from '../../features/preloader/p
 import type { RibbonController } from '../../features/ribbon';
 import homeContent from '../../../content/home.json';
 import noesisLogoUrl from '../../assets/noesis-logo.png';
-import { WHATSAPP_URL } from '../../data/crowd-bubbles.data';
+import { NOESIS_CONTACT } from '../../data/crowd-bubbles.data';
 import { TESTIMONIALS, TESTIMONIALS_META } from '../../data/testimonials.data';
 
 interface StatEntry {
@@ -93,12 +93,16 @@ function populateContent(): void {
     }
   }
   if (primaryCta) {
-    primaryCta.href = WHATSAPP_URL;
-    primaryCta.target = '_blank';
-    primaryCta.rel = 'noopener noreferrer';
+    primaryCta.href = NOESIS_CONTACT.emailEnquiryHref;
+    primaryCta.removeAttribute('target');
+    primaryCta.removeAttribute('rel');
   }
   if (primaryCtaLabel) primaryCtaLabel.textContent = homeContent.primaryCta.label;
-  if (secondaryCta) secondaryCta.href = homeContent.secondaryCta.href;
+  if (secondaryCta) {
+    secondaryCta.href = NOESIS_CONTACT.instagramUrl;
+    secondaryCta.target = '_blank';
+    secondaryCta.rel = 'noopener noreferrer';
+  }
   if (secondaryCtaLabel) secondaryCtaLabel.textContent = homeContent.secondaryCta.label;
   if (scrollLabel) scrollLabel.textContent = homeContent.scrollLabel;
 

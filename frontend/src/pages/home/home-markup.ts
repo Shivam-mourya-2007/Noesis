@@ -72,11 +72,11 @@ export function mountHomeLayers(
           <div class="hero-bottom-right">
             <p class="hero-subtitle" id="heroSubtitle">We edit ads, podcasts, reels and documentaries for brands and creators who care how their work feels. Fast turnarounds, no shortcuts. Send us the footage. <span class="hero-subtitle-highlight">We'll find the story.</span></p>
             <div class="hero-cta-group" id="heroCtaGroup">
-              <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="#contact" target="_blank" rel="noopener noreferrer">
-                <span id="heroPrimaryCtaLabel">Contact us</span>
+              <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="mailto:noesisedits@gmail.com?subject=Video%20project%20enquiry">
+                <span id="heroPrimaryCtaLabel">Email us</span>
               </a>
-              <a class="pill-btn pill-btn--outlined hero-cta-projects" id="heroSecondaryCta" href="#portfolio">
-                <span id="heroSecondaryCtaLabel">View our projects</span>
+              <a class="pill-btn pill-btn--outlined hero-cta-projects" id="heroSecondaryCta" href="https://www.instagram.com/noesisedits/" target="_blank" rel="noopener noreferrer">
+                <span id="heroSecondaryCtaLabel">Follow on Instagram</span>
               </a>
             </div>
           </div>
@@ -209,7 +209,7 @@ export function mountHomeLayers(
           </h2>
           <p class="contact-subtitle" id="contactSubtitle">Drop your raw footage and references. Our editors shape the pacing, motion, sound, and color so every upload lands harder.</p>
           <div class="contact-cta-row" id="contactCtaRow">
-            <a class="pill-btn contact-btn-primary" id="contactPrimaryBtn" href="mailto:hello@noesis-placeholder.example">
+            <a class="pill-btn contact-btn-primary" id="contactPrimaryBtn" href="mailto:noesisedits@gmail.com?subject=Video%20project%20enquiry">
               <span id="contactPrimaryLabel">CONTACT US</span>
               <svg class="btn-arrow-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 8h10" />
@@ -246,8 +246,8 @@ export function mountHomeLayers(
             <a class="site-logo footer-logo" id="footerLogo" href="#home">NOESIS</a>
             <p class="footer-tagline" id="footerTagline">NOESIS &bull; Editing Agency &mdash; 2026</p>
             <div class="footer-contact-links">
-              <a class="footer-link" id="footerSocialLink" href="https://instagram.com/noesis-placeholder" target="_blank" rel="noopener noreferrer">Instagram</a>
-              <a class="footer-link" id="footerEmailLink" href="mailto:hello@noesis-placeholder.example">hello@noesis-placeholder.example</a>
+              <a class="footer-link" id="footerSocialLink" href="https://www.instagram.com/noesisedits/" target="_blank" rel="noopener noreferrer">Instagram</a>
+              <a class="footer-link" id="footerEmailLink" href="mailto:noesisedits@gmail.com">noesisedits@gmail.com</a>
             </div>
           </div>
           <nav class="footer-nav-col" aria-label="Footer navigation">

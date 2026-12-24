@@ -39,12 +39,12 @@
   "subtitle": "We edit ads, podcasts, reels and documentaries for brands and creators who care how their work feels. Fast turnarounds, no shortcuts. Send us the footage. We'll find the story.",
   "subtitleHighlight": "We'll find the story.",
   "primaryCta": {
-    "label": "Contact us",
-    "href": "#contact"
+    "label": "Email us",
+    "href": "mailto:noesisedits@gmail.com?subject=Video%20project%20enquiry"
   },
   "secondaryCta": {
-    "label": "View our projects",
-    "href": "#portfolio"
+    "label": "Follow on Instagram",
+    "href": "https://www.instagram.com/noesisedits/"
   },
   "scrollLabel": "SCROLL",
   "stats": [
@@ -219,7 +219,7 @@
     "subtitle": "Drop your raw footage and references. Our editors shape the pacing, motion, sound, and color so every upload lands harder.",
     "primaryCta": {
       "label": "CONTACT US",
-      "href": "mailto:hello@noesis-placeholder.example"
+      "href": "mailto:noesisedits@gmail.com?subject=Video%20project%20enquiry"
     },
     "secondaryCta": {
       "label": "VIEW SELECTED CUTS",
@@ -230,8 +230,8 @@
     "wordmark": "NOESIS",
     "tagline": "NOESIS • Editing Agency",
     "socialLabel": "Instagram",
-    "socialHref": "https://instagram.com/noesis-placeholder",
-    "email": "hello@noesis-placeholder.example",
+    "socialHref": "https://www.instagram.com/noesisedits/",
+    "email": "noesisedits@gmail.com",
     "navLabel": "NAVIGATION",
     "legalLabel": "LEGAL",
     "legalLinks": [

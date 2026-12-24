@@ -65,9 +65,9 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
   z-index: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 64% 38% at 50% 0%,
-    rgba(255, 232, 194, 0.16) 0%,
-    rgba(22, 62, 92, 0.34) 38%,
+    ellipse 64% 40% at 50% 0%,
+    rgba(255, 232, 194, 0.28) 0%,
+    rgba(24, 68, 100, 0.42) 38%,
     #07121c 68%,
     #030609 100%
   );
@@ -89,8 +89,8 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
   transform-origin: top center;
   background: linear-gradient(
     180deg,
-    rgba(255, 232, 194, 0.085) 0%,
-    rgba(165, 210, 240, 0.04) 46%,
+    rgba(255, 232, 194, 0.15) 0%,
+    rgba(165, 210, 240, 0.075) 46%,
     transparent 100%
   );
   filter: blur(28px);

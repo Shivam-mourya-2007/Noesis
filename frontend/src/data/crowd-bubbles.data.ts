@@ -48,6 +48,14 @@ export interface CrowdBubbleItem {
   answer: LocationBubbleAnswer | ConnectBubbleAnswer;
 }
 
+export const NOESIS_CONTACT = {
+  email: 'noesisedits@gmail.com',
+  emailHref: 'mailto:noesisedits@gmail.com',
+  emailEnquiryHref: 'mailto:noesisedits@gmail.com?subject=Video%20project%20enquiry',
+  instagramHandle: '@noesisedits',
+  instagramUrl: 'https://www.instagram.com/noesisedits/'
+} as const;
+
 /**
  * WhatsApp configuration (country code + number without "+" or spaces).
  * Change either value to update the wa.me link automatically.
@@ -90,8 +98,8 @@ export const CROWD_BUBBLES: readonly CrowdBubbleItem[] = [
       links: [
         {
           label: 'Email',
-          text: 'noesisedits@gmail.com',
-          href: 'mailto:noesisedits@gmail.com',
+          text: NOESIS_CONTACT.email,
+          href: NOESIS_CONTACT.emailHref,
           external: false
         },
         {
@@ -102,8 +110,8 @@ export const CROWD_BUBBLES: readonly CrowdBubbleItem[] = [
         },
         {
           label: 'Instagram',
-          text: '@noesisedits',
-          href: 'https://www.instagram.com/noesisedits/',
+          text: NOESIS_CONTACT.instagramHandle,
+          href: NOESIS_CONTACT.instagramUrl,
           external: true
         }
       ],
