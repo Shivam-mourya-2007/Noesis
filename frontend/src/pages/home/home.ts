@@ -74,7 +74,24 @@ function populateContent(): void {
   if (badgeText) badgeText.textContent = homeContent.badge;
   if (line1) line1.textContent = homeContent.headlineLine1;
   if (line2) line2.textContent = homeContent.headlineLine2;
-  if (subtitle) subtitle.textContent = homeContent.subtitle;
+  if (subtitle) {
+    const text = homeContent.subtitle;
+    const highlight = homeContent.subtitleHighlight;
+    const idx = highlight ? text.indexOf(highlight) : -1;
+    if (idx === -1 || !highlight) {
+      subtitle.textContent = text;
+    } else {
+      const before = text.slice(0, idx);
+      const after = text.slice(idx + highlight.length);
+      subtitle.textContent = '';
+      if (before) subtitle.appendChild(document.createTextNode(before));
+      const span = document.createElement('span');
+      span.className = 'hero-subtitle-highlight';
+      span.textContent = highlight;
+      subtitle.appendChild(span);
+      if (after) subtitle.appendChild(document.createTextNode(after));
+    }
+  }
   if (primaryCta) {
     primaryCta.href = WHATSAPP_URL;
     primaryCta.target = '_blank';
@@ -627,11 +644,15 @@ function initScrollExperience(
 
     const heroEl = document.getElementById('home');
     const heroBackdrop = document.getElementById('heroBackdrop');
-    if (heroEl && heroBackdrop && 'IntersectionObserver' in window) {
+    const heroRibbon = document.getElementById('homeRibbonContainer');
+    const heroEmblem = document.getElementById('heroCenterEmblem');
+    if (heroEl && 'IntersectionObserver' in window) {
       const heroObs = new IntersectionObserver(
         (entries) => {
           const visible = entries[0]?.isIntersecting ?? true;
-          heroBackdrop.classList.toggle('is-offscreen', !visible);
+          heroBackdrop?.classList.toggle('is-offscreen', !visible);
+          heroRibbon?.classList.toggle('is-offscreen', !visible);
+          heroEmblem?.classList.toggle('is-offscreen', !visible);
         },
         { threshold: 0.01 }
       );

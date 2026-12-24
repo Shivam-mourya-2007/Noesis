@@ -17,22 +17,23 @@ export function mountHomeLayers(
   if (layers.hero) {
     parts.push(`
       <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true">
-        <div class="hero-backdrop-grid"></div>
-        <div class="hero-backdrop-rays"></div>
-        <div class="hero-backdrop-glow"></div>
-        <div class="hero-sparks">
-          <span class="hero-spark hero-spark--cool" style="--sx:14%;--sy:22%;--sd:7s;--sdel:-1s;"></span>
-          <span class="hero-spark hero-spark--cool" style="--sx:28%;--sy:38%;--sd:9s;--sdel:-4s;"></span>
-          <span class="hero-spark hero-spark--warm" style="--sx:42%;--sy:18%;--sd:8s;--sdel:-2.5s;"></span>
-          <span class="hero-spark hero-spark--cool" style="--sx:64%;--sy:28%;--sd:10s;--sdel:-6s;"></span>
-          <span class="hero-spark hero-spark--cool" style="--sx:78%;--sy:44%;--sd:7.5s;--sdel:-3s;"></span>
-          <span class="hero-spark hero-spark--warm" style="--sx:86%;--sy:24%;--sd:9.5s;--sdel:-5s;"></span>
-          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:19%;--sy:62%;--sd:8.5s;--sdel:-2s;"></span>
-          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:35%;--sy:56%;--sd:11s;--sdel:-7s;"></span>
-          <span class="hero-spark hero-spark--warm hero-spark--desktop" style="--sx:52%;--sy:34%;--sd:8s;--sdel:-1.5s;"></span>
-          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:71%;--sy:64%;--sd:9s;--sdel:-4.5s;"></span>
-          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:46%;--sy:72%;--sd:10.5s;--sdel:-3.5s;"></span>
-          <span class="hero-spark hero-spark--cool hero-spark--desktop" style="--sx:89%;--sy:58%;--sd:8.2s;--sdel:-6.2s;"></span>
+        <div class="hero-backdrop-rays">
+          <span class="hero-ray" style="--rx:24%;--rot:-12deg;--rd:11s;--rdel:-2s;"></span>
+          <span class="hero-ray" style="--rx:48%;--rot:2deg;--rd:13s;--rdel:-5s;"></span>
+          <span class="hero-ray" style="--rx:74%;--rot:14deg;--rd:12s;--rdel:-3.5s;"></span>
+          <span class="hero-ray hero-ray--desktop" style="--rx:14%;--rot:-18deg;--rd:14s;--rdel:-6s;"></span>
+          <span class="hero-ray hero-ray--desktop" style="--rx:60%;--rot:8deg;--rd:10.5s;--rdel:-1.5s;"></span>
+          <span class="hero-ray hero-ray--desktop" style="--rx:85%;--rot:19deg;--rd:12.5s;--rdel:-4.5s;"></span>
+        </div>
+        <div class="hero-bubbles">
+          <span class="hero-bubble" style="--bx:18%;--bs:5px;--bd:14s;--bdel:-3s;"></span>
+          <span class="hero-bubble" style="--bx:37%;--bs:4px;--bd:16s;--bdel:-8s;"></span>
+          <span class="hero-bubble" style="--bx:63%;--bs:6px;--bd:15s;--bdel:-5s;"></span>
+          <span class="hero-bubble" style="--bx:82%;--bs:4px;--bd:13s;--bdel:-2s;"></span>
+          <span class="hero-bubble hero-bubble--desktop" style="--bx:26%;--bs:6px;--bd:17s;--bdel:-10s;"></span>
+          <span class="hero-bubble hero-bubble--desktop" style="--bx:49%;--bs:4px;--bd:14.5s;--bdel:-6s;"></span>
+          <span class="hero-bubble hero-bubble--desktop" style="--bx:72%;--bs:5px;--bd:18s;--bdel:-9s;"></span>
+          <span class="hero-bubble hero-bubble--desktop" style="--bx:90%;--bs:4px;--bd:15.5s;--bdel:-4s;"></span>
         </div>
         <div class="hero-backdrop-fade"></div>
       </div>
@@ -69,7 +70,7 @@ export function mountHomeLayers(
             </h1>
           </div>
           <div class="hero-bottom-right">
-            <p class="hero-subtitle" id="heroSubtitle">We edit ads, podcasts, reels and documentaries for brands and creators who care how their work feels. Fast turnarounds, no shortcuts. Send us the footage. We'll find the story.</p>
+            <p class="hero-subtitle" id="heroSubtitle">We edit ads, podcasts, reels and documentaries for brands and creators who care how their work feels. Fast turnarounds, no shortcuts. Send us the footage. <span class="hero-subtitle-highlight">We'll find the story.</span></p>
             <div class="hero-cta-group" id="heroCtaGroup">
               <a class="pill-btn pill-btn--solid" id="heroPrimaryCta" href="#contact" target="_blank" rel="noopener noreferrer">
                 <span id="heroPrimaryCtaLabel">Contact us</span>
