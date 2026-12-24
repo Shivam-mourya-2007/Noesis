@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import crowdSheetUrl from '../../assets/crowd/crowd-sheet.png';
 import { createCrowdCanvas } from './crowd-canvas';
 import { initCrowdBubbles, type CrowdBubblesController } from './crowd-bubbles';
+import { NOESIS_CONTACT } from '../../data/crowd-bubbles.data';
 import './contact-cta.css';
 
 export interface ContactCtaLink {
@@ -59,7 +60,7 @@ export function initContactCta(
   if (headlineUnderline) headlineUnderline.textContent = contactConfig.headlineUnderline;
   if (subtitle) subtitle.textContent = contactConfig.subtitle;
 
-  if (primaryBtn) primaryBtn.href = contactConfig.primaryCta.href;
+  if (primaryBtn) primaryBtn.href = NOESIS_CONTACT.emailEnquiryHref;
   if (primaryLabel) primaryLabel.textContent = contactConfig.primaryCta.label;
   if (secondaryBtn) secondaryBtn.href = contactConfig.secondaryCta.href;
   if (secondaryLabel) secondaryLabel.textContent = contactConfig.secondaryCta.label;
@@ -79,11 +80,11 @@ export function initContactCta(
   if (footerTagline) footerTagline.textContent = `${footerConfig.tagline} — ${year}`;
   if (footerSocial) {
     footerSocial.textContent = footerConfig.socialLabel;
-    footerSocial.href = footerConfig.socialHref;
+    footerSocial.href = NOESIS_CONTACT.instagramUrl;
   }
   if (footerEmail) {
-    footerEmail.textContent = footerConfig.email;
-    footerEmail.href = `mailto:${footerConfig.email}`;
+    footerEmail.textContent = NOESIS_CONTACT.email;
+    footerEmail.href = NOESIS_CONTACT.emailHref;
   }
   if (footerNavLabel) footerNavLabel.textContent = footerConfig.navLabel;
   if (footerNavList) {

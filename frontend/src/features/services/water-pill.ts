@@ -70,14 +70,26 @@ interface PillState {
   backPhase: number;
 }
 
-export function initWaterPills(root: HTMLElement): () => void {
+export interface WaterPillOptions {
+  selector?: string;
+  frontSelector?: string;
+  backSelector?: string;
+  triggerOnFocus?: boolean;
+}
+
+export function initWaterPills(root: HTMLElement, options: WaterPillOptions = {}): () => void {
   const hoverCapable = window.matchMedia('(hover: hover)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!hoverCapable || reducedMotion) {
     return () => {};
   }
 
-  const pillEls = Array.from(root.querySelectorAll<HTMLElement>('.service-water-pill'));
+  const selector = options.selector ?? '.service-water-pill';
+  const frontSelector = options.frontSelector ?? '.service-pill-water';
+  const backSelector = options.backSelector ?? '.service-pill-water-back';
+  const triggerOnFocus = options.triggerOnFocus ?? false;
+
+  const pillEls = Array.from(root.querySelectorAll<HTMLElement>(selector));
   if (pillEls.length === 0) return () => {};
 
   const pills: PillState[] = [];
@@ -172,8 +184,8 @@ export function initWaterPills(root: HTMLElement): () => void {
   const cleanups: Array<() => void> = [];
 
   for (const el of pillEls) {
-    const front = el.querySelector<HTMLElement>('.service-pill-water');
-    const back = el.querySelector<HTMLElement>('.service-pill-water-back');
+    const front = el.querySelector<HTMLElement>(frontSelector);
+    const back = el.querySelector<HTMLElement>(backSelector);
     if (!front || !back) continue;
 
     const state: PillState = {
@@ -201,6 +213,9 @@ export function initWaterPills(root: HTMLElement): () => void {
     };
 
     const onLeave = () => {
+      if (triggerOnFocus && (el.matches(':hover') || document.activeElement === el)) {
+        return;
+      }
       measurePill(state);
       state.u = invEaseInOutQuad(state.progress);
       state.direction = -1;
@@ -210,9 +225,17 @@ export function initWaterPills(root: HTMLElement): () => void {
 
     el.addEventListener('pointerenter', onEnter);
     el.addEventListener('pointerleave', onLeave);
+    if (triggerOnFocus) {
+      el.addEventListener('focus', onEnter);
+      el.addEventListener('blur', onLeave);
+    }
     cleanups.push(() => {
       el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointerleave', onLeave);
+      if (triggerOnFocus) {
+        el.removeEventListener('focus', onEnter);
+        el.removeEventListener('blur', onLeave);
+      }
     });
   }
 

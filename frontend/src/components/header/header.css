@@ -178,6 +178,8 @@
 }
 
 .header-cta {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -199,6 +201,46 @@
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
+}
+
+.header-cta-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.header-cta-water-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: rgba(158, 216, 255, 0.35);
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: polygon(0px 100%, 100% 100%, 100% 100%, 0px 100%);
+  will-change: clip-path;
+}
+
+.header-cta-water {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-color: #9ED8FF;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: polygon(0px 100%, 100% 100%, 100% 100%, 0px 100%);
+  will-change: clip-path;
+}
+
+.header-cta-label--dark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: #06131C;
 }
 
 @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
@@ -228,6 +270,10 @@
     padding: 0 18px;
     gap: 6px;
     font-size: 0.75rem;
+  }
+
+  .header-cta-label {
+    gap: 6px;
   }
 }
 
@@ -350,5 +396,21 @@
 
   .header-pill-link {
     transition-duration: 0.01ms;
+  }
+
+  .header-cta-water-back {
+    display: none;
+  }
+
+  .header-cta-water {
+    clip-path: none;
+    opacity: 0;
+    transition: none;
+    will-change: auto;
+  }
+
+  .header-cta:hover .header-cta-water,
+  .header-cta:focus-visible .header-cta-water {
+    opacity: 1;
   }
 }
