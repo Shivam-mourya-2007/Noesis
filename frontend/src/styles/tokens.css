@@ -2,14 +2,12 @@
 :root {
   color-scheme: dark;
 
-  /* Core Palette (60% black/charcoal, 30% maroon, 10% red) */
+  /* Core Palette */
   --c-bg:            #0A0506;
   --c-surface:       #151012;
-  --c-maroon-deep:   #3A0A12;
-  --c-maroon:        #6B0F1A;
-  --c-red:           #C1272D;
-  --c-red-hot:       #E5383B;
-  --c-rose:          #E8B4B0;
+  --c-accent:        #9ED8FF;
+  --c-accent-ink:    #06131C;
+  --c-play-circle:   rgba(255, 107, 107, 0.9);
   --c-text:          #F5EDEA;
   --c-muted:         #A89A98;
   --c-border:        rgba(245, 237, 234, 0.10);
@@ -38,7 +36,7 @@
   --bg-tinted:      var(--c-bg);
 
   --surface-1: var(--c-surface);
-  --surface-2: rgba(107, 15, 26, 0.24);
+  --surface-2: rgba(158, 216, 255, 0.18);
 
   --border-subtle:  var(--c-border);
   --border-default: var(--c-border-strong);
@@ -48,20 +46,20 @@
   --text-secondary: var(--c-muted);
   --text-muted:     var(--c-muted);
   --text-faded:     rgba(168, 154, 152, 0.35);
-  --text-on-accent: var(--c-text);
+  --text-on-accent: var(--c-accent-ink);
   --text-on-light:  var(--c-bg);
 
-  --accent:          var(--c-red);
-  --accent-hover:    var(--c-red);
-  --accent-pressed:  var(--c-maroon);
-  --accent-gradient: linear-gradient(180deg, var(--c-maroon), var(--c-red));
+  --accent:          var(--c-accent);
+  --accent-hover:    var(--c-accent);
+  --accent-pressed:  rgba(158, 216, 255, 0.72);
+  --accent-gradient: linear-gradient(180deg, rgba(158, 216, 255, 0.55), var(--c-accent));
 
   /* Large section glows left for later prompts */
   --glow-core: var(--indigo-400);
   --glow-deep: var(--violet-900);
   --glow-edge: var(--violet-950);
 
-  --focus-ring: var(--c-red-hot);
+  --focus-ring: var(--c-accent);
 }
 
 /* ============ 3. COMPONENT TOKENS ============ */
@@ -70,31 +68,31 @@
   --btn-light-bg:      var(--c-text);
   --btn-light-text:    var(--c-bg);
   --btn-light-hover:   var(--c-text);
-  --btn-light-shadow:  0 0 24px rgba(229, 56, 59, 0.35);
+  --btn-light-shadow:  0 0 24px rgba(158, 216, 255, 0.35);
 
   --btn-ghost-bg:           transparent;
   --btn-ghost-border:       var(--c-border-strong);
-  --btn-ghost-border-hover: var(--c-red);
+  --btn-ghost-border-hover: var(--c-accent);
   --btn-ghost-text:         var(--c-text);
 
   /* Eyebrow / section pill */
   --pill-bg:     var(--c-surface);
   --pill-border: var(--c-border);
   --pill-text:   var(--c-text);
-  --pill-dot:    var(--c-red);
+  --pill-dot:    var(--c-accent);
 
   /* Header nav pill */
-  --nav-bg:          rgba(107, 15, 26, 0.28);
-  --nav-bg-fallback: rgba(58, 10, 18, 0.85);
+  --nav-bg:          rgba(18, 18, 20, 0.72);
+  --nav-bg-fallback: rgba(18, 18, 20, 0.88);
   --nav-border:      var(--c-border);
   --nav-link:        var(--c-muted);
-  --nav-link-active: var(--c-text);
-  --nav-active-bg:   var(--c-maroon);
+  --nav-link-active: var(--c-accent-ink);
+  --nav-active-bg:   var(--c-accent);
 
   /* Cards & FAQ rows */
   --card-bg:           var(--c-surface);
   --card-border:       var(--c-border);
-  --card-border-hover: var(--c-red);
+  --card-border-hover: var(--c-accent);
 
   /* Headline and body */
   --heading:       var(--c-text);
@@ -114,7 +112,7 @@
   --color-bg: var(--c-bg);
   --color-text: var(--c-text);
   --color-muted: var(--c-muted);
-  --color-accent: var(--c-red);
+  --color-accent: var(--c-accent);
   --color-surface-light: var(--c-text);
   --color-ink: var(--c-bg);
 
@@ -122,12 +120,12 @@
   --color-home-surface: var(--c-surface);
   --color-home-headline: var(--c-text);
   --color-home-supporting: var(--c-muted);
-  --color-home-accent: var(--c-red);
+  --color-home-accent: var(--c-accent);
   --color-home-hairline: var(--c-border);
   --color-home-divider: var(--c-border);
   --color-home-pill-bg: transparent;
   --color-home-pill-border: var(--c-border-strong);
-  --color-home-pill-hover-bg: var(--c-maroon);
+  --color-home-pill-hover-bg: var(--surface-2);
   --color-home-solid-bg: var(--c-text);
   --color-home-solid-ink: var(--c-bg);
 
