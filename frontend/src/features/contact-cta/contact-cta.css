@@ -143,7 +143,7 @@
 
 .contact-btn-primary:hover {
   background-color: var(--c-text);
-  box-shadow: 0 0 24px rgba(229, 56, 59, 0.35);
+  box-shadow: var(--btn-light-shadow);
 }
 
 .contact-btn-primary:hover .btn-arrow-right,
@@ -158,14 +158,14 @@
 }
 
 .contact-btn-secondary:hover {
-  background: var(--c-maroon);
-  border-color: var(--c-red);
+  background: var(--surface-2);
+  border-color: var(--c-accent);
   color: var(--c-text);
 }
 
 .contact-btn-primary:focus-visible,
 .contact-btn-secondary:focus-visible {
-  outline: 2px solid var(--c-red-hot);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -249,7 +249,7 @@
   z-index: 2;
   background-color: var(--footer-bg);
   border-top: 1px solid transparent;
-  border-image: linear-gradient(90deg, transparent, rgba(107, 15, 26, 0.7), transparent) 1;
+  border-image: linear-gradient(90deg, transparent, rgba(158, 216, 255, 0.35), transparent) 1;
   padding: clamp(40px, 6vh, 72px) 0 clamp(32px, 5vh, 56px);
 }
 

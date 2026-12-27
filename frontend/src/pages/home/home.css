@@ -19,7 +19,7 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(107, 15, 26, 0.7), transparent);
+  background: linear-gradient(90deg, transparent, rgba(158, 216, 255, 0.35), transparent);
   pointer-events: none;
 }
 
@@ -347,7 +347,7 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
 }
 
 .hero-subtitle-highlight {
-  color: #C1272D;
+  color: var(--c-accent);
   white-space: nowrap;
 }
 
@@ -607,7 +607,7 @@ html[data-state="PORTFOLIO"].has-scroll-layers body {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(107, 15, 26, 0.7), transparent);
+  background: linear-gradient(90deg, transparent, rgba(158, 216, 255, 0.35), transparent);
   pointer-events: none;
 }
 

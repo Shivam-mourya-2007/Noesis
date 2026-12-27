@@ -95,7 +95,7 @@
 }
 
 .faq-tab.is-active {
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
   border-color: var(--c-border-strong);
 }
 
@@ -107,7 +107,7 @@
 .faq-tab-fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--c-text) 0%, var(--c-rose) 100%);
+  background: linear-gradient(180deg, var(--c-text) 0%, var(--c-accent) 100%);
   pointer-events: none;
   z-index: 0;
 }

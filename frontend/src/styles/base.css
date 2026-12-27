@@ -84,7 +84,7 @@ body {
 }
 
 .pill-btn:focus-visible {
-  outline: 2px solid var(--c-red-hot);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -95,8 +95,8 @@ body {
 }
 
 .pill-btn--outlined:hover {
-  background-color: var(--c-maroon);
-  border-color: var(--c-red);
+  background-color: var(--surface-2);
+  border-color: var(--c-accent);
   color: var(--c-text);
 }
 
@@ -122,7 +122,7 @@ body {
 }
 
 .pill-btn--solid:hover {
-  box-shadow: 0 0 24px rgba(229, 56, 59, 0.35);
+  box-shadow: var(--btn-light-shadow);
 }
 
 @media (prefers-reduced-motion: reduce) {
